@@ -1,15 +1,26 @@
+/* ConsultTime V5 — shared white / Twilight Indigo / Deep Crimson theme. */
 :root {
-  /* Approved ConsultTime brand gradient: red -> coral. Never use dark maroon as a stop. */
-  --ct-red: #dc0e0e;
-  --ct-coral: #fe6244;
-  --ct-red-deep: #dc0e0e;
-  --ct-red-dark: #dc0e0e;
-  --ct-gradient: linear-gradient(120deg, #dc0e0e 0%, #fe6244 100%);
-  --ct-gradient-dark: linear-gradient(125deg, #dc0e0e 0%, #fe6244 100%);
-  --ct-text: #222126;
-  --ct-muted: #6c6970;
-  --ct-line: #efe5e5;
-  --ct-rose: #fff5f5;
+  --ct-page-bg: #ffffff;
+  --ct-surface: #ffffff;
+  --ct-surface-muted: #f8f9fb;
+  --ct-ink: #21304d;
+  --ct-text: #21304d;
+  --ct-secondary: #657086;
+  --ct-muted: #657086;
+  --ct-action: #9a111f;
+  --ct-action-hover: #9a111f;
+  --ct-hover-yellow: #ffe34d;
+  --ct-pressed-yellow: #e1b91d;
+  --ct-border: #e5e8ee;
+  --ct-line: #e5e8ee;
+  --ct-rose: #ffffff;
+  /* Legacy tokens for older pages; avoid reintroducing gradients. */
+  --ct-red: #21304d;
+  --ct-coral: #21304d;
+  --ct-red-deep: #21304d;
+  --ct-red-dark: #21304d;
+  --ct-gradient: #21304d;
+  --ct-gradient-dark: #21304d;
   --ct-width: 1600px;
   --ct-gutter: clamp(18px, 3vw, 42px);
 }
