@@ -407,7 +407,6 @@ export default function FeaturesPage() {
       >
         <Reveal className="ct-catalog-heading">
           <div>
-            <span className="ct-eyebrow">BUILT FOR THE WHOLE CAMPUS</span>
             <h2 id="ct-catalog-title">Explore what ConsultTime can do.</h2>
             <p>
               Find the tools that matter to your role, from everyday scheduling
@@ -416,79 +415,42 @@ export default function FeaturesPage() {
           </div>
         </Reveal>
 
-        <div className="ct-feature-filter-wrap">
-          <div className="ct-catalog-refine-row">
+        <div className="ct-feature-filter-wrap ct-feature-filter-compact" aria-label="Feature filters">
+          <div className="ct-compact-filter-toolbar">
             <label className="ct-catalog-search">
               <Icon name="search" size={18} />
               <input
                 type="search"
-                placeholder="Search features..."
+                placeholder="Search features"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Search ConsultTime features"
               />
             </label>
-            <div
-              className="ct-catalog-stage-filter"
-              role="group"
-              aria-label="Filter by availability"
-            >
-              <button
-                type="button"
-                className={activeStatus === "all" ? "active" : ""}
-                aria-pressed={activeStatus === "all"}
-                onClick={() => setActiveStatus("all")}
+            <label className="ct-compact-status-select">
+              <span>Availability</span>
+              <select
+                value={activeStatus}
+                onChange={(event) => setActiveStatus(event.target.value)}
+                aria-label="Filter by availability"
               >
-                All
-              </button>
-              <button
-                type="button"
-                className={activeStatus === "available" ? "active" : ""}
-                aria-pressed={activeStatus === "available"}
-                onClick={() => setActiveStatus("available")}
-              >
-                In the demo
-              </button>
-              <button
-                type="button"
-                className={activeStatus === "planned" ? "active" : ""}
-                aria-pressed={activeStatus === "planned"}
-                onClick={() => setActiveStatus("planned")}
-              >
-                Planned
-              </button>
-            </div>
-          </div>
-          <div className="ct-catalog-results">
-            <p aria-live="polite">
-              Showing <strong>{visibleCount}</strong>{" "}
-              {visibleCount === 1 ? "feature" : "features"}
-              {activeRole !== "all"
-                ? ` for ${roles.find((role) => role.id === activeRole).label.toLowerCase()}`
-                : ""}
-            </p>
+                <option value="all">All statuses</option>
+                <option value="available">In the demo</option>
+                <option value="planned">Planned</option>
+              </select>
+            </label>
             <button
+              className="ct-compact-reset"
               type="button"
               onClick={resetFilters}
-              disabled={
-                activeRole === "all" && activeStatus === "all" && !search
-              }
+              disabled={activeRole === "all" && activeStatus === "all" && !search}
             >
-              Reset filters <Icon name="refresh-cw" size={14} />
+              <Icon name="refresh-cw" size={15} /> Reset
             </button>
           </div>
-          <div className="ct-catalog-role-filter">
-            <div className="ct-feature-filter-label">
-              <span>Browse by user role</span>
-              <span className="ct-feature-filter-hint">
-                Choose a role to jump to its features.
-              </span>
-            </div>
-            <div
-              className="ct-catalog-role-tabs"
-              role="group"
-              aria-label="Filter by user role"
-            >
+          <div className="ct-compact-role-row">
+            <span className="ct-compact-role-label">Role</span>
+            <div className="ct-catalog-role-tabs" role="group" aria-label="Filter by user role">
               {roles.map((role) => (
                 <button
                   key={role.id}
@@ -497,11 +459,14 @@ export default function FeaturesPage() {
                   className={`ct-catalog-role-tab${activeRole === role.id ? " active" : ""}`}
                   onClick={() => chooseRole(role.id)}
                 >
-                  <Icon name={role.icon} size={17} />
+                  <Icon name={role.icon} size={16} />
                   {role.label}
                 </button>
               ))}
             </div>
+            <span className="ct-compact-result-count" aria-live="polite">
+              {visibleCount} {visibleCount === 1 ? "feature" : "features"}
+            </span>
           </div>
         </div>
 
@@ -517,7 +482,6 @@ export default function FeaturesPage() {
                 <Reveal className="ct-catalog-group-heading">
                   <div className="ct-catalog-group-number">{group.number}</div>
                   <div className="ct-catalog-group-copy">
-                    <span className="ct-eyebrow">{group.eyebrow}</span>
                     <h3 id={`ct-group-${group.id}`}>{group.title}</h3>
                     <p>{group.description}</p>
                   </div>
@@ -570,7 +534,6 @@ export default function FeaturesPage() {
       <section className="ct-section ct-section-soft" id="how-it-works">
         <div className="ct-container">
           <Reveal className="ct-section-heading">
-            <span className="ct-eyebrow">GETTING STARTED</span>
             <h2>Three simple steps</h2>
             <p>
               From finding faculty to managing your consultation, the essentials
