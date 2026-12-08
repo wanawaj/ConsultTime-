@@ -4,6 +4,7 @@ import { api } from "../services/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import Icon from "../components/Icon.jsx";
 import SelectField from "../components/SelectField.jsx";
+import StudentDashboard from "./StudentDashboard.jsx";
 
 const niceDate = (value) => {
   if (!value) return "—";
@@ -126,6 +127,33 @@ export default function PortalPage() {
       </div>
     );
   const isStudent = user.role === "student";
+  if (isStudent) {
+    return (
+      <StudentDashboard
+        user={user}
+        faculty={faculty}
+        appointments={appointments}
+        facultyId={facultyId}
+        setFacultyId={setFacultyId}
+        date={date}
+        setDate={setDate}
+        time={time}
+        setTime={setTime}
+        topic={topic}
+        setTopic={setTopic}
+        notes={notes}
+        setNotes={setNotes}
+        days={days}
+        times={times}
+        busy={busy}
+        message={message}
+        error={error}
+        createRequest={createRequest}
+        changeStatus={changeStatus}
+        refresh={refresh}
+      />
+    );
+  }
   const openRequests = appointments.filter(
     (a) => a.status === "Pending",
   ).length;
