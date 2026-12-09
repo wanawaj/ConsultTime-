@@ -45,13 +45,13 @@ function RouteEffects() {
 export default function App() {
   const { pathname } = useLocation();
   const { user } = useAuth();
-  const isStudentPortal = pathname === "/portal" && user?.role === "student";
+  const isWorkspacePortal = pathname === "/portal" && ["student", "faculty"].includes(user?.role);
   const isPublicLanding = ["/", "/about", "/features"].includes(pathname);
   return (
     <div className={`site-shell${isPublicLanding ? " ct-public-landing" : ""}`}>
       <RouteEffects />
-      {!isStudentPortal && <SiteHeader />}
-      <main id="main-content" className={`site-main${isStudentPortal ? " is-student-portal" : ""}`}>
+      {!isWorkspacePortal && <SiteHeader />}
+      <main id="main-content" className={`site-main${isWorkspacePortal ? (user?.role === "student" ? " is-student-portal" : " is-faculty-portal") : ""}`}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -65,7 +65,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
-      {!isStudentPortal && <SiteFooter />}
+      {!isWorkspacePortal && <SiteFooter />}
     </div>
   );
 }

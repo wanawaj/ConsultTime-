@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import Icon from "../components/Icon.jsx";
 import SelectField from "../components/SelectField.jsx";
 import StudentDashboard from "./StudentDashboard.jsx";
+import FacultyDashboard from "./FacultyDashboard.jsx";
 
 const niceDate = (value) => {
   if (!value) return "—";
@@ -149,6 +150,19 @@ export default function PortalPage() {
         message={message}
         error={error}
         createRequest={createRequest}
+        changeStatus={changeStatus}
+        refresh={refresh}
+      />
+    );
+  }
+  if (user.role === "faculty") {
+    return (
+      <FacultyDashboard
+        user={user}
+        appointments={appointments}
+        busy={busy}
+        message={message}
+        error={error}
         changeStatus={changeStatus}
         refresh={refresh}
       />
