@@ -65,7 +65,7 @@ async function bodyJSON(req) {
   let total = 0;
   for await (const chunk of req) {
     total += chunk.length;
-    if (total > 20_000) {
+    if (total > 650_000) {
       const error = new Error("Request too large.");
       error.status = 413;
       throw error;
@@ -97,7 +97,10 @@ async function currentUser(req) {
     SELECT u.id, u.role, u.first_name AS "firstName", u.last_name AS "lastName",
            u.middle_name AS "middleName", u.student_id AS "studentId", u.email,
            u.college, u.program, u.year_level AS "yearLevel",
-u.department, u.email_verified_at AS "emailVerifiedAt"
+u.department, u.email_verified_at AS "emailVerifiedAt",
+           u.phone_number AS "phoneNumber", u.backup_email AS "backupEmail",
+           u.about_me AS "aboutMe", u.profile_photo AS "profilePhoto",
+           u.cover_photo AS "coverPhoto"
     FROM ct_sessions s JOIN ct_users u ON u.id = s.user_id
     WHERE s.token_hash = $1 AND s.expires_at > NOW()
   `,
@@ -116,6 +119,53 @@ u.department, u.email_verified_at AS "emailVerifiedAt"
 
   return user;
 }
+
+
+// Student profile images are compressed client-side and restricted to raster data URLs.
+function profileImage(value, maxLength) {
+  if (value == null || value === "") return "";
+  if (typeof value !== "string" || value.length > maxLength || !/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+    throw Object.assign(new Error("Choose a smaller PNG, JPEG or WebP photo."), { status: 400 });
+  }
+  return value;
+}
+function profileUpdate(data, email) {
+  const phoneNumber = textField(data.phoneNumber, 25);
+  const backupEmail = textField(data.backupEmail, 160).toLowerCase();
+  if (phoneNumber && !/^(?:09\d{9}|\+639\d{9})$/.test(phoneNumber.replace(/[\s-]/g, "")))
+    throw Object.assign(new Error("Enter a valid phone number."), { status: 400 });
+  if (backupEmail && (!validEmail(backupEmail) || backupEmail === String(email).toLowerCase()))
+    throw Object.assign(new Error("Enter a different, valid backup email address."), { status: 400 });
+  return {
+    phoneNumber: phoneNumber.replace(/[\s-]/g, "").replace(/^09/, "+639"),
+    backupEmail,
+    aboutMe: textField(data.aboutMe, 480),
+    profilePhoto: profileImage(data.profilePhoto, 98000),
+    coverPhoto: profileImage(data.coverPhoto, 165000),
+  };
+}
+
+
+async function notify(recipientId, eventType, title, message, entityType = "", entityId = "", eventKey = null) {
+  await pool.query(`INSERT INTO ct_notifications (id, recipient_id, event_key, event_type, title, message, entity_type, entity_id)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (event_key) DO NOTHING`,
+    [crypto.randomUUID(), recipientId, eventKey, eventType, textField(title,160), textField(message,400), entityType, entityId]);
+}
+const messageFields = `SELECT m.id, m.thread_id AS "threadId", m.sender_id AS "senderId", m.recipient_id AS "recipientId",
+ m.subject, m.body, m.created_at AS "createdAt", m.attachment_name AS "attachmentName",
+ CONCAT(s.first_name,' ',s.last_name) AS "senderName", CONCAT(r.first_name,' ',r.last_name) AS "recipientName"
+ FROM ct_messages m JOIN ct_users s ON s.id=m.sender_id JOIN ct_users r ON r.id=m.recipient_id`;
+const permittedAttachment = (data) => {
+  if (data == null) return { name:"", type:"", payload:"" };
+  const name=textField(data.name,100);
+  const type=String(data.type||"");
+  const allowedTypes = ["application/pdf", "image/png", "image/jpeg", "text/plain", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+  if (!name || !allowedTypes.includes(type) || typeof data.data!=="string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(data.data))
+    throw Object.assign(new Error("Unsupported attachment format."),{status:400});
+  const bytes=Buffer.from(data.data,"base64");
+  if (bytes.length>350000 || bytes.length===0) throw Object.assign(new Error("Attachment must be 350 KB or smaller."),{status:400});
+  return {name, type, payload:bytes.toString("base64")};
+};
 
 async function startSession(res, user, status = 200) {
   const token = crypto.randomBytes(32).toString("hex");
@@ -149,7 +199,8 @@ const APPOINTMENT_SELECT = `
          a.slot_date::text AS date, a.slot_time AS time, a.topic, a.notes, a.status,
          a.created_at AS "createdAt", a.updated_at AS "updatedAt",
          CONCAT(f.first_name, ' ', f.last_name) AS "facultyName",
-         CONCAT(s.first_name, ' ', s.last_name) AS "studentName"
+         CONCAT(s.first_name, ' ', s.last_name) AS "studentName",
+         s.profile_photo AS "studentProfilePhoto"
   FROM ct_appointments a
   JOIN ct_users f ON f.id = a.faculty_id
   JOIN ct_users s ON s.id = a.student_id
@@ -575,6 +626,112 @@ const server = http.createServer(async (req, res) => {
     const user = await currentUser(req);
     if (!user) return bad(res, "Please sign in first.", 401);
 
+    // V34 account-scoped inbox; only recipient can change notification state.
+    if (method === "GET" && url.pathname === "/api/notifications") {
+      const { rows } = await pool.query(`SELECT id, event_type AS "eventType", title, message, entity_type AS "entityType", entity_id AS "entityId",
+        created_at AS "createdAt", read_at AS "readAt", archived_at AS "archivedAt"
+        FROM ct_notifications WHERE recipient_id=$1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 300`, [user.id]);
+      return send(res, 200, { notifications:rows });
+    }
+    if (method === "POST" && url.pathname === "/api/notifications/read-all") {
+      await pool.query("UPDATE ct_notifications SET read_at=COALESCE(read_at,NOW()) WHERE recipient_id=$1 AND deleted_at IS NULL AND read_at IS NULL", [user.id]);
+      return send(res,200,{ok:true});
+    }
+    const notificationMatch = url.pathname.match(/^\/api\/notifications\/([^/]+)$/);
+    if (method === "PATCH" && notificationMatch) {
+      const { action } = await bodyJSON(req);
+      const column = {read:"read_at",unread:"read_at",archive:"archived_at",unarchive:"archived_at",delete:"deleted_at"}[action];
+      if (!column) return bad(res,"Invalid notification action.");
+      const value = ["unread","unarchive"].includes(action) ? "NULL" : "NOW()";
+      const {rowCount} = await pool.query(`UPDATE ct_notifications SET ${column}=${value} WHERE id=$1 AND recipient_id=$2 AND deleted_at IS NULL`,[notificationMatch[1],user.id]);
+      if (!rowCount) return bad(res,"Notification not found.",404);
+      return send(res,200,{ok:true});
+    }
+    if (method === "GET" && url.pathname === "/api/message-contacts") {
+      const {rows}=await pool.query(user.role==="faculty"
+        ? `SELECT DISTINCT u.id,u.email,u.first_name AS "firstName",u.last_name AS "lastName",u.role FROM ct_users u
+             JOIN ct_appointments a ON a.student_id=u.id WHERE a.faculty_id=$1 ORDER BY "firstName"`
+        : `SELECT id,email,first_name AS "firstName",last_name AS "lastName",role FROM ct_users WHERE role='faculty' ORDER BY first_name`,
+        user.role==="faculty" ? [user.id]:[]);
+      return send(res,200,{contacts:rows});
+    }
+    if (method === "GET" && url.pathname === "/api/messages") {
+      const {rows} = await pool.query(`${messageFields} WHERE (m.sender_id=$1 OR m.recipient_id=$1) ORDER BY m.created_at DESC LIMIT 400`,[user.id]);
+      return send(res,200,{messages:rows});
+    }
+    const attachmentMatch = url.pathname.match(/^\/api\/messages\/([^/]+)\/attachment$/);
+    if (method === "GET" && attachmentMatch) {
+      const {rows} = await pool.query(`SELECT attachment_name AS name, attachment_type AS type, attachment_data AS data FROM ct_messages
+        WHERE id=$1 AND (sender_id=$2 OR recipient_id=$2)`,[attachmentMatch[1],user.id]);
+      if (!rows[0]?.data) return bad(res,"Attachment not found.",404);
+      return send(res,200,rows[0]);
+    }
+    if (method === "POST" && url.pathname === "/api/messages") {
+      if (!["student","faculty"].includes(user.role)) return bad(res,"Messaging is for students and faculty.",403);
+      const data = await bodyJSON(req);
+      const recipientId=textField(data.recipientId,80), body=textField(data.body,3000), subject=textField(data.subject,160);
+      if (!body || !subject) return bad(res,"Add a subject and message.");
+      const {rows: recipients} = await pool.query("SELECT id, role FROM ct_users WHERE id=$1",[recipientId]);
+      const recipient=recipients[0];
+      if (!recipient || recipient.role === user.role || !["student","faculty"].includes(recipient.role)) return bad(res,"Choose an authorized student or faculty recipient.",403);
+      if(user.role==="faculty") {
+        const {rowCount}=await pool.query("SELECT 1 FROM ct_appointments WHERE faculty_id=$1 AND student_id=$2 LIMIT 1",[user.id,recipient.id]);
+        if(!rowCount)return bad(res,"You may message students with a consultation request.",403);
+      }
+      let threadId=String(data.threadId||"");
+      if (threadId) {
+        const {rows: original} = await pool.query("SELECT sender_id, recipient_id FROM ct_messages WHERE thread_id=$1 LIMIT 1",[threadId]);
+        if (!original[0] || ![original[0].sender_id,original[0].recipient_id].includes(user.id) || ![original[0].sender_id,original[0].recipient_id].includes(recipientId)) return bad(res,"You cannot reply in this conversation.",403);
+      } else threadId=crypto.randomUUID();
+      const attachment=permittedAttachment(data.attachment);
+      const id=crypto.randomUUID();
+      await pool.query(`INSERT INTO ct_messages (id,thread_id,sender_id,recipient_id,subject,body,attachment_name,attachment_type,attachment_data)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[id,threadId,user.id,recipientId,subject,body,attachment.name,attachment.type,attachment.payload]);
+      await notify(recipientId,"message.new","New message",`You received a message about ${subject}.`,"message",threadId,`message:${id}`);
+      return send(res,201,{threadId,message:{id,threadId}});
+    }
+
+    if (method === "PATCH" && url.pathname === "/api/profile") {
+      const data = await bodyJSON(req);
+      let info;
+      try { info = profileUpdate(data, user.email); }
+      catch (err) { return bad(res, err.message, err.status || 400); }
+      await pool.query(`UPDATE ct_users
+        SET phone_number=$2, backup_email=$3, about_me=$4,
+            profile_photo=$5, cover_photo=$6 WHERE id=$1`,
+        [user.id,info.phoneNumber,info.backupEmail,info.aboutMe,info.profilePhoto,info.coverPhoto]);
+      const edits=[];
+      if(info.phoneNumber!==user.phoneNumber || info.backupEmail!==user.backupEmail || info.aboutMe!==user.aboutMe) edits.push("personal details");
+      if(info.profilePhoto!==user.profilePhoto) edits.push("profile photo");
+      if(info.coverPhoto!==user.coverPhoto) edits.push("cover photo");
+      if(edits.length) await notify(user.id,"profile.updated","Profile updated",`Changed: ${edits.join(", ")}.`,"profile",user.id);
+
+      return send(res,200,{user: await userById(pool,user.id)});
+    }
+
+    if (method === "POST" && url.pathname === "/api/profile/change-password") {
+      const allowed = await enforceRateLimits(req,res,{
+        scope:"profile-password", identifier:user.id,
+        accountLimit:8,accountWindowSeconds:900,
+        ipLimit:100,ipWindowSeconds:900,
+      });
+      if (!allowed) return;
+      const data = await bodyJSON(req);
+      const currentPassword = String(data.currentPassword || "");
+      const newPassword = String(data.newPassword || "");
+      if (!currentPassword || !validPassword(newPassword) || currentPassword === newPassword)
+        return bad(res,"Your new password must meet the password rules and differ from the current one.");
+      const { rows } = await pool.query("SELECT password_hash FROM ct_users WHERE id=$1",[user.id]);
+      const valid = rows[0] && await verifyPassword(currentPassword, rows[0].password_hash);
+      if (!valid) return bad(res,"Your current password is incorrect.",403);
+      const hash = await hashPassword(newPassword);
+      await pool.query("UPDATE ct_users SET password_hash=$2 WHERE id=$1",[user.id,hash]);
+      const token = getCookie(req,"consulttime_session");
+      if (/^[0-9a-f]{64}$/.test(token)) await pool.query("DELETE FROM ct_sessions WHERE user_id=$1 AND token_hash<>$2",[user.id,hashToken(token)]);
+      await notify(user.id,"security.password","Password changed","Your account password was changed successfully.","profile",user.id);
+      return send(res,200,{ok:true});
+    }
+
     if (method === "GET" && url.pathname === "/api/faculty") {
       return send(res, 200, { faculty: await facultyList(pool) });
     }
@@ -646,6 +803,8 @@ const server = http.createServer(async (req, res) => {
           return bad(res, "That time has already been booked.", 409);
         throw error;
       }
+      await notify(user.id,"consultation.submitted","Consultation requested",`Your request for ${topic} was submitted.`,"consultation",id,`appointment:${id}:student`);
+      await notify(facultyId,"consultation.received","New consultation request",`A student requested a consultation about ${topic}.`,"consultation",id,`appointment:${id}:faculty`);
       return send(res, 201, { appointment: await appointmentById(id) });
     }
 
@@ -675,8 +834,8 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (
-          !["Approved", "Declined"].includes(status) ||
-          appt.status !== "Pending"
+          !((appt.status === "Pending" && ["Approved", "Declined"].includes(status)) ||
+            (appt.status === "Approved" && status === "Completed"))
         ) {
           return bad(res, "Only pending requests can be approved or declined.");
         }
@@ -698,6 +857,9 @@ const server = http.createServer(async (req, res) => {
       );
       if (!rowCount)
         return bad(res, "Consultation status changed. Please refresh.", 409);
+      const target=user.id===appt.studentId ? appt.facultyId : appt.studentId;
+      await notify(target,`consultation.${status.toLowerCase()}`,`Consultation ${status.toLowerCase()}`,`Consultation "${appt.topic}" is now ${status.toLowerCase()}.`,"consultation",appt.id,`status:${appt.id}:${status}:${Date.now()}`);
+      if(user.role==="student") await notify(user.id,"consultation.cancelled","Consultation cancelled",`You cancelled "${appt.topic}".`,"consultation",appt.id);
       return send(res, 200, { appointment: await appointmentById(appt.id) });
     }
 
