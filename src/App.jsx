@@ -49,10 +49,11 @@ export default function App() {
   const isWorkspacePortal =
     pathname === "/portal" &&
     ["student", "faculty", "admin"].includes(user?.role);
-  const isPublicLanding = ["/", "/about", "/features"].includes(pathname);
+  const isAuthRoute = ["/login", "/signup", "/register", "/verify-email", "/forgot-password"].includes(pathname);
+  const isPublicLanding = ["/", "/about", "/features"].includes(pathname) || isAuthRoute;
   return (
     <div
-      className={`site-shell${isPublicLanding ? " ct-public-landing" : ""}${pathname === "/" ? " ctg-home-route" : ""}`}
+      className={`site-shell${isPublicLanding ? " ct-public-landing" : ""}${pathname === "/" ? " ctg-home-route" : ""}${isAuthRoute ? " ctg-auth-route" : ""}`}
     >
       <RouteEffects />
       {!isWorkspacePortal &&
