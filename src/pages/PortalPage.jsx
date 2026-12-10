@@ -6,6 +6,7 @@ import Icon from "../components/Icon.jsx";
 import SelectField from "../components/SelectField.jsx";
 import StudentDashboard from "./StudentDashboard.jsx";
 import FacultyDashboard from "./FacultyDashboard.jsx";
+import AdminDashboard from "./AdminDashboard.jsx";
 
 const niceDate = (value) => {
   if (!value) return "—";
@@ -164,6 +165,19 @@ export default function PortalPage() {
         message={message}
         error={error}
         changeStatus={changeStatus}
+        refresh={refresh}
+      />
+    );
+  }
+  if (user.role === "admin") {
+    return (
+      <AdminDashboard
+        user={user}
+        appointments={appointments}
+        summary={summary}
+        error={error}
+        message={message}
+        busy={busy}
         refresh={refresh}
       />
     );
