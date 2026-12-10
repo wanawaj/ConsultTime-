@@ -45,9 +45,11 @@ async function seed() {
     { id: 'admin-1', role: 'admin', firstName: 'System', lastName: 'Administrator', email: 'admin@consulttime.local' },
   ]
   for (const user of users) user.passwordHash = await hashPassword('DemoPass123!')
-  return { version: 1, users, appointments: [] }
+  return { version: 1, users, appointments: [], notifications: [], messages: [] }
 }
 const db = fs.existsSync(dataPath) ? JSON.parse(fs.readFileSync(dataPath, 'utf8')) : await seed()
+db.notifications ||= []
+db.messages ||= []
 function save() {
   const tmp = `${dataPath}.tmp`
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), { mode: 0o600 })
@@ -80,7 +82,7 @@ async function bodyJSON(req) {
   let total = 0
   for await (const chunk of req) {
     total += chunk.length
-    if (total > 20_000) throw new Error('Request too large.')
+    if (total > 650_000) throw new Error('Request too large.')
     chunks.push(chunk)
   }
   const raw = Buffer.concat(chunks).toString('utf8')
@@ -90,11 +92,44 @@ async function bodyJSON(req) {
 }
 const validEmail = (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text || '') && text.length <= 160
 const textField = (v, max=200) => String(v || '').trim().slice(0,max)
-const getFaculty = () => db.users.filter(u => u.role === 'faculty').map(u=>cleanUser(u))
+
+// Student profile images are compressed client-side and restricted to raster data URLs.
+function profileImage(value, maxLength) {
+  if (value == null || value === "") return "";
+  if (typeof value !== "string" || value.length > maxLength || !/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+    throw Object.assign(new Error("Choose a smaller PNG, JPEG or WebP photo."), { status: 400 });
+  }
+  return value;
+}
+function profileUpdate(data, email) {
+  const phoneNumber = textField(data.phoneNumber, 25);
+  const backupEmail = textField(data.backupEmail, 160).toLowerCase();
+  if (phoneNumber && !/^(?:09\d{9}|\+639\d{9})$/.test(phoneNumber.replace(/[\s-]/g, "")))
+    throw Object.assign(new Error("Enter a valid phone number."), { status: 400 });
+  if (backupEmail && (!validEmail(backupEmail) || backupEmail === String(email).toLowerCase()))
+    throw Object.assign(new Error("Enter a different, valid backup email address."), { status: 400 });
+  return {
+    phoneNumber: phoneNumber.replace(/[\s-]/g, "").replace(/^09/, "+639"),
+    backupEmail,
+    aboutMe: textField(data.aboutMe, 480),
+    profilePhoto: profileImage(data.profilePhoto, 98000),
+    coverPhoto: profileImage(data.coverPhoto, 165000),
+  };
+}
+
+function notify(recipientId,eventType,title,message,entityType="",entityId="") {
+  db.notifications.push({id:crypto.randomUUID(),recipientId,eventType,title,message,entityType,entityId,createdAt:new Date().toISOString(),readAt:null,archivedAt:null,deletedAt:null});
+  save();
+}
+const messageView = (m) => ({id:m.id, threadId:m.threadId, senderId:m.senderId, recipientId:m.recipientId,
+  subject:m.subject,body:m.body,createdAt:m.createdAt,attachmentName:m.attachmentName||"",
+  senderName: [db.users.find(u=>u.id===m.senderId)?.firstName,db.users.find(u=>u.id===m.senderId)?.lastName].filter(Boolean).join(" "),
+  recipientName: [db.users.find(u=>u.id===m.recipientId)?.firstName,db.users.find(u=>u.id===m.recipientId)?.lastName].filter(Boolean).join(" ")});
+const getFaculty = () => db.users.filter(u => u.role === 'faculty').map(u=>({ id:u.id,role:u.role,firstName:u.firstName,lastName:u.lastName,email:u.email,department:u.department,profilePhoto:u.profilePhoto||'' }))
 const getAppointments = user => db.appointments.filter(a => user.role === 'admin' || (user.role === 'faculty' ? a.facultyId === user.id : a.studentId === user.id)).map(a => {
   const faculty = db.users.find(u=>u.id===a.facultyId)
   const student = db.users.find(u=>u.id===a.studentId)
-  return { ...a, facultyName: faculty ? `${faculty.firstName} ${faculty.lastName}` : 'Faculty', studentName: student ? `${student.firstName} ${student.lastName}` : 'Student' }
+  return { ...a, studentProfilePhoto: student?.profilePhoto || '', facultyName: faculty ? `${faculty.firstName} ${faculty.lastName}` : 'Faculty', studentName: student ? `${student.firstName} ${student.lastName}` : 'Student' }
 }).sort((a,b) => b.createdAt.localeCompare(a.createdAt))
 const loginAttempts = new Map()
 
@@ -143,6 +178,66 @@ const server = http.createServer(async (req, res) => {
     }
     const user = currentUser(req)
     if (!user) return bad(res, 'Please sign in first.', 401)
+    if(method==='GET' && url.pathname==='/api/notifications') return send(res,200,{notifications:db.notifications.filter(n=>n.recipientId===user.id&&!n.deletedAt).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,300)});
+    if(method==='POST' && url.pathname==='/api/notifications/read-all') {db.notifications.filter(n=>n.recipientId===user.id&&!n.deletedAt).forEach(n=>n.readAt ||= new Date().toISOString());save();return send(res,200,{ok:true});}
+    const notifMatch=url.pathname.match(/^\/api\/notifications\/([^/]+)$/);
+    if(method==='PATCH' && notifMatch) {
+      const n=db.notifications.find(n=>n.id===notifMatch[1]&&n.recipientId===user.id&&!n.deletedAt);
+      if(!n)return bad(res,'Notification not found.',404);
+      const action=(await bodyJSON(req)).action;
+      if(!['read','unread','archive','unarchive','delete'].includes(action))return bad(res,'Invalid notification action.');
+      const key={read:'readAt',unread:'readAt',archive:'archivedAt',unarchive:'archivedAt',delete:'deletedAt'}[action];
+      n[key]=['unread','unarchive'].includes(action)?null:new Date().toISOString();save();return send(res,200,{ok:true});
+    }
+    if(method==='GET' && url.pathname==='/api/message-contacts'){
+      const people=user.role==='faculty' ? [...new Set(db.appointments.filter(a=>a.facultyId===user.id).map(a=>a.studentId))].map(id=>db.users.find(u=>u.id===id)).filter(Boolean) : db.users.filter(u=>u.role==='faculty');
+      return send(res,200,{contacts:people.map(u=>({id:u.id,email:u.email,firstName:u.firstName,lastName:u.lastName,role:u.role}))});
+    }
+    if(method==='GET' && url.pathname==='/api/messages')return send(res,200,{messages:db.messages.filter(m=>m.senderId===user.id||m.recipientId===user.id).map(messageView).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,400)});
+    const attachmentMatch=url.pathname.match(/^\/api\/messages\/([^/]+)\/attachment$/);
+    if(method==='GET'&&attachmentMatch){const m=db.messages.find(m=>m.id===attachmentMatch[1]&&(m.senderId===user.id||m.recipientId===user.id));if(!m?.attachmentData)return bad(res,'Attachment not found.',404);return send(res,200,{name:m.attachmentName,type:m.attachmentType,data:m.attachmentData});}
+    if(method==='POST'&&url.pathname==='/api/messages'){
+      if(!['student','faculty'].includes(user.role))return bad(res,'Messaging is for students and faculty.',403);
+      const data=await bodyJSON(req);const recipient=db.users.find(u=>u.id===data.recipientId);
+      if(!recipient||recipient.role===user.role||!['student','faculty'].includes(recipient.role))return bad(res,'Choose an authorized recipient.',403);
+      const subject=textField(data.subject,160),body=textField(data.body,3000);
+      if(!subject||!body)return bad(res,'Add a subject and message.');
+      if(user.role==='faculty'&&!db.appointments.some(a=>a.facultyId===user.id&&a.studentId===recipient.id))return bad(res,'You may message students with a consultation request.',403);
+      let threadId=String(data.threadId||'');
+      if(threadId){const previous=db.messages.find(m=>m.threadId===threadId);if(!previous||![previous.senderId,previous.recipientId].includes(user.id)||![previous.senderId,previous.recipientId].includes(recipient.id))return bad(res,'You cannot reply in this conversation.',403);}
+      else threadId=crypto.randomUUID();
+      const attachment=data.attachment||null;
+      if(attachment && (!['application/pdf','image/png','image/jpeg','text/plain','application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(attachment.type)||typeof attachment.data!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(attachment.data)||Buffer.from(attachment.data,'base64').length>350000))return bad(res,'Invalid attachment.');
+      const id=crypto.randomUUID();db.messages.push({id,threadId,senderId:user.id,recipientId:recipient.id,subject,body,attachmentName:attachment?textField(attachment.name,100):'',attachmentType:attachment?.type||'',attachmentData:attachment?.data||'',createdAt:new Date().toISOString()});save();
+      notify(recipient.id,'message.new','New message',`You received a message about ${subject}.`,'message',threadId);
+      return send(res,201,{threadId,message:{id,threadId}});
+    }
+    if (method === 'PATCH' && url.pathname === '/api/profile') {
+      const data = await bodyJSON(req);
+      let info;
+      try { info = profileUpdate(data,user.email); }
+      catch (err) { return bad(res,err.message,err.status||400); }
+      const changes=[];
+      if(info.phoneNumber!==user.phoneNumber||info.backupEmail!==user.backupEmail||info.aboutMe!==user.aboutMe) changes.push("personal details");
+      if(info.profilePhoto!==user.profilePhoto) changes.push("profile photo");
+      if(info.coverPhoto!==user.coverPhoto) changes.push("cover photo");
+      Object.assign(user,info);save();
+      if(changes.length) notify(user.id,"profile.updated","Profile updated",`Changed: ${changes.join(", ")}.`,"profile",user.id);
+      return send(res,200,{user:cleanUser(user)});
+    }
+    if (method === 'POST' && url.pathname === '/api/profile/change-password') {
+      const data = await bodyJSON(req);
+      const currentPassword = String(data.currentPassword||'');
+      const newPassword = String(data.newPassword||'');
+      if (!currentPassword || !validPassword(newPassword) || currentPassword === newPassword)
+        return bad(res,'Your new password must meet the password rules and differ from the current one.');
+      if (!await verifyPassword(currentPassword,user.passwordHash)) return bad(res,'Your current password is incorrect.',403);
+      user.passwordHash = await hashPassword(newPassword); save();
+      const currentToken = getCookie(req,'consulttime_session');
+      for (const [token, session] of sessions) if (session.userId === user.id && token !== currentToken) sessions.delete(token);
+      notify(user.id,"security.password","Password changed","Your account password was changed successfully.","profile",user.id);
+      return send(res,200,{ok:true});
+    }
     if (method === 'GET' && url.pathname === '/api/faculty') return send(res,200,{faculty:getFaculty()})
     if (method === 'GET' && url.pathname === '/api/slots') {
       const facultyId=url.searchParams.get('facultyId')
@@ -161,7 +256,9 @@ const server = http.createServer(async (req, res) => {
       if (!topic) return bad(res,'Please enter a consultation topic.')
       if (db.appointments.some(a=>a.facultyId===facultyId&&a.date===date&&a.time===time&&!['Declined','Cancelled'].includes(a.status))) return bad(res,'That time has already been booked.',409)
       const appointment={id:crypto.randomUUID(),studentId:user.id,facultyId,date,time,topic,notes,status:'Pending',createdAt:new Date().toISOString()}
-      db.appointments.push(appointment);save()
+      db.appointments.push(appointment);save();
+      notify(user.id,"consultation.submitted","Consultation requested",`Your request for ${topic} was submitted.`,"consultation",appointment.id);
+      notify(facultyId,"consultation.received","New consultation request",`A student requested a consultation about ${topic}.`,"consultation",appointment.id);
       return send(res,201,{appointment})
     }
     const statusPath=url.pathname.match(/^\/api\/appointments\/([^/]+)$/)
@@ -172,10 +269,14 @@ const server = http.createServer(async (req, res) => {
       if (user.role==='student') {
         if (appt.studentId!==user.id||status!=='Cancelled'||!['Pending','Approved'].includes(appt.status)) return bad(res,'You cannot change this consultation.',403)
       } else {
+        if (user.role!=='faculty') return bad(res,'Only faculty can review consultations.',403);
         if (user.role==='faculty'&&appt.facultyId!==user.id) return bad(res,'This consultation belongs to another faculty member.',403)
-        if (!['Approved','Declined'].includes(status)||appt.status!=='Pending') return bad(res,'Only pending requests can be approved or declined.')
+        if (!((appt.status==='Pending'&&['Approved','Declined'].includes(status))||(appt.status==='Approved'&&status==='Completed'))) return bad(res,'Only pending requests can be reviewed, or approved requests marked completed.')
       }
-      appt.status=status;appt.updatedAt=new Date().toISOString();save()
+      appt.status=status;appt.updatedAt=new Date().toISOString();save();
+      const recipient=user.id===appt.studentId?appt.facultyId:appt.studentId;
+      notify(recipient,`consultation.${status.toLowerCase()}`,`Consultation ${status.toLowerCase()}`,`Consultation "${appt.topic}" is now ${status.toLowerCase()}.`,"consultation",appt.id);
+      if(user.role==="student")notify(user.id,"consultation.cancelled","Consultation cancelled",`You cancelled "${appt.topic}".`,"consultation",appt.id);
       return send(res,200,{appointment:appt})
     }
     if (method==='GET' && url.pathname==='/api/admin/summary') {
