@@ -154,3 +154,15 @@ CREATE TABLE IF NOT EXISTS ct_admin_login_otps (
 );
 CREATE INDEX IF NOT EXISTS ct_admin_login_otps_user_idx ON ct_admin_login_otps(user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS ct_unique_email_nocase_v38 ON ct_users(lower(email));
+
+-- V40: student sign-in OTP; verified faculty and admin use password sessions.
+ALTER TABLE ct_sessions ADD COLUMN IF NOT EXISTS login_otp_verified_at TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS ct_login_otps (
+ id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES ct_users(id) ON DELETE CASCADE,
+ purpose TEXT NOT NULL CHECK (purpose IN ('login','reset')),
+ email TEXT NOT NULL, credential_fingerprint TEXT NOT NULL,
+ code_hash TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL,
+ attempts INTEGER NOT NULL DEFAULT 0, consumed_at TIMESTAMPTZ,
+ last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), resends INTEGER NOT NULL DEFAULT 0,
+ UNIQUE(user_id,purpose)
+);

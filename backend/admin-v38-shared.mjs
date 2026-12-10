@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import nodemailer from 'nodemailer';
+import { isWmsuEmail } from './db/email-policy.mjs';
+import { sendOtpEmail } from './db/email.mjs';
 import { WMSU_PROGRAMS, validWmsuProgram } from '../src/data/wmsuPrograms.js';
 import { validPassword } from '../src/utils/passwordRules.js';
 import { validStudentId } from '../src/utils/studentId.js';
@@ -17,7 +18,7 @@ export function academicInput(body){
 export function validateAccount(body,role){
   const data={firstName:clean(body.firstName,80),lastName:clean(body.lastName,80),middleName:clean(body.middleName,80),email:clean(body.email,160).toLowerCase(),college:clean(body.college,120),program:clean(body.program,160),studentId:clean(body.studentId,40),yearLevel:clean(body.yearLevel,20),department:clean(body.department,120),position:clean(body.position,120)};
   if(!['faculty','student'].includes(role))throw Object.assign(new Error('Only student and faculty accounts can be managed here.'),{status:400});
-  if(!data.firstName||!data.lastName||!EMAIL_RX.test(data.email))throw Object.assign(new Error('First name, last name, and a valid email are required.'),{status:400});
+  if(!data.firstName||!data.lastName||!isWmsuEmail(data.email))throw Object.assign(new Error('First name, last name, and a real WMSU email are required.'),{status:400});
   if(role==='student'){
     if(!data.email.endsWith('@wmsu.edu.ph'))throw Object.assign(new Error('Student accounts require WMSU email.'),{status:400});
     if(!validStudentId(data.studentId))throw Object.assign(new Error('Student ID must be 0000-00000.'),{status:400});
@@ -40,10 +41,7 @@ export function hashAdminCode(email,challengeId,code){
 export const newCode=()=>String(crypto.randomInt(0,1_000_000)).padStart(6,'0');
 export const equalHash=(a,b)=>typeof a==='string'&&typeof b==='string'&&/^[a-f0-9]{64}$/.test(a)&&/^[a-f0-9]{64}$/.test(b)&&crypto.timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));
 export async function mailAdminCode(email,code){
-  const user=process.env.SMTP_USER,pass=process.env.SMTP_APP_PASSWORD;
-  if(!user||!pass)throw Object.assign(new Error('Admin OTP email requires SMTP_USER and SMTP_APP_PASSWORD.'),{status:503});
-  const transport=nodemailer.createTransport({service:'gmail',auth:{user,pass}});
-  await transport.sendMail({from:{name:'ConsultTime Security',address:user},to:email,subject:'ConsultTime administrator sign-in code',text:`Your administrator sign-in code is ${code}. It expires in 5 minutes. Never share this code. If you did not sign in, contact your system administrator.`});
+  return sendOtpEmail(email,code,'login');
 }
 export function otpRecord(email){const id=crypto.randomUUID(),code=newCode();return {id,code,codeHash:hashAdminCode(email,id,code),expiresAt:new Date(Date.now()+5*60_000).toISOString(),lastSentAt:new Date().toISOString()};}
 export const isOtpValid=(record,code,email)=>record&&record.attempts<5&&record.resends<=3&&new Date(record.expiresAt)>new Date()&&/^\d{6}$/.test(String(code))&&equalHash(hashAdminCode(email,record.id,code),record.codeHash);

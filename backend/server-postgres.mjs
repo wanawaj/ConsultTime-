@@ -1,4 +1,5 @@
-import {handlePostgresAdmin,handlePostgresAdminOtp,beginPostgresAdminOtp,logAudit} from './admin-v38-postgres.mjs';
+import {handlePostgresAdmin,logAudit} from './admin-v38-postgres.mjs';
+import { issueLoginOtp, resendLoginOtp, completeLoginOtp } from "./db/login-otp.mjs";
 import http from "node:http";
 import crypto from "node:crypto";
 import { pool, ensureSchema, closePool } from "./db/postgres.mjs";
@@ -104,7 +105,7 @@ u.department, u.position, u.email_verified_at AS "emailVerifiedAt",
            u.cover_photo AS "coverPhoto", u.account_status AS "accountStatus"
     FROM ct_sessions s JOIN ct_users u ON u.id = s.user_id
     WHERE s.token_hash = $1 AND s.expires_at > NOW()
-      AND (u.role <> 'admin' OR s.admin_otp_verified_at IS NOT NULL)
+      AND (u.role IN ('faculty','admin') OR (u.role='student' AND s.login_otp_verified_at IS NOT NULL))
   `,
     [hashToken(token)],
   );
@@ -112,12 +113,7 @@ u.department, u.position, u.email_verified_at AS "emailVerifiedAt",
 
   if (!user || user.accountStatus === "suspended") return null;
 
-  // Prevent unverified students from using existing sessions.
-  if (user.role === "student") {
-    if (!isWmsuEmail(user.email) || !user.emailVerifiedAt) {
-      return null;
-    }
-  }
+  if (!isWmsuEmail(user.email) || !user.emailVerifiedAt || user.accountStatus !== "active") return null;
 
   return user;
 }
@@ -168,21 +164,6 @@ const permittedAttachment = (data) => {
   if (bytes.length>350000 || bytes.length===0) throw Object.assign(new Error("Attachment must be 350 KB or smaller."),{status:400});
   return {name, type, payload:bytes.toString("base64")};
 };
-
-async function startSession(res, user, status = 200) {
-  const token = crypto.randomBytes(32).toString("hex");
-  await pool.query(
-    `INSERT INTO ct_sessions (token_hash, user_id, expires_at)
-                    VALUES ($1, $2, NOW() + INTERVAL '24 hours')`,
-    [hashToken(token), user.id],
-  );
-  return send(
-    res,
-    status,
-    { user },
-    { "Set-Cookie": `consulttime_session=${token}; ${cookieBase}` },
-  );
-}
 
 function buildSlots() {
   const dates = [];
@@ -381,8 +362,8 @@ const server = http.createServer(async (req, res) => {
 
       const user = await userById(pool, userId);
 
-      if (!user) {
-        return bad(res, "Account not found.", 404);
+      if (!user || user.accountStatus !== "active" || !user.emailVerifiedAt || !isWmsuEmail(user.email)) {
+        return bad(res, "Account unavailable.", 403);
       }
 
       await clearRateLimit(pool, {
@@ -390,10 +371,10 @@ const server = http.createServer(async (req, res) => {
         identifier: `${email}:${getClientIp(req) || "unknown"}`,
       });
 
-      return startSession(res, user);
+      return send(res, 200, { ok: true, verified: true });
     }
 
-    // Resend verification OTP to an unverified WMSU student.
+    // One-time email ownership verification for any authorized WMSU account.
     if (method === "POST" && url.pathname === "/api/resend-verification") {
       const data = await bodyJSON(req);
       const email = textField(data.email, 160).toLowerCase();
@@ -434,7 +415,7 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, { ok: true, message });
       }
 
-      if (account.role !== "student" || account.email_verified_at) {
+      if (!["student", "faculty", "admin"].includes(account.role) || account.email_verified_at || account.account_status !== "active") {
         return send(res, 200, { ok: true, message });
       }
 
@@ -568,70 +549,55 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (method === "POST" && url.pathname === "/api/login") {
-      const data = await bodyJSON(req);
-      const email = textField(data.email, 160).toLowerCase();
-
-      // Persistent account-based and IP-based rate limiting.
-      const allowed = await enforceRateLimits(req, res, {
-        scope: "login",
-        identifier: email ? `${email}:${getClientIp(req) || "unknown"}` : null,
-        accountLimit: 10,
-        accountWindowSeconds: 900,
-        ipLimit: 300,
-        ipWindowSeconds: 900,
-      });
-
-      if (!allowed) return;
-
-      const { rows } = await pool.query(
-        `SELECT id, role, password_hash, email_verified_at, account_status
-         FROM ct_users
-         WHERE email = $1`,
-        [email],
-      );
-
-      const identity = rows[0];
-
-      const verified =
-        identity &&
-        (await verifyPassword(
-          String(data.password || ""),
-          identity.password_hash,
-        ));
-
-      if (!verified) {
-        return bad(res, "Incorrect email or password.", 401);
-      }
-
-      if(identity.account_status === "suspended")return bad(res,"This account is suspended.",403);
-      // Clear account-specific failures after correct credentials.
-      await clearRateLimit(pool, {
-        scope: "login:account",
-        identifier: `${email}:${getClientIp(req) || "unknown"}`,
-      });
-
-      // Require verified WMSU email for students.
-      if (identity.role === "student") {
-        if (!isWmsuEmail(email)) {
-          return bad(res, "Only WMSU email accounts are allowed.", 403);
+      const data=await bodyJSON(req), email=textField(data.email,160).toLowerCase();
+      if(!isWmsuEmail(email))return bad(res,"Only @wmsu.edu.ph accounts are allowed.",403);
+      if(!await enforceRateLimits(req,res,{scope:"login",identifier:email,accountLimit:10,accountWindowSeconds:900,ipLimit:100,ipWindowSeconds:900}))return;
+      const identity=(await pool.query("SELECT id,email,role,password_hash,account_status,email_verified_at FROM ct_users WHERE lower(email)=$1",[email])).rows[0];
+      if(!identity||typeof data.password!=="string"||data.password.length>128||!await verifyPassword(data.password,identity.password_hash))return bad(res,"Incorrect email or password.",401);
+      if(identity.account_status!=="active")return bad(res,"Account unavailable.",403);
+      if(identity.role === "student") return send(res,200,await issueLoginOtp(pool,identity));
+      if(!["faculty","admin"].includes(identity.role))return bad(res,"Account unavailable.",403);
+      // Staff verify ownership separately once. Routine staff login uses password only.
+      const client=await pool.connect();
+      let token, staffUser;
+      try {
+        await client.query("BEGIN");
+        const current=(await client.query("SELECT id,email,role,password_hash,account_status,email_verified_at FROM ct_users WHERE id=$1 FOR UPDATE",[identity.id])).rows[0];
+        if(!current || current.email!==identity.email || current.role!==identity.role || current.password_hash!==identity.password_hash || current.account_status!=="active"){
+          await client.query("ROLLBACK");
+          return bad(res,"Account changed. Please sign in again.",403);
         }
-
-        if (!identity.email_verified_at) {
-          return bad(
-            res,
-            "Please verify your WMSU email before signing in.",
-            403,
-          );
+        if(!current.email_verified_at){
+          await client.query("ROLLBACK");
+          return send(res,200,{requiresVerification:true,email:current.email});
         }
+        token=crypto.randomBytes(32).toString("hex");
+        await client.query("INSERT INTO ct_sessions(token_hash,user_id,expires_at) VALUES($1,$2,NOW()+INTERVAL '24 hours')",[hashToken(token),current.id]);
+        staffUser=await userById(client,current.id);
+        await client.query("COMMIT");
+      } catch(error){await client.query("ROLLBACK").catch(()=>{});throw error;} finally{client.release();}
+      return send(res,200,{user:staffUser},{"Set-Cookie":`consulttime_session=${token}; ${cookieBase}`});
+    }
+    if(method==="POST" && ["/api/login/otp/verify","/api/login/otp/resend","/api/admin/otp/verify","/api/admin/otp/resend","/api/password/reset/verify"].includes(url.pathname)){
+      const data=await bodyJSON(req), reset=url.pathname.startsWith("/api/password/"), resend=url.pathname.endsWith("/resend");
+      if(!await enforceRateLimits(req,res,{scope:reset?"reset-verify":resend?"login-resend":"login-verify",identifier:textField(data.challengeId,80),accountLimit:12,accountWindowSeconds:900,ipLimit:100,ipWindowSeconds:900}))return;
+      if(resend)return send(res,200,await resendLoginOtp(pool,data.challengeId));
+      const r=await completeLoginOtp(pool,data.challengeId,String(data.code||""),reset?"reset":"login",data.newPassword);
+      if(reset)return send(res,200,{ok:true});
+      return send(res,200,{user:r.user},{"Set-Cookie":`consulttime_session=${r.token}; ${cookieBase}`});
+    }
+    if(method==="POST" && url.pathname==="/api/password/reset/request"){
+      const data=await bodyJSON(req),email=textField(data.email,160).toLowerCase();
+      if(!isWmsuEmail(email))return bad(res,"Enter your WMSU email.",400);
+      if(!await enforceRateLimits(req,res,{scope:"reset-request",identifier:email,accountLimit:5,accountWindowSeconds:900,ipLimit:30,ipWindowSeconds:900}))return;
+      const identity=(await pool.query("SELECT id,email,password_hash,account_status FROM ct_users WHERE lower(email)=$1",[email])).rows[0];
+      let challengeId=crypto.randomUUID();
+      if(identity?.account_status==="active"){
+        try{challengeId=(await issueLoginOtp(pool,identity,"reset")).challengeId;}catch(e){if(e.status!==429)console.error("Password reset request failed:",e.message);}
       }
-
-      const user = await userById(pool, identity.id);
-      if(identity.role === "admin")return send(res,200,await beginPostgresAdminOtp(pool,user));
-      return startSession(res, user);
+      return send(res,200,{challengeId,message:"If eligible, a password reset code has been sent to your WMSU inbox."});
     }
 
-    const adminOtp=await handlePostgresAdminOtp({method,url,body:()=>bodyJSON(req),pool,cookieBase});
-    if(adminOtp){if(adminOtp.error)return bad(res,adminOtp.error,adminOtp.status);return send(res,adminOtp.status,adminOtp.data,adminOtp.headers||{});}
     if (method === "POST" && url.pathname === "/api/logout") {
       const token = getCookie(req, "consulttime_session");
       if (/^[0-9a-f]{64}$/.test(token))
@@ -678,7 +644,7 @@ const server = http.createServer(async (req, res) => {
       const {rows}=await pool.query(user.role==="faculty"
         ? `SELECT DISTINCT u.id,u.email,u.first_name AS "firstName",u.last_name AS "lastName",u.role FROM ct_users u
              JOIN ct_appointments a ON a.student_id=u.id WHERE a.faculty_id=$1 ORDER BY "firstName"`
-        : `SELECT id,email,first_name AS "firstName",last_name AS "lastName",role FROM ct_users WHERE role='faculty' ORDER BY first_name`,
+        : `SELECT id,email,first_name AS "firstName",last_name AS "lastName",role FROM ct_users WHERE role='faculty' AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$' ORDER BY first_name`,
         user.role==="faculty" ? [user.id]:[]);
       return send(res,200,{contacts:rows});
     }
@@ -698,7 +664,7 @@ const server = http.createServer(async (req, res) => {
       const data = await bodyJSON(req);
       const recipientId=textField(data.recipientId,80), body=textField(data.body,3000), subject=textField(data.subject,160);
       if (!body || !subject) return bad(res,"Add a subject and message.");
-      const {rows: recipients} = await pool.query("SELECT id, role FROM ct_users WHERE id=$1",[recipientId]);
+      const {rows: recipients} = await pool.query("SELECT id, role FROM ct_users WHERE id=$1 AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'",[recipientId]);
       const recipient=recipients[0];
       if (!recipient || recipient.role === user.role || !["student","faculty"].includes(recipient.role)) return bad(res,"Choose an authorized student or faculty recipient.",403);
       if(user.role==="faculty") {
@@ -813,7 +779,7 @@ const server = http.createServer(async (req, res) => {
     if (method === "GET" && url.pathname === "/api/slots") {
       const facultyId = url.searchParams.get("facultyId");
       const { rowCount } = await pool.query(
-        "SELECT 1 FROM ct_users WHERE id = $1 AND role = 'faculty'",
+        "SELECT 1 FROM ct_users WHERE id = $1 AND role = 'faculty' AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'",
         [facultyId],
       );
       if (!rowCount) return bad(res, "Choose a faculty member.");
@@ -856,7 +822,7 @@ const server = http.createServer(async (req, res) => {
         topic = textField(data.topic, 120),
         notes = textField(data.notes, 800);
       const { rowCount } = await pool.query(
-        "SELECT 1 FROM ct_users WHERE id = $1 AND role = 'faculty'",
+        "SELECT 1 FROM ct_users WHERE id = $1 AND role = 'faculty' AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'",
         [facultyId],
       );
       if (!rowCount) return bad(res, "Choose a valid faculty member.");

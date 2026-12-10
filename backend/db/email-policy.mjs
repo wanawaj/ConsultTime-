@@ -3,5 +3,5 @@ export function isWmsuEmail(email) {
 
   const normalized = email.trim().toLowerCase();
 
-  return /^[^\s@]+@wmsu\.edu\.ph$/.test(normalized);
+  return normalized.length <= 160 && /^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@wmsu\.edu\.ph$/.test(normalized);
 }
