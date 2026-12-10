@@ -1,0 +1,1046 @@
+/* ConsultTime Student Dashboard V30 — faculty profile, expanded calendar and overview utilities.
+   Scoped to the student workspace. No fake faculty data or meetings. */
+.csd-app {
+  --v30-amber: #e85002;
+  --v30-orange: #ffa16d;
+  --v30-border: rgba(255, 255, 255, 0.155);
+  --v30-muted: rgba(255, 255, 255, 0.64);
+}
+.csd-app .csd-v30-profile-page {
+  animation: csd-v30-rise 0.55s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+@keyframes csd-v30-rise {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.csd-app .csd-v30-profile-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 9px 0 25px;
+}
+.csd-app .csd-v30-profile-topline h1 {
+  margin: 9px 0 4px;
+  line-height: 1.1;
+  font-size: clamp(32px, 3.9vw, 52px);
+  font-weight: 830;
+}
+.csd-app .csd-v30-profile-topline p {
+  color: var(--v30-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.csd-app .csd-v30-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid var(--v30-border);
+  padding: 12px 17px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px);
+  font-size: 12px;
+  color: #fff;
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+}
+.csd-app .csd-v30-quiet:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 163, 105, 0.6);
+  background: rgba(255, 255, 255, 0.13);
+}
+.csd-app .csd-v30-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.csd-app .csd-v30-profile-rail,
+.csd-app .csd-v30-profile-body {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 27px;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.045) 49%,
+    rgba(232, 80, 2, 0.08)
+  );
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.17),
+    0 22px 64px rgba(0, 0, 0, 0.26);
+  backdrop-filter: blur(27px) saturate(140%);
+  -webkit-backdrop-filter: blur(27px) saturate(140%);
+  min-width: 0;
+  overflow: hidden;
+}
+.csd-app .csd-v30-profile-rail {
+  position: sticky;
+  top: 24px;
+}
+.csd-app .csd-v30-profile-cover {
+  background:
+    radial-gradient(
+      ellipse at 28% 17%,
+      rgba(255, 176, 100, 0.57),
+      transparent 49%
+    ),
+    linear-gradient(125deg, #b63e05 0%, #e85002 45%, #3c160c 100%);
+  min-height: 165px;
+  padding: 25px 27px 0;
+  position: relative;
+}
+.csd-app .csd-v30-profile-cover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.23),
+    transparent 39%
+  );
+  opacity: 0.7;
+}
+.csd-app .csd-v30-profile-cover .csd-kicker {
+  color: #fff3e9;
+  letter-spacing: 2px;
+}
+.csd-app .csd-v30-faculty-photo {
+  position: absolute;
+  bottom: -59px;
+  left: 25px;
+  width: 120px;
+  height: 120px;
+  border: 5px solid #38221c;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #a85b35, #3f231d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 17px 34px rgba(0, 0, 0, 0.27),
+    inset 0 1px rgba(255, 255, 255, 0.2);
+}
+.csd-app .csd-v30-faculty-photo span {
+  font-size: 42px;
+  line-height: 1;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+.csd-app .csd-v30-faculty-photo svg {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  border-radius: 50%;
+  background: #f9a66d;
+  color: #271109;
+  padding: 7px;
+  width: 37px;
+  height: 37px;
+  border: 3px solid #38221c;
+}
+.csd-app .csd-v30-profile-railbody {
+  padding: 76px 25px 24px;
+}
+.csd-app .csd-v30-online-label {
+  color: #ffb87b;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  font-weight: 850;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.csd-app .csd-v30-online-label i {
+  width: 6px;
+  height: 6px;
+  background: #ff9439;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(255, 128, 41, 0.5);
+}
+.csd-app .csd-v30-profile-railbody > h2 {
+  font-size: clamp(23px, 2.5vw, 32px);
+  font-weight: 840;
+  line-height: 1.2;
+  margin: 10px 0 6px;
+}
+.csd-app .csd-v30-profile-railbody > p {
+  font-size: 13px;
+  color: var(--v30-muted);
+  line-height: 1.55;
+}
+.csd-app .csd-v30-profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 18px 0 8px;
+}
+.csd-app .csd-v30-profile-chips span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  padding: 8px 11px;
+  font-size: 10px;
+  color: #fff5e9;
+}
+.csd-app .csd-v30-profile-chips svg {
+  color: #ffa467;
+}
+.csd-app .csd-v30-profile-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.115);
+  margin: 20px 0;
+}
+.csd-app .csd-v30-faculty-railinfo {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.csd-app .csd-v30-faculty-railinfo span {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.52);
+}
+.csd-app .csd-v30-faculty-railinfo strong {
+  font-size: 12px;
+  color: #fff;
+  line-height: 1.6;
+  font-weight: 650;
+}
+.csd-app .csd-v30-profile-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 23px;
+}
+.csd-app .csd-v30-profile-metrics > div {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 15px;
+  padding: 13px;
+  background: rgba(255, 255, 255, 0.065);
+  display: grid;
+  gap: 4px;
+}
+.csd-app .csd-v30-profile-metrics strong {
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+}
+.csd-app .csd-v30-profile-metrics small {
+  color: var(--v30-muted);
+  font-size: 10px;
+}
+.csd-app .csd-v30-main-action,
+.csd-app .csd-v30-secondary-action {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(255, 177, 111, 0.48);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  transition:
+    transform 0.25s,
+    border-color 0.25s,
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.csd-app .csd-v30-main-action {
+  background: linear-gradient(
+    110deg,
+    rgba(232, 80, 2, 0.46),
+    rgba(255, 255, 255, 0.12)
+  );
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.17);
+}
+.csd-app .csd-v30-main-action:hover,
+.csd-app .csd-v30-secondary-action:hover {
+  transform: translateY(-2px);
+  border-color: #ffc59d;
+  box-shadow: 0 8px 25px rgba(232, 80, 2, 0.19);
+}
+.csd-app .csd-v30-secondary-action {
+  margin-top: 10px;
+  background: rgba(255, 255, 255, 0.075);
+  border-color: var(--v30-border);
+}
+.csd-app .csd-v30-profile-body {
+  min-height: 650px;
+  padding: 24px clamp(20px, 2.6vw, 34px);
+}
+.csd-app .csd-v30-profile-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+}
+.csd-app .csd-v30-profile-tabs button {
+  border: 1px solid transparent;
+  padding: 11px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 650;
+  transition: all 0.24s;
+  background: transparent;
+}
+.csd-app .csd-v30-profile-tabs button.active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.17);
+}
+.csd-app .csd-v30-profile-tabs button:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.065);
+  color: #fff;
+}
+.csd-app .csd-v30-profile-tabpanel {
+  animation: csd-v30-rise 0.37s ease-out both;
+  padding-top: 28px;
+}
+.csd-app .csd-v30-profile-section-head h2 {
+  font-size: clamp(24px, 2.5vw, 34px);
+  color: #fff;
+  line-height: 1.2;
+  margin: 11px 0 6px;
+}
+.csd-app .csd-v30-profile-section-head p {
+  color: var(--v30-muted);
+  font-size: 12px;
+  line-height: 1.75;
+  max-width: 650px;
+}
+.csd-app .csd-v30-profile-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 27px 0;
+}
+.csd-app .csd-v30-profile-info-grid article {
+  border-radius: 20px;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 24px 20px;
+}
+.csd-app .csd-v30-detail-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #ffc18e;
+  border: 1px solid rgba(255, 176, 117, 0.27);
+  border-radius: 14px;
+  background: rgba(232, 80, 2, 0.12);
+  flex-shrink: 0;
+}
+.csd-app .csd-v30-profile-info-grid article small {
+  display: block;
+  margin: 17px 0 6px;
+  color: #ffad79;
+  letter-spacing: 1.5px;
+  font-size: 9px;
+  font-weight: 800;
+}
+.csd-app .csd-v30-profile-info-grid article h3 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  color: #fff;
+  line-height: 1.4;
+}
+.csd-app .csd-v30-profile-info-grid article p {
+  margin-top: 9px;
+  font-size: 11px;
+  color: var(--v30-muted);
+  line-height: 1.6;
+}
+.csd-app .csd-v30-profile-appointment {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  background: linear-gradient(
+    112deg,
+    rgba(232, 80, 2, 0.25),
+    rgba(255, 255, 255, 0.075)
+  );
+  border: 1px solid rgba(255, 152, 89, 0.28);
+  border-radius: 19px;
+  padding: 21px;
+  margin-bottom: 23px;
+}
+.csd-app .csd-v30-profile-appointment > span {
+  flex: 0 0 43px;
+  height: 43px;
+  width: 43px;
+  display: grid;
+  place-items: center;
+  color: #ffd0ad;
+  border-radius: 13px;
+  background: rgba(232, 80, 2, 0.18);
+}
+.csd-app .csd-v30-profile-appointment > div {
+  flex: 1;
+  min-width: 0;
+}
+.csd-app .csd-v30-profile-appointment h3 {
+  font-size: 16px;
+  color: #fff;
+}
+.csd-app .csd-v30-profile-appointment p {
+  margin-top: 5px;
+  color: rgba(255, 255, 255, 0.67);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.csd-app .csd-v30-profile-appointment button,
+.csd-app .csd-v30-profile-snapshot button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.csd-app .csd-v30-profile-appointment button:hover,
+.csd-app .csd-v30-profile-snapshot button:hover {
+  background: rgba(255, 255, 255, 0.19);
+  transform: translateY(-2px);
+}
+.csd-app .csd-v30-profile-snapshot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 24px 0 4px;
+}
+.csd-app .csd-v30-profile-snapshot h3 {
+  font-size: 18px;
+  color: #fff;
+  margin: 9px 0 4px;
+}
+.csd-app .csd-v30-profile-snapshot p {
+  font-size: 11px;
+  color: var(--v30-muted);
+  line-height: 1.6;
+}
+.csd-app .csd-v30-profile-detail-list {
+  margin: 27px 0;
+  display: grid;
+  gap: 0;
+}
+.csd-app .csd-v30-profile-detail-list > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.5fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 19px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+}
+.csd-app .csd-v30-profile-detail-list dt {
+  color: var(--v30-muted);
+}
+.csd-app .csd-v30-profile-detail-list dd {
+  color: #fff;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.csd-app .csd-v30-profile-detail-list a {
+  color: #ffb37f;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.csd-app .csd-v30-profile-records {
+  display: grid;
+  gap: 10px;
+  margin-top: 25px;
+}
+.csd-app .csd-v30-profile-record {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 15px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.065);
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.csd-app .csd-v30-profile-record:hover {
+  background: rgba(255, 255, 255, 0.11);
+  transform: translateY(-2px);
+}
+.csd-app .csd-v30-profile-record > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.csd-app .csd-v30-profile-record strong {
+  font-size: 12px;
+  color: #fff;
+}
+.csd-app .csd-v30-profile-record small {
+  font-size: 10px;
+  color: var(--v30-muted);
+}
+.csd-app .csd-v30-record-status {
+  color: #ffd2ad;
+  font-size: 10px;
+  font-weight: 750;
+  font-style: normal;
+  white-space: nowrap;
+}
+.csd-app .csd-v30-record-status.status-approved,
+.csd-app .csd-v30-record-status.status-completed {
+  color: #8be7b8;
+}
+.csd-app .csd-v30-profile-no-records {
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  text-align: center;
+  padding: 44px 15px;
+  border: 1px dashed rgba(255, 255, 255, 0.17);
+  border-radius: 19px;
+}
+.csd-app .csd-v30-profile-no-records svg {
+  color: #ffa46d;
+}
+.csd-app .csd-v30-profile-no-records strong {
+  color: #fff;
+  font-size: 15px;
+}
+.csd-app .csd-v30-profile-no-records p {
+  color: var(--v30-muted);
+  font-size: 12px;
+}
+.csd-app .csd-v30-profile-no-records button {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 165, 102, 0.4);
+  background: rgba(232, 80, 2, 0.2);
+  padding: 12px 17px;
+  color: #fff;
+  font-size: 12px;
+}
+
+/* Overview: daily note + real appointment activity. */
+.csd-app .csd-v30-overview-extras {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.25fr);
+  align-items: stretch;
+  gap: 18px;
+  margin: 20px 0 23px;
+}
+.csd-app .csd-v30-note-panel,
+.csd-app .csd-v30-activity-panel {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: 25px clamp(19px, 2.2vw, 30px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(28px) saturate(130%);
+  -webkit-backdrop-filter: blur(28px) saturate(130%);
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.11),
+    rgba(255, 255, 255, 0.045) 65%,
+    rgba(232, 80, 2, 0.08)
+  );
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.15),
+    0 20px 45px rgba(0, 0, 0, 0.18);
+  animation: csd-v30-rise 0.56s ease both;
+}
+.csd-app .csd-v30-note-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(232, 80, 2, 0.24),
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(10, 9, 10, 0.28)
+  );
+}
+.csd-app .csd-v30-note-glow {
+  position: absolute;
+  width: 260px;
+  height: 160px;
+  background: #ff812f;
+  filter: blur(85px);
+  opacity: 0.17;
+  right: -90px;
+  top: -120px;
+  pointer-events: none;
+}
+.csd-app .csd-v30-overview-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  position: relative;
+}
+.csd-app .csd-v30-overview-panel-head h2 {
+  margin-top: 9px;
+  font-size: clamp(23px, 2.4vw, 29px);
+  font-weight: 820;
+  color: #fff;
+}
+.csd-app .csd-v30-panel-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  color: #ffc498;
+  background: rgba(232, 80, 2, 0.17);
+  border: 1px solid rgba(255, 184, 127, 0.2);
+}
+.csd-app .csd-v30-panel-icon svg {
+  animation: csd-v30-icon-float 5s ease-in-out infinite;
+}
+@keyframes csd-v30-icon-float {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(7deg) translateY(-3px);
+  }
+}
+.csd-app .csd-v30-panel-caption {
+  position: relative;
+  margin: 12px 0 20px;
+  color: var(--v30-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.csd-app .csd-v30-note-label {
+  display: block;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  margin-bottom: 10px;
+}
+.csd-app .csd-v30-note-panel textarea {
+  width: 100%;
+  min-height: 154px;
+  resize: vertical;
+  color: #fff;
+  background: rgba(13, 10, 11, 0.31);
+  border: 1px solid rgba(255, 255, 255, 0.21);
+  outline: 0;
+  border-radius: 16px;
+  padding: 15px 16px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.7;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.csd-app .csd-v30-note-panel textarea:focus {
+  border-color: rgba(255, 176, 113, 0.8);
+  box-shadow: 0 0 0 3px rgba(232, 80, 2, 0.13);
+}
+.csd-app .csd-v30-note-panel textarea::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+.csd-app .csd-v30-note-actions,
+.csd-app .csd-v30-activity-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+}
+.csd-app .csd-v30-note-actions span {
+  font-size: 10px;
+  color: var(--v30-muted);
+}
+.csd-app .csd-v30-note-actions > button,
+.csd-app .csd-v30-activity-bottom button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.11);
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 11px;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    border-color 0.2s;
+}
+.csd-app .csd-v30-note-actions > button {
+  background: rgba(232, 80, 2, 0.29);
+  border-color: rgba(255, 169, 106, 0.42);
+  font-weight: 740;
+}
+.csd-app .csd-v30-note-actions button:hover,
+.csd-app .csd-v30-activity-bottom button:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #ffa773;
+}
+.csd-app .csd-v30-activity-feed {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 168px;
+}
+.csd-app .csd-v30-activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.055);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.csd-app .csd-v30-activity-item:hover {
+  background: rgba(255, 255, 255, 0.095);
+  border-color: rgba(255, 165, 110, 0.28);
+}
+.csd-app .csd-v30-activity-icon {
+  flex: 0 0 37px;
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #ffaf74;
+  border: 1px solid rgba(255, 164, 106, 0.22);
+  background: rgba(232, 80, 2, 0.13);
+}
+.csd-app .csd-v30-activity-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.csd-app .csd-v30-activity-text strong {
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.csd-app .csd-v30-activity-text small {
+  font-size: 10px;
+  color: var(--v30-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.csd-app .csd-v30-activity-text em {
+  color: #ffc69d;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 720;
+}
+.csd-app .csd-v30-activity-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  border-radius: 99px;
+  padding: 8px 11px;
+  background: rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+  color: #fff;
+  text-decoration: none;
+  font-size: 10px;
+}
+.csd-app .csd-v30-activity-link:hover {
+  background: rgba(232, 80, 2, 0.34);
+}
+.csd-app .csd-v30-activity-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 14px;
+}
+.csd-app .csd-v30-activity-empty {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  text-align: center;
+  padding: 25px;
+  color: var(--v30-muted);
+}
+.csd-app .csd-v30-activity-empty strong {
+  color: #fff;
+  font-size: 13px;
+}
+.csd-app .csd-v30-activity-empty span {
+  font-size: 11px;
+  line-height: 1.55;
+}
+.csd-app .csd-v30-activity-empty button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(232, 80, 2, 0.2);
+  border: 1px solid rgba(255, 157, 100, 0.4);
+  padding: 10px 16px;
+  color: #fff;
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+/* Calendar: reference's generous monthly date grid beside an event list. */
+.csd-app .ctcal-v30-grid-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 320px);
+  gap: 20px;
+  align-items: start;
+}
+.csd-app .ctcal-v30-grid-main {
+  min-width: 0;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-lower {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  margin: 0;
+  min-width: 0;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-agenda,
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-upcoming {
+  min-width: 0;
+  background: linear-gradient(
+    136deg,
+    rgba(255, 255, 255, 0.085),
+    rgba(255, 255, 255, 0.025)
+  );
+  border-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+  border-radius: 20px;
+  padding: 19px;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-agenda-head {
+  display: block;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-agenda-head > button {
+  margin-top: 15px;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-day {
+  min-height: 104px;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.026)
+  );
+  border-color: rgba(255, 255, 255, 0.13);
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-day:hover {
+  background: linear-gradient(
+    140deg,
+    rgba(232, 80, 2, 0.2),
+    rgba(255, 255, 255, 0.1)
+  );
+  transform: translateY(-2px);
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-day.is-selected {
+  background: linear-gradient(
+    138deg,
+    rgba(232, 80, 2, 0.54),
+    rgba(111, 37, 11, 0.38)
+  );
+  border-color: rgba(255, 168, 95, 0.75);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.25),
+    0 9px 26px rgba(232, 80, 2, 0.12);
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-day.is-today:not(.is-selected) {
+  border-color: rgba(255, 149, 75, 0.63);
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-weekdays {
+  margin-bottom: 9px;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-grid {
+  gap: 8px;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-event-row {
+  padding: 10px;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-upcoming h3 {
+  margin-top: 9px;
+}
+.csd-app .ctcal-v30-grid-layout .ctcal-v29-event-row .ctcal-v29-edit {
+  margin-left: auto;
+}
+
+@media (max-width: 1280px) {
+  .csd-app .ctcal-v30-grid-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(215px, 270px);
+    gap: 12px;
+  }
+  .csd-app .ctcal-v30-grid-layout .ctcal-v29-day {
+    min-height: 91px;
+    padding: 9px 6px;
+  }
+  .csd-app .ctcal-v30-grid-layout .ctcal-v29-grid {
+    gap: 5px;
+  }
+}
+@media (max-width: 1050px) {
+  .csd-app .csd-v30-profile-layout {
+    grid-template-columns: minmax(235px, 285px) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .csd-app .csd-v30-profile-railbody {
+    padding-left: 19px;
+    padding-right: 19px;
+  }
+  .csd-app .csd-v30-profile-info-grid {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v30-profile-appointment {
+    flex-wrap: wrap;
+  }
+  .csd-app .csd-v30-profile-appointment button {
+    margin-left: 59px;
+  }
+  .csd-app .ctcal-v30-grid-layout {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .ctcal-v30-grid-layout .ctcal-v29-lower {
+    grid-template-columns: 1fr 1fr;
+  }
+  .csd-app .csd-v30-overview-extras {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .csd-app .csd-v30-profile-topline {
+    align-items: start;
+  }
+  .csd-app .csd-v30-profile-layout {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v30-profile-rail {
+    position: static;
+  }
+  .csd-app .csd-v30-profile-cover {
+    min-height: 125px;
+  }
+  .csd-app .csd-v30-faculty-photo {
+    width: 92px;
+    height: 92px;
+    bottom: -41px;
+  }
+  .csd-app .csd-v30-faculty-photo span {
+    font-size: 32px;
+  }
+  .csd-app .csd-v30-profile-railbody {
+    padding: 58px 20px 20px;
+  }
+  .csd-app .csd-v30-profile-body {
+    min-height: 0;
+    padding: 20px;
+  }
+  .csd-app .csd-v30-overview-extras {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .ctcal-v30-grid-layout .ctcal-v29-lower {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 510px) {
+  .csd-app .csd-v30-profile-topline {
+    flex-direction: column;
+    align-items: start;
+  }
+  .csd-app .csd-v30-profile-info-grid {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v30-profile-appointment {
+    display: grid;
+  }
+  .csd-app .csd-v30-profile-appointment button {
+    margin-left: 0;
+  }
+  .csd-app .csd-v30-profile-snapshot {
+    flex-direction: column;
+    align-items: start;
+  }
+  .csd-app .csd-v30-profile-detail-list > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .csd-app .csd-v30-profile-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .csd-app .csd-v30-profile-tabs button {
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 10px;
+  }
+  .csd-app .csd-v30-activity-bottom {
+    flex-wrap: wrap;
+  }
+  .csd-app .ctcal-v30-grid-layout .ctcal-v29-day {
+    min-height: 70px;
+    padding: 5px 3px;
+    border-radius: 9px;
+  }
+  .csd-app .ctcal-v30-grid-layout .ctcal-v29-grid {
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .csd-app .csd-v30-profile-page,
+  .csd-app .csd-v30-profile-tabpanel,
+  .csd-app .csd-v30-note-panel,
+  .csd-app .csd-v30-activity-panel,
+  .csd-app .csd-v30-panel-icon svg {
+    animation: none !important;
+  }
+  .csd-app .csd-v30-profile-page *,
+  .csd-app .csd-v30-overview-extras *,
+  .csd-app .ctcal-v30-grid-layout * {
+    transition: none !important;
+  }
+}
