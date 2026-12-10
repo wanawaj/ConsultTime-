@@ -1,0 +1,396 @@
+/* V33 — Actual student account editing + a quieter, focused Overview. */
+.csd-app .csd-v33-overview-activity-only {
+  grid-template-columns: minmax(0, 1fr) !important;
+  margin-top: 24px !important;
+}
+.csd-app .csd-v33-overview-activity-only .csd-v30-activity-panel {
+  width: 100%;
+  min-height: 230px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.105),
+    rgba(255, 255, 255, 0.035) 55%,
+    rgba(232, 80, 2, 0.07)
+  );
+  border-color: rgba(255, 255, 255, 0.21);
+}
+.csd-app .csd-v33-overview-activity-only .csd-v30-activity-feed {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+.csd-app .csd-v33-overview-activity-only .csd-v30-activity-item {
+  min-width: 0;
+  align-items: center;
+  transition:
+    transform 0.25s,
+    border-color 0.25s,
+    background 0.25s;
+}
+.csd-app .csd-v33-overview-activity-only .csd-v30-activity-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 170, 108, 0.48);
+  background: rgba(255, 255, 255, 0.1);
+}
+.csd-app .csd-v33-overview-activity-only .csd-v30-activity-bottom {
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: flex-end;
+}
+.csd-app .csd-v33-overview-activity-only .csd-v30-overview-panel-head h2 {
+  font-size: clamp(23px, 2.7vw, 30px);
+}
+.csd-app .csd-v33-overview-activity-only .csd-v30-panel-caption {
+  max-width: 65ch;
+}
+.csd-app .csd-v33-profile-layout {
+  grid-template-columns: minmax(245px, 0.76fr) minmax(0, 1.65fr);
+  align-items: start;
+}
+.csd-app .csd-v33-profile-rail {
+  position: sticky;
+  top: 20px;
+  overflow: hidden;
+}
+.csd-app .csd-v33-profile-cover {
+  height: 215px;
+  min-height: 215px;
+  padding: 16px 22px;
+  background-size: cover !important;
+  background-position: center !important;
+  position: relative;
+  align-items: flex-end;
+}
+.csd-app .csd-v33-profile-cover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.04),
+    transparent 46%,
+    rgba(0, 0, 0, 0.4)
+  );
+  z-index: 0;
+}
+.csd-app .csd-v33-profile-avatar {
+  position: relative;
+  z-index: 1;
+  width: 110px;
+  height: 110px;
+  border-radius: 26px;
+  overflow: visible;
+  flex: none;
+  background: rgba(23, 15, 12, 0.5);
+  font-size: 36px;
+}
+.csd-app .csd-v33-profile-avatar > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 25px;
+  object-fit: cover;
+}
+.csd-app .csd-v33-profile-avatar > button {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(145deg, #eb6a22, #5b2a19);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s;
+}
+.csd-app .csd-v33-profile-avatar > button:hover {
+  transform: scale(1.09);
+}
+.csd-app .csd-v33-cover-edit {
+  position: absolute;
+  top: 15px;
+  right: 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  z-index: 2;
+  background: rgba(25, 20, 20, 0.56);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  color: #fff;
+  padding: 9px 11px;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background 0.23s,
+    transform 0.23s;
+}
+.csd-app .csd-v33-cover-edit:hover {
+  background: rgba(232, 80, 2, 0.65);
+  transform: translateY(-2px);
+}
+.csd-app .csd-v33-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.csd-app .csd-v33-verification {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  padding: 10px 13px;
+  font-size: 11px;
+  font-weight: 650;
+  color: #eee2d9;
+  margin: 0 0 15px;
+}
+.csd-app .csd-v33-verification.is-verified {
+  border-color: rgba(82, 236, 165, 0.36);
+  background: rgba(39, 176, 103, 0.12);
+  color: #9bf0c8;
+}
+.csd-app .csd-v33-visibility-note {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 15px 0 0 !important;
+  font-size: 11px;
+  line-height: 1.65;
+  color: #d6c6bb !important;
+}
+.csd-app .csd-v33-profile-form {
+  padding: 24px 0;
+  display: grid;
+  gap: 17px;
+  animation: csd-v32-details-in 0.35s ease both;
+}
+.csd-app .csd-v33-profile-form > h2 {
+  font-size: clamp(21px, 2.3vw, 27px);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+  margin: 0;
+}
+.csd-app .csd-v33-profile-form > p {
+  color: #d7c6bb;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: -5px 0 4px;
+}
+.csd-app .csd-v33-profile-input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.csd-app .csd-v33-profile-form label {
+  color: #fff;
+  font-size: 12px;
+  display: grid;
+  gap: 8px;
+  font-weight: 720;
+  min-width: 0;
+}
+.csd-app .csd-v33-profile-form label > small {
+  justify-self: end;
+  color: #d1b8a8;
+  font-weight: 450;
+  font-size: 10px;
+}
+.csd-app .csd-v33-profile-form input,
+.csd-app .csd-v33-profile-form textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 14px;
+  padding: 12px 15px;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.055)
+  );
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.07);
+  outline: 0;
+  transition:
+    border-color 0.24s,
+    box-shadow 0.24s,
+    background 0.24s;
+  font: inherit;
+  font-size: 13px;
+}
+.csd-app .csd-v33-profile-form textarea {
+  min-height: 128px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.csd-app .csd-v33-profile-form :is(input, textarea):focus {
+  border-color: rgba(255, 171, 97, 0.82);
+  box-shadow: 0 0 0 4px rgba(232, 80, 2, 0.15);
+  background: rgba(255, 255, 255, 0.1);
+}
+.csd-app .csd-v33-profile-form :is(input, textarea)::placeholder {
+  color: rgba(240, 218, 200, 0.51);
+}
+.csd-app .csd-v33-profile-image-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.csd-app .csd-v33-profile-image-tools button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 11px;
+  transition:
+    transform 0.22s,
+    background 0.22s;
+}
+.csd-app .csd-v33-profile-image-tools button:hover {
+  transform: translateY(-2px);
+  background: rgba(232, 80, 2, 0.18);
+}
+.csd-app .csd-v33-profile-save-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+}
+.csd-app .csd-v33-profile-save-row span {
+  font-size: 11px;
+  color: #dcc7b9;
+  line-height: 1.5;
+}
+.csd-app .csd-v33-profile-save-row button {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 185, 136, 0.55);
+  background: linear-gradient(
+    135deg,
+    rgba(232, 80, 2, 0.63),
+    rgba(232, 80, 2, 0.24)
+  );
+  color: #fff;
+  min-height: 46px;
+  white-space: nowrap;
+  padding: 11px 19px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.csd-app .csd-v33-profile-save-row button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 26px rgba(232, 80, 2, 0.25);
+}
+.csd-app .csd-v33-profile-save-row button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.csd-app .csd-v33-profile-notice {
+  border: 1px solid rgba(115, 246, 181, 0.36);
+  background: rgba(17, 108, 61, 0.15);
+  color: #bdf8d8;
+  margin: 18px 0 -4px;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 12px;
+}
+.csd-app .csd-v33-profile-notice.is-error {
+  border-color: rgba(255, 137, 137, 0.45);
+  background: rgba(137, 39, 35, 0.16);
+  color: #ffd9d9;
+}
+.csd-app .csd-user-avatar img,
+.csd-app .csd-v29-topbar-profile img,
+.csd-app .csd-v28-mobile-profile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+}
+.ct-faculty-mini-avatar:has(.csd-v33-faculty-student-photo) {
+  overflow: hidden;
+  padding: 0;
+}
+.ct-faculty-mini-avatar .csd-v33-faculty-student-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+@media (max-width: 1100px) {
+  .csd-app .csd-v33-profile-layout {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v33-profile-rail {
+    position: static;
+  }
+  .csd-app .csd-v33-profile-cover {
+    height: 165px;
+    min-height: 165px;
+  }
+}
+@media (max-width: 650px) {
+  .csd-app .csd-v33-profile-form {
+    padding: 18px 0;
+  }
+  .csd-app .csd-v33-profile-input-grid {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v33-profile-save-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .csd-app .csd-v33-profile-save-row button {
+    justify-content: center;
+  }
+  .csd-app .csd-v33-overview-activity-only .csd-v30-activity-feed {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v33-profile-cover {
+    height: 150px;
+    min-height: 150px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .csd-app .csd-v33-profile-form {
+    animation: none !important;
+  }
+}
+.ct-admin-avatar:has(.ct-v33-student-photo) {
+  padding: 0;
+  overflow: hidden;
+}
+.ct-admin-avatar .ct-v33-student-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: inherit;
+}

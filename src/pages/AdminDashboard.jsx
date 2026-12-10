@@ -1,7 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { api } from "../services/api.js";
+import StudentNotificationsV31 from "../components/StudentNotificationsV31.jsx";
+import AdminProfileV36 from "../components/AdminProfileV36.jsx";
+import AdminGovernanceV38 from "../components/AdminGovernanceV38.jsx";
+import SharedIcon from "../components/Icon.jsx";
 import "../styles/admin-dashboard.css";
+import "../styles/student-dashboard.css";
+import "../styles/student-integration.css";
+import "../styles/consulttime-student-glass-v27.css";
+import "../styles/consulttime-student-glass-v28.css";
+import "../styles/consulttime-student-glass-v29.css";
+import "../styles/consulttime-student-glass-v30.css";
+import "../styles/consulttime-student-glass-v31.css";
+import "../styles/consulttime-student-glass-v32.css";
+import "../styles/consulttime-student-glass-v33.css";
+import "../styles/consulttime-student-v34.css";
+import "../styles/consulttime-admin-v36.css";
+import "../styles/consulttime-admin-v38.css";
 
 /**
  * ConsultTime Administrator Workspace
@@ -14,12 +31,17 @@ const NAVIGATION = [
   { id: "faculty", label: "Faculty activity", icon: "users" },
   { id: "students", label: "Student activity", icon: "graduation" },
   { id: "reports", label: "Reports", icon: "chart" },
-  { id: "profile", label: "My profile", icon: "person" },
+  { id: "notifications", label: "Notifications", icon: "bell" },
+  { id: "accounts", label: "Account Management", icon: "users" },
+  { id: "academic", label: "School Year & Semester", icon: "calendar" },
+  { id: "audit", label: "Activity Audit", icon: "shield" },
+  { id: "profile", label: "My Profile", icon: "person" },
 ];
-const STATUS_NAMES = ["Pending", "Approved", "Declined", "Cancelled"];
+const STATUS_NAMES = ["Pending", "Approved", "Completed", "Declined", "Cancelled"];
 const COLOUR_CLASSES = {
   Pending: "pending",
   Approved: "approved",
+  Completed: "completed",
   Declined: "declined",
   Cancelled: "cancelled",
 };
@@ -158,6 +180,9 @@ function Icon({ name, size = 20, strokeWidth = 1.8 }) {
         <circle cx="12" cy="12" r="3" />
       </>
     ),
+    bell: (
+      <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></>
+    ),
     trending: (
       <>
         <path d="m3 17 6-6 4 4 8-8M15 7h6v6" />
@@ -266,13 +291,13 @@ function StatusBadge({ value }) {
     </span>
   );
 }
-function Avatar({ name, tone = "default", small = false }) {
+function Avatar({ name, tone = "default", small = false, photo = "" }) {
   return (
     <span
       aria-hidden="true"
       className={`ct-admin-avatar ct-admin-avatar--${tone}${small ? " ct-admin-avatar--small" : ""}`}
     >
-      {initials(name)}
+      {photo ? <img src={photo} alt="" className="ct-v33-student-photo" /> : initials(name)}
     </span>
   );
 }
@@ -347,7 +372,7 @@ function RecordTable({ records, onInspect, compact = false }) {
             <tr key={String(a.id)}>
               <td>
                 <span className="ct-admin-person">
-                  <Avatar name={a.studentName} small />
+                  <Avatar name={a.studentName} small photo={a.studentProfilePhoto} />
                   <span>
                     <strong>{safeName(a.studentName)}</strong>
                     <small>Student</small>
@@ -403,6 +428,8 @@ export default function AdminDashboard({
   const [signingOut, setSigningOut] = useState(false);
   const [localError, setLocalError] = useState("");
   const [section, setSection] = useState("overview");
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [calendarDay, setCalendarDay] = useState(() => dateKey(new Date()));
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -413,12 +440,79 @@ export default function AdminDashboard({
   const [selected, setSelected] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const closeRef = useRef(null);
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState(null);
+  const [navFollower, setNavFollower] = useState({ top: 0, height: 44, ready: false });
+  const navRef = useRef(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [donutProgress, setDonutProgress] = useState(0);
+  const chartPlayed = useRef(false);
+  const [notifications, setNotifications] = useState([]);
+  const [notifError, setNotifError] = useState("");
+  const [notifLoading, setNotifLoading] = useState(true);
+  const [notifBusy, setNotifBusy] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem("ct-notification-sound") !== "off");
+  const knownNotifications = useRef(null);
+  const soundOn = useRef(soundEnabled);
+  useEffect(() => { soundOn.current = soundEnabled; localStorage.setItem("ct-notification-sound", soundEnabled ? "on" : "off"); }, [soundEnabled]);
+  function notificationTone() {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      const ctx = new Audio();
+      if (ctx.state === "suspended") { void ctx.close(); return; }
+      [0, 0.13].forEach((delay, i) => {
+        const wave = ctx.createOscillator();
+        const gain = ctx.createGain();
+        wave.type = "sine"; wave.frequency.value = i ? 660 : 520;
+        gain.gain.setValueAtTime(.0001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(.024, ctx.currentTime + delay + .018);
+        gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + delay + .11);
+        wave.connect(gain); gain.connect(ctx.destination);
+        wave.start(ctx.currentTime + delay); wave.stop(ctx.currentTime + delay + .12);
+      });
+      window.setTimeout(() => void ctx.close().catch(() => {}), 600);
+    } catch { /* Audio playback is optional and user-gesture restricted. */ }
+  }
+  async function loadNotifications() {
+    try {
+      const result = await api("/notifications");
+      const next = Array.isArray(result.notifications) ? result.notifications : [];
+      const ids = new Set(next.map(n => n.id));
+      if (knownNotifications.current && next.some(n => !knownNotifications.current.has(n.id)) && soundOn.current) notificationTone();
+      knownNotifications.current = ids;
+      setNotifications(next); setNotifError("");
+    } catch (cause) { setNotifError(cause?.message || "Could not load notifications."); }
+    finally { setNotifLoading(false); }
+  }
+  useEffect(() => {
+    knownNotifications.current = null; setNotifLoading(true);
+    loadNotifications();
+    const timer = window.setInterval(loadNotifications, 18000);
+    return () => window.clearInterval(timer);
+  }, [user?.id]);
+  async function notificationAction(id, action) {
+    setNotifBusy(true);
+    try { await api(`/notifications/${encodeURIComponent(id)}`, { method:"PATCH", body:{action} }); await loadNotifications(); }
+    catch (cause) { setNotifError(cause?.message || "Could not update notification."); }
+    finally { setNotifBusy(false); }
+  }
+  async function readAllNotifications() {
+    setNotifBusy(true);
+    try { await api("/notifications/read-all", { method:"POST" }); await loadNotifications(); }
+    catch (cause) { setNotifError(cause?.message || "Could not update notifications."); }
+    finally { setNotifBusy(false); }
+  }
+  const unreadNotifications = notifications.filter(n => !n.readAt && !n.archivedAt).length;
+
   const PER_PAGE = 8;
   const records = Array.isArray(appointments) ? appointments : [];
   const studentCount =
     typeof summary?.students === "number" ? summary.students : "—";
   const facultyCount =
     typeof summary?.faculty === "number" ? summary.faculty : "—";
+  const [activeAccounts,setActiveAccounts]=useState(null);
+  useEffect(()=>{let live=true;api("/admin/users").then(r=>{if(live)setActiveAccounts((r.users||[]).filter(a=>a.accountStatus!=="suspended").length);}).catch(()=>{});return()=>{live=false;};},[user?.id]);
   const adminName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
     user?.name ||
@@ -438,9 +532,10 @@ export default function AdminDashboard({
     records.forEach((a) => {
       const name = safeName(a.facultyName, "Unassigned faculty");
       if (!groups.has(name))
-        groups.set(name, { name, total: 0, pending: 0, approved: 0 });
+        groups.set(name, { name, total: 0, pending: 0, approved: 0, photo: a.studentProfilePhoto || "" });
       const group = groups.get(name);
       group.total++;
+      if (!group.photo && a.studentProfilePhoto) group.photo = a.studentProfilePhoto;
       if (normalizeStatus(a.status) === "Pending") group.pending++;
       if (normalizeStatus(a.status) === "Approved") group.approved++;
     });
@@ -454,9 +549,10 @@ export default function AdminDashboard({
     records.forEach((a) => {
       const name = safeName(a.studentName, "Unknown student");
       if (!groups.has(name))
-        groups.set(name, { name, total: 0, pending: 0, approved: 0 });
+        groups.set(name, { name, total: 0, pending: 0, approved: 0, photo: a.studentProfilePhoto || "" });
       const group = groups.get(name);
       group.total++;
+      if (!group.photo && a.studentProfilePhoto) group.photo = a.studentProfilePhoto;
       if (normalizeStatus(a.status) === "Pending") group.pending++;
       if (normalizeStatus(a.status) === "Approved") group.approved++;
     });
@@ -484,6 +580,50 @@ export default function AdminDashboard({
       };
     });
   }, [records]);
+
+  const monthTrend = useMemo(() => Array.from({ length: 6 }, (_, index) => {
+    const current = new Date();
+    const month = new Date(current.getFullYear(), current.getMonth() - 5 + index, 1, 12);
+    const key = `${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,"0")}`;
+    return { key, label: month.toLocaleDateString("en-PH", { month:"short" }), count: records.filter(a => String(a.date || "").slice(0,7) === key).length };
+  }), [records]);
+  const maxMonth = Math.max(1, ...monthTrend.map(m => m.count));
+  const statusColors = { Pending:"#ff913f", Approved:"#63d6a7", Completed:"#b9abff", Declined:"#f68b9b", Cancelled:"#6bbef2" };
+  const donutBackground = () => {
+    let cursor = 0;
+    const total = Math.max(1, records.length);
+    const parts = STATUS_NAMES.map(status => {
+      const begin = cursor;
+      cursor += (totals[status] || 0) / total * 100 * donutProgress;
+      return `${statusColors[status]} ${begin}% ${cursor}%`;
+    });
+    parts.push(`rgba(255,255,255,.10) ${cursor}% 100%`);
+    return `conic-gradient(${parts.join(",")})`;
+  };
+  useEffect(() => {
+    if (section !== "overview" || chartPlayed.current) return;
+    chartPlayed.current = true;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setDonutProgress(1); return; }
+    let handle = 0, started;
+    const step = timestamp => {
+      if (!started) started = timestamp;
+      const portion = Math.min(1, (timestamp-started)/1400);
+      setDonutProgress(1-Math.pow(1-portion,3));
+      if (portion < 1) handle = requestAnimationFrame(step);
+    };
+    handle = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(handle);
+  }, [section]);
+  useEffect(() => {
+    const update = () => {
+      const key = hoveredNav || section;
+      const current = Array.from(navRef.current?.querySelectorAll("[data-csd-item]") || []).find(el => el.getAttribute("data-csd-item") === key);
+      if (current) setNavFollower({top:current.offsetTop,height:current.offsetHeight,ready:true});
+    };
+    const frame = requestAnimationFrame(update);
+    window.addEventListener("resize", update);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", update); };
+  }, [section, hoveredNav, railCollapsed, menuOpen]);
 
   const upcoming = useMemo(() => {
     const today = dateKey(new Date());
@@ -608,7 +748,7 @@ export default function AdminDashboard({
   );
   const titleMap = {
     overview: [
-      "Command center",
+      "Administrator workspace",
       "A clear view of consultation activity across your institution.",
     ],
     consultations: [
@@ -627,110 +767,59 @@ export default function AdminDashboard({
       "Reports & insights",
       "Export existing records and review consultation trends.",
     ],
-    profile: [
-      "Administrator profile",
-      "Your current ConsultTime administrator account.",
-    ],
+    calendar: ["Institution Calendar", "Review consultations across the institution by date."],
+    notifications: ["Notifications", "Stay informed about administrator account and system activity."],
+    profile: ["Administrator profile", "Manage your ConsultTime administrator account."],
+    accounts: ["User Management", "Create, verify, and manage student and faculty accounts."],
+    academic: ["School Year & Semester", "Set the active term and preserve academic history."],
+    audit: ["Activity Audit", "Review important account and administrative events."],
   };
 
   return (
-    <div className="ct-admin-root">
-      {menuOpen && (
-        <button
-          type="button"
-          aria-label="Close navigation"
-          className="ct-admin-mobile-scrim"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
-      <aside
-        className={`ct-admin-sidebar${menuOpen ? " ct-admin-sidebar--open" : ""}`}
-        aria-label="Administrator navigation"
-      >
-        <div className="ct-admin-brand">
-          <span className="ct-admin-brand-mark">
-            <Icon name="shield" size={24} strokeWidth={2} />
-          </span>
-          <div>
-            <strong>ConsultTime</strong>
-            <small>ADMINISTRATION</small>
-          </div>
+    <div className="csd-app ct-admin-v36 ct-admin-root">
+      {menuOpen && <button type="button" className="csd-mobile-scrim" aria-label="Close administrator navigation" onClick={() => setMenuOpen(false)} />}
+      <aside className={`csd-sidebar csd-v28-sidebar${menuOpen ? " is-open" : ""}${railCollapsed ? " is-collapsed" : ""}`} aria-label="Administrator navigation">
+        <div className="csd-sidebar-brand">
+          <span className="csd-brand-mark csd-v29-brand-logo"><img src="/assets/consulttime-logo-transparent.png" alt="" /></span>
+          <span className="csd-brand-name"><strong>Consult<span>Time</span></strong><small>ADMIN WORKSPACE</small></span>
+          <button type="button" className="csd-rail-toggle" aria-label={railCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!railCollapsed} onClick={() => { setHoveredNav(null); setRailCollapsed(v => !v); }}><SharedIcon name="chevron-right" size={18}/></button>
+          <button type="button" className="csd-sidebar-close" aria-label="Close navigation" onClick={() => setMenuOpen(false)}><SharedIcon name="close" size={19}/></button>
         </div>
-        <div className="ct-admin-sidebar-label">WORKSPACE</div>
-        <nav className="ct-admin-nav" aria-label="Dashboard sections">
-          {NAVIGATION.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`ct-admin-nav-item${section === item.id ? " is-active" : ""}`}
-              onClick={() => navigateTo(item.id)}
-              aria-current={section === item.id ? "page" : undefined}
-            >
-              <Icon name={item.icon} size={19} />
-              <span>{item.label}</span>
-              {section === item.id && (
-                <span className="ct-admin-nav-active-bar" />
-              )}
-            </button>
-          ))}
+        <div className="csd-v28-account" title={`Signed in as ${adminName}`}>
+          <span className="csd-user-avatar">{user?.profilePhoto ? <img src={user.profilePhoto} alt=""/> : initials(adminName)}</span>
+          <span className="csd-v28-account-text"><strong className="csd-v29-name-gradient">{adminName}</strong><small>Administrator account</small></span>
+          <SharedIcon name="shield" size={16}/>
+        </div>
+        <div className="csd-sidebar-label">WORKSPACE</div>
+        <nav className="csd-nav csd-v28-nav" ref={navRef} aria-label="Administrator workspace sections" onMouseLeave={() => setHoveredNav(null)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredNav(null); }}>
+          <span className="csd-v28-nav-follower" aria-hidden="true" style={{ transform:`translate3d(0, ${navFollower.top}px, 0)`, height:navFollower.height, opacity:navFollower.ready ? 1 : 0 }}/>
+          {NAVIGATION.map(item => <button key={item.id} type="button" data-csd-item={item.id} title={railCollapsed ? item.label : undefined} className={`csd-nav-link${section === item.id ? " is-active" : ""}`} aria-label={item.label} aria-current={section === item.id ? "page" : undefined} onMouseEnter={() => setHoveredNav(item.id)} onFocus={() => setHoveredNav(item.id)} onClick={() => navigateTo(item.id)}>
+            <Icon name={item.icon} size={19}/><span className="csd-v28-nav-text">{item.label}{item.id === "notifications" && unreadNotifications > 0 && <span className="csd-v34-nav-badge">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span>}</span>
+          </button>)}
         </nav>
-        <div className="ct-admin-sidebar-bottom">
-          <div className="ct-admin-sidebar-security">
-            <Icon name="shield" size={18} />
-            <span>
-              <strong>Secure workspace</strong>
-              <small>Administrator access</small>
-            </span>
-          </div>
-          <a href="/" className="ct-admin-view-site">
-            <Icon name="globe" size={17} />
-            View public website
-            <Icon name="arrow" size={16} />
-          </a>
-          <button
-            type="button"
-            className="ct-admin-sign-out"
-            onClick={handleSignOut}
-            disabled={signingOut}
-          >
-            <Icon name="logout" size={17} />
-            {signingOut ? "Signing out..." : "Sign out"}
-            <Icon name="arrow" size={16} />
-          </button>
-          <div className="ct-admin-sidebar-person">
-            <Avatar name={adminName} tone="dark" />
-            <div>
-              <strong>{adminName}</strong>
-              <small>System administrator</small>
-            </div>
-          </div>
+        <div className="csd-sidebar-bottom">
+          <a href="/" className="csd-back-link"><SharedIcon name="arrow-right" size={17}/><span>Back to website</span></a>
+          <button type="button" className="csd-logout" onClick={handleSignOut} disabled={signingOut}><SharedIcon name="lock" size={17}/><span>{signingOut ? "Signing out…" : "Sign out"}</span></button>
         </div>
       </aside>
-      <div className="ct-admin-main">
-        <header className="ct-admin-topbar">
-          <div className="ct-admin-topbar-left">
-            <button
-              className="ct-admin-menu-toggle"
-              aria-label="Open navigation"
-              type="button"
-              onClick={() => setMenuOpen(true)}
-            >
-              <Icon name="menu" size={22} />
-            </button>
-            <span className="ct-admin-breadcrumb">
-              Administration <Icon name="chevron" size={15} />{" "}
-              <strong>{NAVIGATION.find((a) => a.id === section)?.label}</strong>
-            </span>
+      <div className="csd-workspace csd-v28-workspace ct-admin-main">
+        <div className="csd-v28-mobile-top" aria-label="Mobile administrator navigation">
+          <button className="csd-menu-btn" type="button" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><SharedIcon name="menu" size={21}/></button>
+          <span className="csd-v29-mobile-wordmark"><img src="/assets/consulttime-logo-transparent.png" alt="" />Consult<span>Time</span></span>
+          <button className="csd-v28-mobile-profile" type="button" onClick={() => navigateTo("profile")} aria-label="My profile">{user?.profilePhoto ? <img src={user.profilePhoto} alt=""/> : initials(adminName)}</button>
+        </div>
+        <div className="csd-v29-topbar" role="search" aria-label="Search consultation records">
+          <div className="csd-v29-search-wrap" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }}>
+            <SharedIcon name="search" size={19}/>
+            <input type="search" value={query} aria-label="Search students, faculty and consultation topics" placeholder="Search student, faculty, consultation topic..." onFocus={() => setSearchOpen(true)} onChange={event => { setQuery(event.target.value); setSearchOpen(true); }} onKeyDown={event => { if (event.key === "Escape") setSearchOpen(false); if (event.key === "Enter") { event.preventDefault(); setSearchOpen(false); navigateTo("consultations"); } }}/>
+            <span className="csd-v29-search-hint">ADMIN RECORDS</span>
+            {searchOpen && query.trim() && <div className="csd-v29-search-results" role="listbox" aria-label="Matching consultation records">
+              <div className="csd-v29-search-caption">MATCHING RECORDS <span>{filtered.length}</span></div>
+              {filtered.slice(0,6).length ? filtered.slice(0,6).map(item => <button type="button" role="option" aria-selected="false" className="csd-v29-search-result" key={item.id} onClick={() => { setSelected(item); setSearchOpen(false); }}><span className="csd-v29-search-avatar">{String(item.studentName || "S").charAt(0).toUpperCase()}</span><span><strong className="csd-v29-name-gradient">{item.studentName || "Student"}</strong><small>{item.facultyName || "Faculty"} · {item.topic || "Consultation"}</small></span><SharedIcon name="arrow-up-right" size={16}/></button>) : <div className="csd-v29-search-empty">No matching consultations.</div>}
+            </div>}
           </div>
-          <div className="ct-admin-topbar-right">
-            <span className="ct-admin-system-indicator">
-              <span /> Admin access
-            </span>
-            <span className="ct-admin-topbar-divider" />
-            <Avatar name={adminName} small />
-          </div>
-        </header>
-        <div className="ct-admin-content">
+        </div>
+        <div className="csd-main ct-admin-content" id="admin-main-content">
           <div className="ct-admin-page-intro">
             <div>
               <span className="ct-admin-kicker">
@@ -817,64 +906,22 @@ export default function AdminDashboard({
                 <h2>At a glance</h2>
                 <span>Live data from ConsultTime</span>
               </div>
-              <div className="ct-admin-stat-grid">
-                <StatCard
-                  icon="file"
-                  eyebrow="Total consultations"
-                  value={records.length.toLocaleString("en-PH")}
-                  detail="All appointment records"
-                  tone="red"
-                  onClick={() => navigateTo("consultations")}
-                />
-                <StatCard
-                  icon="clock"
-                  eyebrow="Awaiting review"
-                  value={totals.Pending.toLocaleString("en-PH")}
-                  detail="Pending requests"
-                  tone="amber"
-                  onClick={openPending}
-                />
-                <StatCard
-                  icon="check"
-                  eyebrow="Approved"
-                  value={totals.Approved.toLocaleString("en-PH")}
-                  detail={`${percent(totals.Approved)}% of all requests`}
-                  tone="green"
-                />
-                <StatCard
-                  icon="users"
-                  eyebrow="Registered students"
-                  value={studentCount}
-                  detail="From admin summary API"
-                  tone="blue"
-                />
+              <div className="ct-admin-stat-grid ct-admin-stat-grid--three ct-admin-v36-top-stats">
+                <StatCard icon="shield" eyebrow="Active accounts" value={activeAccounts ?? "—"} detail="Not suspended" tone="red" onClick={() => navigateTo("accounts")} />
+                <StatCard icon="users" eyebrow="Registered students" value={studentCount} detail="From live admin summary" tone="blue" onClick={() => navigateTo("students")} />
+                <StatCard icon="building" eyebrow="Registered faculty" value={facultyCount} detail="From live admin summary" tone="amber" onClick={() => navigateTo("faculty")} />
+                <StatCard icon="file" eyebrow="Total consultations" value={records.length.toLocaleString("en-PH")} detail="View all consultation records" tone="red" onClick={() => navigateTo("consultations")} />
               </div>
               <div className="ct-admin-insights-grid">
                 <section className="ct-admin-panel ct-admin-chart-panel">
-                  <PanelHeading
-                    eyebrow="SCHEDULE OVERVIEW"
-                    title="Next 7 days"
-                    description="Number of consultations scheduled per day (all statuses)."
-                  />
-                  <div
-                    className="ct-admin-bar-chart"
-                    role="img"
-                    aria-label={`Next seven days scheduled consultations: ${weekly.map((day) => `${day.date}: ${day.count}`).join(", ")}`}
-                  >
-                    {weekly.map((day) => (
-                      <div key={day.key} className="ct-admin-bar-column">
-                        <span className="ct-admin-bar-number">{day.count}</span>
-                        <div className="ct-admin-bar-track">
-                          <div
-                            className={`ct-admin-bar${day.count ? " has-data" : ""}`}
-                            style={{
-                              height: `${Math.max(5, (day.count / grandTotal) * 100)}%`,
-                            }}
-                          />
-                        </div>
-                        <span className="ct-admin-bar-label">{day.label}</span>
-                      </div>
-                    ))}
+                  <PanelHeading eyebrow="CONSULTATION ACTIVITY" title="Six-month activity" description="Consultations by scheduled month from actual records." />
+                  <div className="ct-admin-bar-chart ct-admin-v36-month-bars" role="img" aria-label={`Six-month activity: ${monthTrend.map(m => `${m.label}: ${m.count}`).join(", ")}`}>
+                    {monthTrend.map(month => <div className="ct-admin-bar-column" tabIndex={0} key={month.key} aria-label={`${month.label}: ${month.count} consultations`}>
+                      <span className="ct-admin-bar-number">{month.count}</span>
+                      <div className="ct-admin-bar-track"><div className={`ct-admin-bar${month.count ? " has-data" : ""}`} style={{ height:`${month.count ? Math.max(10,month.count/maxMonth*100) : 3}%` }}/></div>
+                      <span className="ct-admin-bar-label">{month.label}</span>
+                      <div className="ct-admin-v36-bar-tooltip" role="tooltip"><strong>{month.label}</strong><span>{countText(month.count,"consultation")}</span></div>
+                    </div>)}
                   </div>
                 </section>
                 <section className="ct-admin-panel ct-admin-distribution-panel">
@@ -884,15 +931,7 @@ export default function AdminDashboard({
                     description="Distribution of all consultation requests."
                   />
                   <div className="ct-admin-donut-area">
-                    <div
-                      className="ct-admin-donut"
-                      style={{
-                        ...(records.length ? {} : { background: "#eff0f4" }),
-                        "--ct-approved": `${percent(totals.Approved)}%`,
-                        "--ct-pending": `${percent(totals.Approved + totals.Pending)}%`,
-                        "--ct-declined": `${percent(totals.Approved + totals.Pending + totals.Declined)}%`,
-                      }}
-                    >
+                    <div className="ct-admin-donut" style={{ background: records.length ? donutBackground() : "rgba(255,255,255,.1)" }} role="img" aria-label={`Consultation statuses: ${STATUS_NAMES.map(status => `${status}: ${totals[status]}`).join(", ")}`}>
                       <div className="ct-admin-donut-center">
                         <strong>{records.length}</strong>
                         <span>Total</span>
@@ -1160,6 +1199,34 @@ export default function AdminDashboard({
             </>
           )}
 
+          {section === "calendar" && (
+            <div className="ct-admin-v36-calendar-layout">
+              <section className="ct-admin-panel ct-admin-v36-calendar">
+                <div className="ct-admin-v36-calendar-head">
+                  <div><span className="ct-admin-eyebrow">INSTITUTION SCHEDULE</span><h2>{calendarMonth.toLocaleDateString("en-PH", { month:"long", year:"numeric" })}</h2><p>Select a day to review its consultation records.</p></div>
+                  <div className="ct-admin-v36-calendar-controls">
+                    <button type="button" aria-label="Previous month" onClick={() => setCalendarMonth(m => new Date(m.getFullYear(),m.getMonth()-1,1))}>‹</button>
+                    <button type="button" onClick={() => { const d=new Date();setCalendarMonth(new Date(d.getFullYear(),d.getMonth(),1));setCalendarDay(dateKey(d)); }}>Today</button>
+                    <button type="button" aria-label="Next month" onClick={() => setCalendarMonth(m => new Date(m.getFullYear(),m.getMonth()+1,1))}>›</button>
+                  </div>
+                </div>
+                <div className="ct-admin-v36-calendar-grid" aria-label="Monthly appointment calendar">
+                  {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day => <span key={day} className="ct-admin-v36-weekday">{day}</span>)}
+                  {Array.from({length:new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(),1).getDay()},(_,i)=><span aria-hidden="true" key={`pad-${i}`} />)}
+                  {Array.from({length:new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate()},(_,i)=>{
+                    const value=dateKey(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),i+1));
+                    const count=records.filter(r=>String(r.date||"").slice(0,10)===value).length;
+                    return <button type="button" key={value} onClick={()=>setCalendarDay(value)} className={`${value===calendarDay?"is-selected":""}${value===dateKey(new Date())?" is-today":""}`} aria-pressed={value===calendarDay} aria-label={`${formatDate(value)}: ${count} consultations`}><strong>{i+1}</strong>{count>0&&<span>{count}</span>}</button>;
+                  })}
+                </div>
+              </section>
+              <section className="ct-admin-panel ct-admin-v36-calendar-details">
+                <PanelHeading eyebrow="SELECTED DAY" title={formatDate(calendarDay)} description={`${countText(records.filter(a=>String(a.date||"").slice(0,10)===calendarDay).length,"consultation")} scheduled`} />
+                {records.some(a=>String(a.date||"").slice(0,10)===calendarDay) ? <RecordTable records={records.filter(a=>String(a.date||"").slice(0,10)===calendarDay)} onInspect={setSelected} compact /> : <EmptyState title="No consultations on this date" description="Choose another day to review scheduled records." />}
+              </section>
+            </div>
+          )}
+
           {section === "faculty" && (
             <>
               <div className="ct-admin-stat-grid ct-admin-stat-grid--three">
@@ -1268,7 +1335,7 @@ export default function AdminDashboard({
                   <div className="ct-admin-directory-list">
                     {students.map((s) => (
                       <div className="ct-admin-directory-row" key={s.name}>
-                        <Avatar name={s.name} />
+                        <Avatar name={s.name} photo={s.photo} />
                         <div className="ct-admin-directory-copy">
                           <strong>{s.name}</strong>
                           <small>{countText(s.total, "consultation")}</small>
@@ -1418,58 +1485,15 @@ export default function AdminDashboard({
             </>
           )}
 
-          {section === "profile" && (
-            <div className="ct-admin-profile-layout">
-              <section className="ct-admin-panel ct-admin-profile-card">
-                <div className="ct-admin-profile-cover" />
-                <div className="ct-admin-profile-inner">
-                  <Avatar name={adminName} />
-                  <h2>{adminName}</h2>
-                  <span className="ct-admin-profile-role">
-                    <Icon name="shield" size={15} /> System administrator
-                  </span>
-                  <p>
-                    Your ConsultTime administration workspace. Account details
-                    are read-only here.
-                  </p>
-                </div>
-              </section>
-              <section className="ct-admin-panel ct-admin-profile-details">
-                <PanelHeading
-                  eyebrow="ACCOUNT INFORMATION"
-                  title="Your details"
-                  description="Information provided by your current authenticated session."
-                />
-                <dl>
-                  <div>
-                    <dt>Full name</dt>
-                    <dd>{adminName}</dd>
-                  </div>
-                  <div>
-                    <dt>Email address</dt>
-                    <dd>{safeName(user?.email, "Not available")}</dd>
-                  </div>
-                  <div>
-                    <dt>Account role</dt>
-                    <dd>Administrator</dd>
-                  </div>
-                  <div>
-                    <dt>Account ID</dt>
-                    <dd>
-                      {user?.id != null ? String(user.id) : "Not available"}
-                    </dd>
-                  </div>
-                </dl>
-                <div className="ct-admin-profile-note">
-                  <Icon name="shield" size={19} />
-                  <span>
-                    Account changes and permission management are not available
-                    in this dashboard.
-                  </span>
-                </div>
-              </section>
-            </div>
-          )}
+          {section === "notifications" && <StudentNotificationsV31 notifications={notifications} busy={notifBusy} loading={notifLoading} error={notifError} soundEnabled={soundEnabled} onSoundChange={setSoundEnabled} onAction={notificationAction} onReadAll={readAllNotifications} onRefresh={loadNotifications} onOpen={item => {
+            if (item.entityType === "profile") navigateTo("profile");
+            else if (item.entityType === "appointment" || item.entityType === "consultation") navigateTo("consultations");
+            else if (item.entityType === "message") navigateTo("overview");
+          }} />}
+
+          {["accounts","academic","audit"].includes(section) && <AdminGovernanceV38 key={section} view={section} />}
+          {section === "profile" && <AdminProfileV36 user={user} appointments={records} />}
+
           <footer className="ct-admin-footer">
             <span>
               © {new Date().getFullYear()} ConsultTime · Administration

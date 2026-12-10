@@ -1,18 +1,37 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../services/api.js";
+import MessageCenter from "../components/MessageCenter.jsx";
+import Icon from "../components/Icon.jsx";
+import StudentNotificationsV31 from "../components/StudentNotificationsV31.jsx";
+import FacultyProfileV35 from "../components/FacultyProfileV35.jsx";
+import FacultyAvailabilityV37 from "../components/FacultyAvailabilityV37.jsx";
+import FacultyStudentDetailsV37 from "../components/FacultyStudentDetailsV37.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import "../styles/faculty-dashboard.css";
+import "../styles/student-dashboard.css";
+import "../styles/student-integration.css";
+import "../styles/consulttime-student-glass-v27.css";
+import "../styles/consulttime-student-glass-v28.css";
+import "../styles/consulttime-student-glass-v29.css";
+import "../styles/consulttime-student-glass-v30.css";
+import "../styles/consulttime-student-glass-v31.css";
+import "../styles/consulttime-student-glass-v32.css";
+import "../styles/consulttime-student-glass-v33.css";
+import "../styles/consulttime-student-v34.css";
+import "../styles/consulttime-faculty-v35.css";
+import "../styles/consulttime-faculty-v37.css";
 
 // The faculty workspace consumes the same appointments and status callback as
 // PortalPage. No duplicate bookings or unimplemented mutation endpoints.
 const navigation = [
-  { key: "overview", label: "Overview", icon: "grid" },
-  { key: "requests", label: "Consultation requests", icon: "inbox" },
-  { key: "schedule", label: "My calendar", icon: "calendar" },
+  { key: "overview", label: "Overview", icon: "layout-dashboard" },
+  { key: "requests", label: "Consultation Requests", icon: "inbox" },
+  { key: "schedule", label: "My Calendar", icon: "calendar" },
   { key: "availability", label: "Availability", icon: "clock" },
-  { key: "messages", label: "Messages", icon: "mail" },
-  { key: "profile", label: "My profile", icon: "user" },
+  { key: "notifications", label: "Notifications", icon: "bell" },
+  { key: "messages", label: "Student Messages", icon: "message-square" },
+  { key: "profile", label: "My Profile", icon: "user" },
 ];
 
 function Glyph({ name, size = 19, strokeWidth = 1.85 }) {
@@ -200,13 +219,13 @@ function AppointmentTable({
   busy,
   onApprove,
   onDecline,
+  onComplete,
+  onSelect,
   emptyTitle = "No consultations found",
   emptyDetails = "No records match this view.",
 }) {
   if (!records.length)
-    return (
-      <EmptyState icon="inbox" title={emptyTitle} details={emptyDetails} />
-    );
+    return <EmptyState icon="inbox" title={emptyTitle} details={emptyDetails} />;
   return (
     <div className="ct-faculty-table-scroll">
       <table className="ct-faculty-table">
@@ -220,59 +239,55 @@ function AppointmentTable({
           </tr>
         </thead>
         <tbody>
-          {records.map((item) => (
-            <tr key={item.id}>
-              <td>
-                <div className="ct-faculty-student-cell">
-                  <span className="ct-faculty-mini-avatar" aria-hidden="true">
-                    {String(item.studentName || "S")
-                      .slice(0, 1)
-                      .toUpperCase()}
-                  </span>
-                  <strong>{item.studentName || "Student"}</strong>
-                </div>
-              </td>
-              <td>
-                <strong className="ct-faculty-date-cell">
-                  {dateNice(item.date)}
-                </strong>
-                <small>{timeNice(item.time)}</small>
-              </td>
-              <td>
-                <span className="ct-faculty-topic">
-                  {item.topic || "Consultation"}
-                </span>
-                {item.notes && <small title={item.notes}>{item.notes}</small>}
-              </td>
-              <td>
-                <StatusPill status={item.status} />
-              </td>
-              <td>
-                {item.status === "Pending" ? (
-                  <div className="ct-faculty-table-actions">
-                    <button
-                      disabled={busy}
-                      className="ct-faculty-action-approve"
-                      type="button"
-                      onClick={() => onApprove(item)}
-                    >
-                      <Glyph name="check" size={15} /> Approve
-                    </button>
-                    <button
-                      disabled={busy}
-                      className="ct-faculty-action-decline"
-                      type="button"
-                      onClick={() => onDecline(item)}
-                    >
-                      Decline
-                    </button>
+          {records.map((item) => {
+            const pending = item.status === "Pending";
+            const approved = item.status === "Approved";
+            return (
+              <tr key={item.id}>
+                <td>
+                  <button type="button" className="ct-faculty-student-trigger" onClick={() => onSelect?.(item)}>
+                    <span className="ct-faculty-mini-avatar" aria-hidden="true">
+                      {item.studentProfilePhoto ? <img src={item.studentProfilePhoto} alt="" className="csd-v33-faculty-student-photo" /> : String(item.studentName || "S").slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="ct-faculty-student-cell">
+                      <strong>{item.studentName || "Student"}</strong>
+                      <small>Open student profile</small>
+                    </span>
+                  </button>
+                </td>
+                <td>
+                  <strong className="ct-faculty-date-cell">{dateNice(item.date)}</strong>
+                  <small>{timeNice(item.time)}</small>
+                </td>
+                <td>
+                  <span className="ct-faculty-topic">{item.topic || "Consultation"}</span>
+                  {item.notes && <small title={item.notes}>{item.notes}</small>}
+                </td>
+                <td><StatusPill status={item.status} /></td>
+                <td>
+                  <div className="ct-faculty-table-actions ct-faculty-table-actions--stack">
+                    <button type="button" className="ct-faculty-action-view" onClick={() => onSelect?.(item)}>View details</button>
+                    {pending && (
+                      <>
+                        <button disabled={busy} className="ct-faculty-action-approve" type="button" onClick={() => onApprove(item)}>
+                          <Glyph name="check" size={15} /> Accept
+                        </button>
+                        <button disabled={busy} className="ct-faculty-action-decline" type="button" onClick={() => onDecline(item)}>
+                          Decline
+                        </button>
+                      </>
+                    )}
+                    {approved && (
+                      <button type="button" className="ct-faculty-action-approve" disabled={busy} onClick={() => onComplete(item)}>
+                        <Glyph name="check" size={15} /> Mark completed
+                      </button>
+                    )}
+                    {!pending && !approved && <span className="ct-faculty-muted">No further actions</span>}
                   </div>
-                ) : (
-                  <span className="ct-faculty-muted">—</span>
-                )}
-              </td>
-            </tr>
-          ))}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -448,6 +463,13 @@ export default function FacultyDashboard({
   changeStatus,
   refresh,
 }) {
+  const [messageOpenSignal,setMessageOpenSignal] = useState(0);
+  const [composeSignal,setComposeSignal] = useState(0);
+  const [composeRecipient,setComposeRecipient] = useState("");
+  const [selectedStudent,setSelectedStudent] = useState(null);
+  const [selectedRequest,setSelectedRequest] = useState(null);
+  const [confirmStatus,setConfirmStatus] = useState(null);
+
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("overview");
@@ -466,6 +488,125 @@ export default function FacultyDashboard({
   const [slotsError, setSlotsError] = useState("");
   const [slotsReload, setSlotsReload] = useState(0);
   const [signOutError, setSignOutError] = useState("");
+  // Match the Student V34 sidebar behavior, while keeping faculty actions.
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState(null);
+  const [navFollower, setNavFollower] = useState({ top: 0, height: 44, ready: false });
+  const navRef = useRef(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [donutProgress, setDonutProgress] = useState(0);
+  const chartPlayed = useRef(false);
+  const [notifications, setNotifications] = useState([]);
+  const [notifError, setNotifError] = useState("");
+  const [notifLoading, setNotifLoading] = useState(true);
+  const [notifBusy, setNotifBusy] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem("ct-notification-sound") !== "off");
+  const lastIds = useRef(null);
+  const soundOn = useRef(soundEnabled);
+  useEffect(() => { soundOn.current = soundEnabled; localStorage.setItem("ct-notification-sound", soundEnabled ? "on" : "off"); }, [soundEnabled]);
+  function playNotificationSound() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === "suspended") { ctx.close(); return; }
+      [0, 0.12].forEach((delay, index) => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = index ? 660 : 520;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.024, ctx.currentTime + delay + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.11);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + 0.12);
+      });
+      setTimeout(() => ctx.close().catch(() => {}), 600);
+    } catch { /* Browser might require user interaction first. */ }
+  }
+  async function loadNotifications() {
+    try {
+      const result = await api("/notifications");
+      const next = Array.isArray(result.notifications) ? result.notifications : [];
+      const ids = new Set(next.map(item => item.id));
+      if (lastIds.current && next.some(item => !lastIds.current.has(item.id)) && soundOn.current) playNotificationSound();
+      lastIds.current = ids; setNotifications(next); setNotifError("");
+    } catch (cause) { setNotifError(cause.message || "Could not load notifications."); }
+    finally { setNotifLoading(false); }
+  }
+  useEffect(() => {
+    lastIds.current = null; setNotifLoading(true);
+    loadNotifications();
+    const timer = setInterval(loadNotifications, 18000);
+    return () => clearInterval(timer);
+  }, [user?.id]);
+  async function notificationAction(id, action) {
+    setNotifBusy(true);
+    try { await api(`/notifications/${encodeURIComponent(id)}`, { method: "PATCH", body: { action } }); await loadNotifications(); }
+    catch (cause) { setNotifError(cause.message || "Could not update notification."); }
+    finally { setNotifBusy(false); }
+  }
+  async function readAllNotifications() {
+    setNotifBusy(true);
+    try { await api("/notifications/read-all", { method: "POST" }); await loadNotifications(); }
+    catch (cause) { setNotifError(cause.message || "Could not mark notifications as read."); }
+    finally { setNotifBusy(false); }
+  }
+  const unreadNotifications = notifications.filter(item => !item.readAt && !item.archivedAt).length;
+  const searchMatches = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    if (!search) return [];
+    return appointments.filter(item =>
+      [item.studentName, item.topic, item.notes, item.date].some(value =>
+        String(value || "").toLowerCase().includes(search)
+      )
+    ).slice(0, 6);
+  }, [appointments, query]);
+  const statusLabels = ["Pending", "Approved", "Completed", "Declined", "Cancelled"];
+  const statusColors = ["#ff913f", "#63d6a7", "#b9abff", "#f68b9b", "#6bbef2"];
+  const statusCounts = statusLabels.map(status => appointments.filter(item => item.status === status).length);
+  const statusTotal = Math.max(1, statusCounts.reduce((sum, count) => sum + count, 0));
+  const monthlyTrend = Array.from({ length: 6 }, (_, i) => {
+    const now = new Date();
+    const date = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1, 12);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    return { key, label: date.toLocaleDateString("en-PH", { month: "short" }), count: appointments.filter(item => String(item.date || "").slice(0, 7) === key).length };
+  });
+  const maxMonth = Math.max(1, ...monthlyTrend.map(item => item.count));
+  const gradientStops = () => {
+    const visibleFraction = donutProgress * 100;
+    let cursor = 0;
+    const stops = statusCounts.map((count, i) => {
+      const start = cursor;
+      cursor += count / statusTotal * visibleFraction;
+      return `${statusColors[i]} ${start}% ${cursor}%`;
+    });
+    stops.push(`rgba(255,255,255,.10) ${cursor}% 100%`);
+    return `conic-gradient(${stops.join(", ")})`;
+  };
+  useEffect(() => {
+    if (activeTab !== "overview" || chartPlayed.current) return;
+    chartPlayed.current = true;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setDonutProgress(1); return; }
+    let frame = 0, started;
+    const tick = timestamp => {
+      if (!started) started = timestamp;
+      const fraction = Math.min(1, (timestamp - started) / 1400);
+      setDonutProgress(1 - Math.pow(1 - fraction, 3));
+      if (fraction < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab]);
+  useEffect(() => {
+    const reposition = () => {
+      const selected = hoveredNav || activeTab;
+      const item = Array.from(navRef.current?.querySelectorAll("[data-csd-item]") || [])
+        .find(element => element.getAttribute("data-csd-item") === selected);
+      if (item) setNavFollower({ top: item.offsetTop, height: item.offsetHeight, ready: true });
+    };
+    const raf = requestAnimationFrame(reposition);
+    window.addEventListener("resize", reposition);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", reposition); };
+  }, [activeTab, hoveredNav, railCollapsed, mobileOpen]);
 
   const pending = useMemo(
     () => appointments.filter((a) => a.status === "Pending"),
@@ -528,6 +669,11 @@ export default function FacultyDashboard({
     };
   }, [activeTab, user?.id, slotsReload]);
 
+  useEffect(() => {
+    if(activeTab !== "messages") return;
+    setMessageOpenSignal(n=>n+1);
+
+  },[activeTab]);
   const chooseTab = (key) => {
     setActiveTab(key);
     setMobileOpen(false);
@@ -537,8 +683,27 @@ export default function FacultyDashboard({
     setFilter(status);
     chooseTab("requests");
   };
-  const approve = (item) => changeStatus(item.id, "Approved");
-  const askDecline = (item) => setDeclineItem(item);
+  const openStudent = (item, withRequest = false) => {
+    if (!item?.studentId) return;
+    setSelectedStudent(item.studentId);
+    setSelectedRequest(withRequest ? item : null);
+  };
+  const openMessage = (student) => {
+    setSelectedStudent(null);
+    setSelectedRequest(null);
+    setComposeRecipient(student?.email || "");
+    setComposeSignal(n => n + 1);
+    setMessageOpenSignal(n => n + 1);
+  };
+  const requestStatus = (item,status) => {
+    if (!item) return;
+    if ((status === "Approved" || status === "Declined") && item.status !== "Pending") return;
+    if (status === "Completed" && item.status !== "Approved") return;
+    setConfirmStatus({item,status});
+  };
+  const approve = item => requestStatus(item,"Approved");
+  const complete = item => requestStatus(item,"Completed");
+  const askDecline = item => requestStatus(item,"Declined");
   const confirmDecline = async () => {
     const item = declineItem;
     setDeclineItem(null);
@@ -554,110 +719,56 @@ export default function FacultyDashboard({
     }
   };
 
-  const headline =
-    navigation.find((tab) => tab.key === activeTab)?.label || "Overview";
   return (
-    <div className="ct-faculty-workspace">
-      {mobileOpen && (
-        <button
-          className="ct-faculty-overlay"
-          type="button"
-          aria-label="Close faculty navigation"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-      <aside
-        className={`ct-faculty-sidebar${mobileOpen ? " is-open" : ""}`}
-        aria-label="Faculty sidebar"
-      >
-        <div className="ct-faculty-sidebar-top">
-          <Link to="/" className="ct-faculty-brand">
-            <span className="ct-faculty-brand-symbol">
-              <img src="/assets/consulttime-logo-transparent.png" alt="" />
-            </span>
-            <span>
-              Consult<span>Time</span>
-              <small>FACULTY WORKSPACE</small>
-            </span>
-          </Link>
-          <button
-            className="ct-faculty-sidebar-close"
-            type="button"
-            aria-label="Close navigation"
-            onClick={() => setMobileOpen(false)}
-          >
-            <Glyph name="close" />
-          </button>
+    <div className="csd-app ct-faculty-v35">
+      {mobileOpen && <button type="button" className="csd-mobile-scrim" aria-label="Close faculty navigation" onClick={() => setMobileOpen(false)} />}
+      <aside className={`csd-sidebar csd-v28-sidebar${mobileOpen ? " is-open" : ""}${railCollapsed ? " is-collapsed" : ""}`} aria-label="Faculty portal navigation">
+        <div className="csd-sidebar-brand">
+          <span className="csd-brand-mark csd-v29-brand-logo"><img src="/assets/consulttime-logo-transparent.png" alt="" /></span>
+          <span className="csd-brand-name"><strong>Consult<span>Time</span></strong><small>FACULTY WORKSPACE</small></span>
+          <button type="button" className="csd-rail-toggle" aria-label={railCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!railCollapsed} onClick={() => { setHoveredNav(null); setRailCollapsed(value => !value); }}><Icon name="chevron-right" size={18}/></button>
+          <button type="button" className="csd-sidebar-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><Icon name="close" size={20}/></button>
         </div>
-        <div className="ct-faculty-sidebar-label">WORKSPACE</div>
-        <nav
-          className="ct-faculty-sidebar-nav"
-          aria-label="Faculty workspace navigation"
-        >
-          {navigation.map(({ key, label, icon }) => (
-            <button
-              key={key}
-              type="button"
-              className={`ct-faculty-nav-link${activeTab === key ? " is-active" : ""}`}
-              aria-current={activeTab === key ? "page" : undefined}
-              onClick={() => chooseTab(key)}
-            >
-              <Glyph name={icon} />
-              <span>{label}</span>
-              {key === "requests" && pending.length > 0 && (
-                <b className="ct-faculty-nav-count">{pending.length}</b>
-              )}
-            </button>
-          ))}
-        </nav>
-        <div className="ct-faculty-sidebar-bottom">
-          <div className="ct-faculty-side-note">
-            <span className="ct-faculty-side-note-icon">
-              <Glyph name="shield" size={18} />
+        <div className="csd-v28-account" title={`Signed in as ${fullName(user)}`}>
+          <span className="csd-user-avatar">{user.profilePhoto ? <img src={user.profilePhoto} alt="" /> : initials(user)}</span>
+          <span className="csd-v28-account-text"><strong className="csd-v29-name-gradient">{fullName(user)}</strong><small>{user?.position||"Faculty member"}</small></span><Icon name="graduation" size={15}/>
+        </div>
+        <div className="csd-sidebar-label">WORKSPACE</div>
+        <nav className="csd-nav csd-v28-nav" ref={navRef} aria-label="Faculty dashboard sections" onMouseLeave={() => setHoveredNav(null)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredNav(null); }}>
+          <span className="csd-v28-nav-follower" aria-hidden="true" style={{ transform: `translate3d(0, ${navFollower.top}px, 0)`, height: navFollower.height, opacity: navFollower.ready ? 1 : 0 }} />
+          {navigation.map(({key, label, icon}) => <button type="button" key={key} data-csd-item={key} title={railCollapsed ? label : undefined} className={`csd-nav-link${activeTab === key ? " is-active" : ""}`} onMouseEnter={() => setHoveredNav(key)} onFocus={() => setHoveredNav(key)} onClick={() => chooseTab(key)} aria-label={label} aria-current={activeTab === key ? "page" : undefined}>
+            <Icon name={icon} size={19} /><span className="csd-v28-nav-text">{label}
+            {key === "requests" && pending.length > 0 && <span className="csd-v34-nav-badge">{pending.length > 99 ? "99+" : pending.length}</span>}
+            {key === "notifications" && unreadNotifications > 0 && <span className="csd-v34-nav-badge">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span>}
             </span>
-            <strong>Faculty access</strong>
-            <p>
-              Your consultation records are visible only to authorized accounts.
-            </p>
-          </div>
-          <button
-            className="ct-faculty-sidebar-logout"
-            type="button"
-            onClick={exit}
-          >
-            <Glyph name="logout" /> Sign out
-          </button>
+          </button>)}
+        </nav>
+        <div className="csd-sidebar-bottom">
+          <Link to="/" className="csd-back-link" aria-label="Back to website"><Icon name="arrow-right" size={17} /><span>Back to website</span></Link>
+          <button type="button" className="csd-logout" onClick={exit}><Icon name="lock" size={17} /><span>Sign out</span></button>
         </div>
       </aside>
-
-      <div className="ct-faculty-main">
-        <header className="ct-faculty-topbar">
-          <div className="ct-faculty-topbar-left">
-            <button
-              className="ct-faculty-mobile-toggle"
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation"
-            >
-              <Glyph name="menu" size={22} />
-            </button>
-            <span className="ct-faculty-topbar-breadcrumb">
-              Workspace <span>/</span> <strong>{headline}</strong>
-            </span>
+      <div className="csd-workspace csd-v28-workspace">
+        <div className="csd-v28-mobile-top" aria-label="Mobile faculty navigation">
+          <button type="button" className="csd-menu-btn" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Icon name="menu" size={21}/></button>
+          <span className="csd-v29-mobile-wordmark"><img src="/assets/consulttime-logo-transparent.png" alt="" />Consult<span>Time</span></span>
+          <button type="button" className="csd-v28-mobile-profile" onClick={() => chooseTab("profile")} aria-label="My profile">{user.profilePhoto ? <img src={user.profilePhoto} alt="" /> : initials(user)}</button>
+        </div>
+        <div className="csd-v29-topbar" role="search" aria-label="Search student consultations">
+          <div className="csd-v29-search-wrap" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }}>
+            <Icon name="search" size={19} />
+            <input type="search" aria-label="Search student name or consultation topic" value={query} placeholder="Search student name, consultation topic..." onFocus={() => setSearchOpen(true)} onChange={event => { setQuery(event.target.value); setSearchOpen(true); }} onKeyDown={event => { if (event.key === "Escape") setSearchOpen(false); if (event.key === "Enter") { event.preventDefault(); setSearchOpen(false); chooseTab("requests"); } }} />
+            <span className="csd-v29-search-hint">STUDENT CONSULTATIONS</span>
+            {searchOpen && query.trim() && <div className="csd-v29-search-results" role="listbox" aria-label="Matching student consultations">
+              <div className="csd-v29-search-caption">MATCHING REQUESTS <span>{searchMatches.length}{searchMatches.length === 6 ? "+" : ""}</span></div>
+              {searchMatches.length ? searchMatches.map(item => <button type="button" role="option" aria-selected="false" className="csd-v29-search-result" key={item.id} onClick={() => { setSearchOpen(false); setQuery(""); if(item.studentId)openStudent(item); else {setFilter("All");chooseTab("requests");} }}>
+                <span className="csd-v29-search-avatar">{String(item.studentName || "S").charAt(0).toUpperCase()}</span>
+                <span><strong className="csd-v29-name-gradient">{item.studentName || "Student"}</strong><small>{item.topic || "Consultation"} · {dateNice(item.date)}</small></span><Icon name="arrow-up-right" size={17} />
+              </button>) : <div className="csd-v29-search-empty">No matching consultations.</div>}
+            </div>}
           </div>
-          <div className="ct-faculty-topbar-right">
-            <div className="ct-faculty-topbar-account">
-              <span className="ct-faculty-account-avatar">
-                {initials(user)}
-              </span>
-              <span>
-                <strong>{fullName(user)}</strong>
-                <small>Faculty member</small>
-              </span>
-            </div>
-          </div>
-        </header>
-        <div className="ct-faculty-content" id="faculty-main-content">
+        </div>
+        <div className="csd-main ct-faculty-content" id="faculty-main-content" key={activeTab}>
           {signOutError && (
             <p
               className="ct-faculty-alert ct-faculty-alert--error"
@@ -688,63 +799,50 @@ export default function FacultyDashboard({
 
           {activeTab === "overview" && (
             <>
-              <section className="ct-faculty-welcome">
-                <div className="ct-faculty-welcome-copy">
-                  <span className="ct-faculty-welcome-pill">
-                    <Glyph name="spark" size={15} /> FACULTY OVERVIEW
-                  </span>
-                  <h1>Good to see you, {user.firstName || "Faculty"}.</h1>
-                  <p>
-                    Manage student consultations, stay on top of your schedule,
-                    and keep your day organized.
-                  </p>
-                  <button
-                    className="ct-faculty-welcome-cta"
-                    type="button"
-                    onClick={() => openRequests("Pending")}
-                  >
-                    Review pending requests <Glyph name="arrow" size={17} />
-                  </button>
+              <div className="csd-welcome-row">
+                <div><span className="csd-kicker">FACULTY DASHBOARD</span>
+                  <h1>Good to see you, <span className="csd-v29-name-gradient">{user.firstName || "Faculty"}</span><span className="csd-wave">.</span></h1>
+                  <p>Here's what's happening with your student consultations.</p>
                 </div>
-                <div
-                  className="ct-faculty-welcome-decoration"
-                  aria-hidden="true"
-                >
-                  <div className="ct-faculty-decoration-ring">
-                    <Glyph name="calendar" size={58} strokeWidth={1.25} />
+                <button type="button" className="csd-quiet-button" onClick={refresh} disabled={busy}><Icon name="refresh-cw" size={16} /> Refresh</button>
+              </div>
+              <section className="ct-v37-kpi-grid" aria-label="Live faculty consultation indicators">
+                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="calendar-check" size={22}/></span><small>Total consultations</small><strong>{appointments.length}</strong><em>All requests assigned to you</em></div>
+                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="clock" size={22}/></span><small>Awaiting decisions</small><strong>{pending.length}</strong><em>Need your review</em></div>
+                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="check-circle" size={22}/></span><small>Acceptance rate</small><strong>{appointments.length?Math.round(100*appointments.filter(a=>["Approved","Completed"].includes(a.status)).length/appointments.length):0}%</strong><em>Approved and completed</em></div>
+                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="trending-up" size={22}/></span><small>Completed consultations</small><strong>{appointments.filter(a=>a.status==="Completed").length}</strong><em>{upcoming.length} upcoming appointments</em></div>
+              </section>
+              <section className="csd-v29-analytics" aria-label="Faculty consultation analytics">
+                <div className="csd-surface csd-v29-analytics-panel">
+                  <div className="csd-section-title"><div><span className="csd-kicker">ACTIVITY INSIGHTS</span><h2>Requests at a glance</h2><p>Student consultations grouped by current status.</p></div></div>
+                  <div className="csd-v29-chart-body">
+                    <div className="csd-v29-donut csd-v32-donut" style={{ background: gradientStops() }} role="img" aria-label={`Consultation statuses: ${statusLabels.map((label, i) => `${label} ${statusCounts[i]}`).join(", ")}`}>
+                      <span><strong>{appointments.length}</strong><small>Total requests</small></span>
+                    </div>
+                    <div className="csd-v29-chart-legend">
+                      {statusLabels.map((label, i) => <button type="button" className="csd-v29-legend-item" key={label} onClick={() => openRequests(label)}>
+                        <i style={{ backgroundColor: statusColors[i] }} /><span>{label}</span><strong>{statusCounts[i]}</strong><Icon name="arrow-right" size={14} />
+                      </button>)}
+                    </div>
                   </div>
-                  <span className="ct-faculty-decoration-pill">
-                    CONSULTTIME
-                  </span>
+                </div>
+                <div className="csd-surface csd-v29-analytics-panel csd-v29-trend-panel">
+                  <div className="csd-section-title"><div><span className="csd-kicker">YOUR CONSISTENCY</span><h2>Six-month activity</h2><p>Consultations by scheduled month, from actual records.</p></div></div>
+                  <div className="csd-v29-bars" role="img" aria-label="Six-month faculty consultation activity">
+                    {monthlyTrend.map(month => {
+                      const matches = appointments.filter(item => String(item.date || "").slice(0, 7) === month.key);
+                      const students = [...new Map(matches.map(item => [String(item.studentId || item.studentName), { name: item.studentName || "Student", count: matches.filter(row => String(row.studentId || row.studentName) === String(item.studentId || item.studentName)).length }])).values()];
+                      return <div key={month.key} className="csd-v29-bar-column csd-v32-bar-column" tabIndex={0} aria-label={`${month.label}: ${month.count} consultations`}>
+                        <strong>{month.count}</strong><span className="csd-v29-bar-track"><span style={{ height: `${month.count ? Math.max(10, month.count / maxMonth * 100) : 3}%` }} /></span><small>{month.label}</small>
+                        <div className="csd-v32-bar-bubble" role="tooltip"><b>{month.label} · {month.count} requests</b>
+                          {students.length ? students.slice(0, 4).map(student => <div className="csd-v32-hover-faculty" key={student.name}><span>{student.name.split(" ").map(word => word[0]).slice(0, 2).join("").toUpperCase()}</span><strong>{student.name}</strong><small>{student.count}</small></div>) : <p>No consultations this month</p>}
+                        </div>
+                      </div>;
+                    })}
+                  </div>
+                  <button type="button" className="csd-v29-chart-link" onClick={() => openRequests("All")}>View all consultation requests <Icon name="arrow-right" size={16} /></button>
                 </div>
               </section>
-              <div className="ct-faculty-stats">
-                <StatCard
-                  title="All consultations"
-                  value={appointments.length}
-                  subtitle="Total requests received"
-                  icon="inbox"
-                />
-                <StatCard
-                  title="Pending review"
-                  value={pending.length}
-                  subtitle="Awaiting your decision"
-                  icon="clock"
-                  accent
-                />
-                <StatCard
-                  title="Approved"
-                  value={approved.length}
-                  subtitle="Confirmed consultations"
-                  icon="check"
-                />
-                <StatCard
-                  title="Declined"
-                  value={declined.length}
-                  subtitle="Declined requests"
-                  icon="close"
-                />
-              </div>
               <div className="ct-faculty-overview-grid">
                 <section className="ct-faculty-panel">
                   <div className="ct-faculty-panel-heading">
@@ -769,6 +867,8 @@ export default function FacultyDashboard({
                       busy={busy}
                       onApprove={approve}
                       onDecline={askDecline}
+                      onComplete={complete}
+                      onSelect={item=>openStudent(item,true)}
                       emptyTitle="You're all caught up"
                       emptyDetails="There are no pending consultations to review right now."
                     />
@@ -805,7 +905,7 @@ export default function FacultyDashboard({
                             </span>
                           </div>
                           <div className="ct-faculty-upcoming-info">
-                            <strong>{item.studentName || "Student"}</strong>
+                            <button className="ct-v37-student-link" type="button" onClick={()=>openStudent(item,true)}>{item.studentName||"Student"} <Icon name="arrow-up-right" size={13}/></button>
                             <span>
                               {timeNice(item.time)} ·{" "}
                               {item.topic || "Consultation"}
@@ -877,7 +977,7 @@ export default function FacultyDashboard({
                   role="group"
                   aria-label="Filter requests by status"
                 >
-                  {["All", "Pending", "Approved", "Declined", "Cancelled"].map(
+                  {["All", "Pending", "Approved", "Completed", "Declined", "Cancelled"].map(
                     (status) => (
                       <button
                         key={status}
@@ -903,6 +1003,8 @@ export default function FacultyDashboard({
                   busy={busy}
                   onApprove={approve}
                   onDecline={askDecline}
+                      onComplete={complete}
+                  onSelect={item=>openStudent(item,true)}
                   emptyTitle="No requests match"
                   emptyDetails="Try changing your search or status filter."
                 />
@@ -934,251 +1036,37 @@ export default function FacultyDashboard({
             </>
           )}
 
-          {activeTab === "availability" && (
-            <>
-              <div className="ct-faculty-page-title">
-                <div>
-                  <span className="ct-faculty-section-overline">
-                    SCHEDULING
-                  </span>
-                  <h1>Faculty availability</h1>
-                  <p>
-                    View the upcoming booking slots offered by the current
-                    ConsultTime scheduling service.
-                  </p>
-                </div>
-                <button
-                  className="ct-faculty-outline-button"
-                  disabled={slotsLoading}
-                  type="button"
-                  onClick={() => setSlotsReload((n) => n + 1)}
-                >
-                  <Glyph name="refresh" size={17} /> Refresh slots
-                </button>
-              </div>
-              <div className="ct-faculty-availability-layout">
-                <section className="ct-faculty-panel">
-                  <div className="ct-faculty-panel-heading">
-                    <div>
-                      <span className="ct-faculty-section-overline">
-                        READ-ONLY SCHEDULE
-                      </span>
-                      <h2>Open consultation slots</h2>
-                      <p>
-                        These times come from your configured booking backend.
-                      </p>
-                    </div>
-                    <span className="ct-faculty-count-chip">
-                      {availableSlots.length} open
-                    </span>
-                  </div>
-                  {slotsLoading ? (
-                    <div className="ct-faculty-loading">
-                      Loading availability…
-                    </div>
-                  ) : slotsError ? (
-                    <p
-                      className="ct-faculty-alert ct-faculty-alert--error"
-                      role="alert"
-                    >
-                      {slotsError}
-                    </p>
-                  ) : availableSlots.length ? (
-                    <div className="ct-faculty-slot-list">
-                      {availableSlots.slice(0, 16).map((slot, index) => (
-                        <div
-                          className="ct-faculty-slot"
-                          key={`${slot.date}-${slot.time}-${index}`}
-                        >
-                          <span>
-                            <Glyph name="calendar" size={16} />
-                            {dateNice(slot.date, {
-                              weekday: "short",
-                              month: "short",
-                              day: "numeric",
-                            })}
-                          </span>
-                          <strong>{timeNice(slot.time)}</strong>
-                          <span className="ct-faculty-open-tag">Available</span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <EmptyState
-                      icon="clock"
-                      title="No open slots right now"
-                      details="The scheduling service has not returned any available times."
-                    />
-                  )}
-                  {availableSlots.length > 16 && (
-                    <p className="ct-faculty-muted ct-faculty-slots-note">
-                      Showing the first 16 of {availableSlots.length} available
-                      slots.
-                    </p>
-                  )}
-                </section>
-                <aside className="ct-faculty-panel ct-faculty-help-panel">
-                  <span className="ct-faculty-help-icon">
-                    <Glyph name="info" size={22} />
-                  </span>
-                  <h2>About your availability</h2>
-                  <p>
-                    The current service calculates bookable time slots
-                    automatically. This page displays availability only.
-                  </p>
-                  <p>
-                    Custom office hours, blocked dates and slot editing will
-                    require backend support before those controls can be
-                    enabled.
-                  </p>
-                  <div className="ct-faculty-help-line">
-                    <Glyph name="shield" size={17} />
-                    <span>No scheduling settings were changed.</span>
-                  </div>
-                </aside>
-              </div>
-            </>
-          )}
+          {activeTab === "availability" && <FacultyAvailabilityV37 onSaved={()=>{setSlotsReload(n=>n+1);refresh();}}/>}
 
-          {activeTab === "messages" && (
-            <>
-              <div className="ct-faculty-page-title">
-                <div>
-                  <span className="ct-faculty-section-overline">
-                    COMMUNICATION
-                  </span>
-                  <h1>Messages</h1>
-                  <p>
-                    Communicate with students directly through ConsultTime once
-                    the messaging service is enabled.
-                  </p>
-                </div>
-              </div>
-              <section className="ct-faculty-panel ct-faculty-coming-soon">
-                <span className="ct-faculty-coming-icon">
-                  <Glyph name="mail" size={30} />
-                </span>
-                <h2>Faculty messaging is not connected yet</h2>
-                <p>
-                  The message composer UI exists in the Student Dashboard, but
-                  the backend routes for sending and retrieving messages are not
-                  implemented in this local system. We aren't showing a fake
-                  inbox or a Send button that fails.
-                </p>
-                <span className="ct-faculty-feature-tag">
-                  Backend integration pending
-                </span>
-              </section>
-            </>
-          )}
+          {activeTab === "messages" && <section className="ct-faculty-panel ct-v37-message-page">
+            <span className="ct-faculty-section-overline">PRIVATE COMMUNICATION</span><h1>Student messages<span className="csd-wave">.</span></h1>
+            <p>Your conversations now open in the same movable and resizable message window as the Student Dashboard. Drag the orange header to move, or resize from the bottom-right corner.</p>
+            <button type="button" className="ct-v37-primary" onClick={()=>setMessageOpenSignal(n=>n+1)}><Icon name="message-square" size={18}/> Open messaging window</button>
+            <div className="ct-v37-message-highlights"><div><Icon name="shield" size={19}/><strong>Private by default</strong><small>Only the sender and recipient can access each message.</small></div><div><Icon name="message-circle" size={19}/><strong>Reply in one place</strong><small>View threads, attach files and send consultation updates.</small></div></div>
+          </section>}
 
-          {activeTab === "profile" && (
-            <>
-              <div className="ct-faculty-page-title">
-                <div>
-                  <span className="ct-faculty-section-overline">
-                    YOUR ACCOUNT
-                  </span>
-                  <h1>Faculty profile</h1>
-                  <p>Review your account details and faculty identity.</p>
-                </div>
-              </div>
-              <section className="ct-faculty-panel ct-faculty-profile-card">
-                <div className="ct-faculty-profile-head">
-                  <span className="ct-faculty-profile-avatar">
-                    {initials(user)}
-                  </span>
-                  <div>
-                    <h2>{fullName(user)}</h2>
-                    <p>{user.department || "Faculty"}</p>
-                    <StatusPill status="Faculty" />
-                  </div>
-                </div>
-                <div className="ct-faculty-profile-grid">
-                  <div>
-                    <span>First name</span>
-                    <strong>{user.firstName || "Not provided"}</strong>
-                  </div>
-                  <div>
-                    <span>Last name</span>
-                    <strong>{user.lastName || "Not provided"}</strong>
-                  </div>
-                  <div>
-                    <span>University email</span>
-                    <strong className="ct-faculty-break">
-                      {user.email || "Not provided"}
-                    </strong>
-                  </div>
-                  <div>
-                    <span>Department</span>
-                    <strong>{user.department || "Not provided"}</strong>
-                  </div>
-                  <div>
-                    <span>Account role</span>
-                    <strong>Faculty</strong>
-                  </div>
-                </div>
-                <div className="ct-faculty-profile-note">
-                  <Glyph name="info" size={17} />
-                  Profile editing is not available through the current backend.
-                  Contact your administrator to update account details.
-                </div>
-              </section>
-            </>
+          {activeTab === "notifications" && (
+            <StudentNotificationsV31 notifications={notifications} busy={notifBusy} soundEnabled={soundEnabled}
+              onSoundChange={setSoundEnabled} onAction={notificationAction} onReadAll={readAllNotifications}
+              onRefresh={loadNotifications} loading={notifLoading} error={notifError}
+              onOpen={item => {
+                if (item.entityType === "message") { chooseTab("messages"); setMessageOpenSignal(v => v + 1); }
+                else if (item.entityType === "profile") chooseTab("profile");
+                else if (item.entityType === "schedule") chooseTab("availability");
+                else if (item.entityType === "appointment" || item.entityType === "consultation") chooseTab("requests");
+              }} />
           )}
-
-          <footer className="ct-faculty-footer">
-            <span>© ConsultTime · Faculty Workspace</span>
-            <Link to="/">
-              Back to main website <Glyph name="arrow" size={15} />
-            </Link>
-          </footer>
+          {activeTab === "profile" && <FacultyProfileV35 user={user} appointments={appointments} />}
         </div>
       </div>
-      {declineItem && (
-        <div
-          className="ct-faculty-modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDeclineItem(null);
-          }}
-        >
-          <div
-            className="ct-faculty-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="faculty-decline-heading"
-          >
-            <div className="ct-faculty-modal-icon">
-              <Glyph name="alert" size={24} />
-            </div>
-            <h2 id="faculty-decline-heading">Decline this request?</h2>
-            <p>
-              You're about to decline{" "}
-              <strong>{declineItem.studentName || "this student's"}</strong>{" "}
-              consultation on {dateNice(declineItem.date)} at{" "}
-              {timeNice(declineItem.time)}.
-            </p>
-            <div className="ct-faculty-modal-actions">
-              <button
-                type="button"
-                className="ct-faculty-outline-button"
-                onClick={() => setDeclineItem(null)}
-              >
-                Keep request
-              </button>
-              <button
-                type="button"
-                className="ct-faculty-danger-button"
-                disabled={busy}
-                onClick={confirmDecline}
-              >
-                Decline request
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <MessageCenter user={user} faculty={[]} hideLauncher openSignal={messageOpenSignal} composeSignal={composeSignal} composeRecipientEmail={composeRecipient} />
+      {selectedStudent && <FacultyStudentDetailsV37 studentId={selectedStudent} appointment={selectedRequest} busy={busy} onClose={()=>{setSelectedStudent(null);setSelectedRequest(null);}} onMessage={openMessage} onStatus={async(item,status)=>{await changeStatus(item.id,status);await loadNotifications();}}/>}
+      {confirmStatus&&<div className="ct-v37-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setConfirmStatus(null);}}><section className="ct-v37-confirm" role="alertdialog" aria-modal="true" aria-label="Confirm consultation status">
+        <span className="ct-v37-confirm-icon"><Icon name="alert-circle" size={25}/></span>
+        <h2>{confirmStatus.status==="Completed"?"Mark this consultation completed?":`${confirmStatus.status==="Approved"?"Accept":"Decline"} this request?`}</h2>
+        <p>Update <strong>{confirmStatus.item.studentName||"student"}</strong>'s consultation to <strong>{confirmStatus.status}</strong>? They will receive a notification.</p>
+        <div><button type="button" onClick={()=>setConfirmStatus(null)}>Cancel</button><button type="button" className="ct-v37-primary" disabled={busy} onClick={async()=>{const {item,status}=confirmStatus;setConfirmStatus(null);await changeStatus(item.id,status);await loadNotifications();}}>Confirm {confirmStatus.status.toLowerCase()}</button></div>
+      </section></div>}
     </div>
   );
 }

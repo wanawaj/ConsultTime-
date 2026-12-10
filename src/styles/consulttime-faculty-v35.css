@@ -1,0 +1,137 @@
+/* V35 Faculty workspace: parity with the V34 Student glass dashboard.
+   Reuses identical csd-* shell, sidebar, search, analytics, notifications,
+   and profile components; faculty-specific content retains its own semantics. */
+.site-main.is-faculty-portal { width:100%; max-width:none; margin:0; padding:0; min-height:100vh; }
+.site-shell:has(.site-main.is-faculty-portal) { background:#09090b; }
+.ct-faculty-v35 { --fw-ink:#fff7f0; --fw-red:#ef7733; --fw-muted:#c0b0a9; --fw-border:rgba(255,255,255,.16); --fw-surface:rgba(255,255,255,.06); --fw-bg:transparent; }
+.ct-faculty-v35 .csd-sidebar { flex-shrink:0; }
+.ct-faculty-v35 .csd-v28-account .csd-user-avatar img,
+.ct-faculty-v35 .csd-v28-mobile-profile img { width:100%;height:100%;object-fit:cover;border-radius:inherit; }
+.ct-faculty-v35 .csd-main.ct-faculty-content {
+  display:block; position:relative; max-width:none; min-height:calc(100vh - 96px);
+  padding:36px clamp(20px,3.6vw,58px) 22px; background:none; color:#fff7f0;
+  overflow:visible;
+}
+.ct-faculty-v35 .csd-v29-topbar .csd-v29-search-wrap { flex:0 1 1100px; width:min(75%,1100px); }
+.ct-faculty-v35 .csd-v29-topbar .csd-v29-search-result { text-align:left; }
+.ct-faculty-v35 .csd-v29-analytics { margin:24px 0; }
+.ct-faculty-v35 .csd-section-title { color:#fff6f1; }
+.ct-faculty-v35 .csd-section-title h2 { font-weight:850; }
+.ct-faculty-v35 .csd-v29-donut.csd-v32-donut { transform:scaleX(-1); animation:none !important; }
+.ct-faculty-v35 .csd-v29-donut.csd-v32-donut > span { transform:scaleX(-1) !important; }
+.ct-faculty-v35 .ct-faculty-overview-grid { margin-top:24px; grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr); gap:20px; }
+.ct-faculty-v35 .ct-faculty-panel,
+.ct-faculty-v35 .ct-faculty-requests-panel,
+.ct-faculty-v35 .ct-faculty-calendar-panel,
+.ct-faculty-v35 .ct-faculty-day-panel,
+.ct-faculty-v35 .ct-faculty-profile-card {
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 65%,rgba(232,80,2,.055));
+  border:1px solid rgba(255,255,255,.15); border-radius:18px;
+  box-shadow:0 18px 56px rgba(0,0,0,.2); color:#fff8f3; padding:24px;
+}
+.ct-faculty-v35 .ct-faculty-panel-heading h2,
+.ct-faculty-v35 .ct-faculty-calendar-toolbar h2,
+.ct-faculty-v35 .ct-faculty-page-title h1,
+.ct-faculty-v35 .ct-faculty-help-panel h2,
+.ct-faculty-v35 .ct-faculty-profile-head h2 { color:#fff9f5; }
+.ct-faculty-v35 .ct-faculty-section-overline { color:#ff975d; letter-spacing:1.8px; font-size:10px; }
+.ct-faculty-v35 .ct-faculty-panel-heading p,
+.ct-faculty-v35 .ct-faculty-page-title p,
+.ct-faculty-v35 .ct-faculty-help-panel p,
+.ct-faculty-v35 .ct-faculty-profile-head p { color:#bfb0aa; }
+.ct-faculty-v35 .ct-faculty-text-button { color:#ffad79; }
+.ct-faculty-v35 .ct-faculty-text-button:hover { color:white; }
+.ct-faculty-v35 .ct-faculty-icon-button,
+.ct-faculty-v35 .ct-faculty-outline-button,
+.ct-faculty-v35 .ct-faculty-calendar-controls button,
+.ct-faculty-v35 .ct-faculty-request-toolbar select {
+  border:1px solid rgba(255,255,255,.22); color:#f5e7e0; background:rgba(255,255,255,.07); border-radius:11px;
+}
+.ct-faculty-v35 .ct-faculty-request-toolbar select option { background:#242024; color:#fff; }
+.ct-faculty-v35 .ct-faculty-page-title { margin:0 0 25px; }
+.ct-faculty-v35 .ct-faculty-page-title h1 { font-size:clamp(27px,2.6vw,39px); letter-spacing:-1.4px; }
+.ct-faculty-v35 .ct-faculty-request-toolbar { gap:15px; }
+.ct-faculty-v35 .ct-faculty-search { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.18); border-radius:12px; }
+.ct-faculty-v35 .ct-faculty-search input { color:#fff8f2; background:transparent; }
+.ct-faculty-v35 .ct-faculty-search input::placeholder { color:#a89b95; }
+.ct-faculty-v35 .ct-faculty-request-summary { color:#c1b1a7; }
+.ct-faculty-v35 .ct-faculty-filter-tabs { border-color:rgba(255,255,255,.11); }
+.ct-faculty-v35 .ct-faculty-filter-tabs button { color:#cebab0; background:rgba(255,255,255,.035); border-color:rgba(255,255,255,.11); }
+.ct-faculty-v35 .ct-faculty-filter-tabs button:hover { color:#fff; background:rgba(255,141,77,.1); }
+.ct-faculty-v35 .ct-faculty-filter-tabs button.is-active { background:linear-gradient(140deg,#f48b3e,#c64a21); color:#fff; border-color:rgba(255,161,107,.5); }
+.ct-faculty-v35 .ct-faculty-table { color:#f3e9e5; }
+.ct-faculty-v35 .ct-faculty-table thead { background:rgba(255,255,255,.055); }
+.ct-faculty-v35 .ct-faculty-table th { color:#cbb9af; background:rgba(255,255,255,.065); border-color:rgba(255,255,255,.13); }
+.ct-faculty-v35 .ct-faculty-table td { color:#ebdcd4; border-color:rgba(255,255,255,.105); }
+.ct-faculty-v35 .ct-faculty-table tr:hover td { background:rgba(255,255,255,.045); }
+.ct-faculty-v35 .ct-faculty-table td strong,
+.ct-faculty-v35 .ct-faculty-date-cell,
+.ct-faculty-v35 .ct-faculty-topic,
+.ct-faculty-v35 .ct-faculty-student-cell strong { color:#fff5ec; }
+.ct-faculty-v35 .ct-faculty-table td small,
+.ct-faculty-v35 .ct-faculty-muted { color:#b5a6a0; }
+.ct-faculty-v35 .ct-faculty-mini-avatar { background:linear-gradient(135deg,#d76729,#784029); color:#fff; }
+.ct-faculty-v35 .ct-faculty-action-approve { background:rgba(41,179,111,.18); color:#92efba; border-color:rgba(100,229,164,.32)!important; }
+.ct-faculty-v35 .ct-faculty-action-decline,
+.ct-faculty-v35 .ct-faculty-danger-button { background:rgba(228,72,83,.15); color:#ffb2ad; border:1px solid rgba(243,112,122,.34)!important; }
+.ct-faculty-v35 .ct-faculty-status { background:rgba(255,255,255,.085); color:#ded3cf; }
+.ct-faculty-v35 .ct-faculty-status--pending { background:rgba(255,145,63,.14); color:#ffd0a0; }
+.ct-faculty-v35 .ct-faculty-status--approved { background:rgba(63,200,137,.14); color:#8fe8ba; }
+.ct-faculty-v35 .ct-faculty-status--completed { background:rgba(155,134,255,.16); color:#d6c9ff; }
+.ct-faculty-v35 .ct-faculty-status--declined,
+.ct-faculty-v35 .ct-faculty-status--cancelled { background:rgba(239,107,132,.15); color:#ffb1bf; }
+.ct-faculty-v35 .ct-faculty-upcoming-item { border-bottom:1px solid rgba(255,255,255,.1); }
+.ct-faculty-v35 .ct-faculty-upcoming-date,
+.ct-faculty-v35 .ct-faculty-empty-icon { background:rgba(255,255,255,.08); color:#ffb687; }
+.ct-faculty-v35 .ct-faculty-upcoming-info > strong,
+.ct-faculty-v35 .ct-faculty-empty strong { color:#fff2e8; }
+.ct-faculty-v35 .ct-faculty-upcoming-info > span:not(.ct-faculty-status),
+.ct-faculty-v35 .ct-faculty-empty p { color:#b9aba3; }
+.ct-faculty-v35 .ct-faculty-calendar-controls button:hover { background:rgba(255,160,90,.13); }
+.ct-faculty-v35 .ct-faculty-weekday { color:#bcaba5; }
+.ct-faculty-v35 .ct-faculty-day { color:#eee1da; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.085); }
+.ct-faculty-v35 .ct-faculty-day:hover { background:rgba(255,153,87,.16); border-color:rgba(255,153,87,.38); }
+.ct-faculty-v35 .ct-faculty-day.is-today { border-color:rgba(255,161,93,.7); }
+.ct-faculty-v35 .ct-faculty-day.is-selected { background:linear-gradient(140deg,#f28c3d,#d14b21); border-color:#f6a15f; color:#fff; }
+.ct-faculty-v35 .ct-faculty-day-indicator { background:rgba(255,160,105,.2); color:#ffbd8d; }
+.ct-faculty-v35 .ct-faculty-day.is-selected .ct-faculty-day-indicator { background:rgba(255,255,255,.24);color:white; }
+.ct-faculty-v35 .ct-faculty-timeline-item { border-color:rgba(253,145,75,.4); }
+.ct-faculty-v35 .ct-faculty-timeline-detail strong,
+.ct-faculty-v35 .ct-faculty-timeline-time { color:#fff0e5; }
+.ct-faculty-v35 .ct-faculty-timeline-detail p { color:#c8b5aa; }
+.ct-faculty-v35 .ct-faculty-calendar-legend { color:#bbaaa2; }
+.ct-faculty-v35 .ct-faculty-calendar-legend i { background:#f98c42; }
+.ct-faculty-v35 .ct-faculty-slot { background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1); color:#f8e8e0; }
+.ct-faculty-v35 .ct-faculty-slot strong,
+.ct-faculty-v35 .ct-faculty-slot span { color:#eee0d7; }
+.ct-faculty-v35 .ct-faculty-open-tag { background:rgba(63,200,137,.12); color:#92e8b9!important; }
+.ct-faculty-v35 .ct-faculty-help-icon { background:rgba(252,146,76,.12);color:#ffae75; }
+.ct-faculty-v35 .ct-faculty-help-line { color:#f5decf; border-color:rgba(255,255,255,.1); }
+.ct-faculty-v35 .ct-faculty-coming-soon { max-width:none; text-align:left; }
+.ct-faculty-v35 .ct-faculty-primary-button { border:1px solid rgba(255,185,133,.35); background:linear-gradient(135deg,#ee782e,#aa3f19);color:white; }
+.ct-faculty-v35 .ct-faculty-footer { border-color:rgba(255,255,255,.1);color:#a89993; margin-top:26px; }
+.ct-faculty-v35 .ct-faculty-footer a { color:#e5b095; }
+.ct-faculty-v35 .ct-faculty-alert--error { background:rgba(192,55,64,.15);border:1px solid rgba(239,102,117,.34);color:#ffc1c6; }
+.ct-faculty-v35 .ct-faculty-alert--success { background:rgba(44,168,101,.13);border:1px solid rgba(110,227,164,.35);color:#a2f2c7; }
+/* Modal sits over the whole faculty page; use the same dark orange glass treatment. */
+.ct-faculty-v35 .ct-faculty-modal-backdrop { z-index:2000; background:rgba(0,0,0,.76);backdrop-filter:blur(5px); }
+.ct-faculty-v35 .ct-faculty-modal { background:#211b1d;color:#f8e9de;border:1px solid rgba(255,255,255,.2);border-radius:18px;box-shadow:0 24px 80px #0009; }
+.ct-faculty-v35 .ct-faculty-modal h2 { color:#fff6f0; }
+.ct-faculty-v35 .ct-faculty-modal p { color:#c9b9ae; }
+.ct-faculty-v35 .ct-faculty-modal-icon { background:rgba(240,99,88,.14);color:#ff8c85; }
+.ct-faculty-v35 .ct-faculty-modal-actions button { min-height:42px; }
+/* Standard behavior is the same as on the Student Dashboard. */
+@media(max-width:1150px) {
+  .ct-faculty-v35 .ct-faculty-overview-grid { grid-template-columns:1fr; }
+  .ct-faculty-v35 .csd-v29-topbar .csd-v29-search-wrap { width:min(90%,1050px); }
+}
+@media(max-width:720px) {
+  .ct-faculty-v35 .csd-v29-topbar .csd-v29-search-wrap { width:100%; }
+  .ct-faculty-v35 .ct-faculty-overview-grid { gap:14px; }
+  .ct-faculty-v35 .ct-faculty-panel { padding:17px; }
+  .ct-faculty-v35 .ct-faculty-content { padding:20px 14px; }
+  .ct-faculty-v35 .ct-faculty-panel-heading { flex-wrap:wrap; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ct-faculty-v35 .csd-v29-donut, .ct-faculty-v35 .ct-faculty-panel { animation:none!important;transition:none!important; }
+}

@@ -1,0 +1,1633 @@
+/* ConsultTime Student Dashboard V29 — extension after V27/V28.
+   UI only. Existing API, booking submission and private calendar storage retained. */
+.csd-app {
+  --v29-line: rgba(255, 255, 255, 0.15);
+  --v29-glass: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.135),
+    rgba(255, 255, 255, 0.046) 60%,
+    rgba(232, 80, 2, 0.055)
+  );
+  --v29-focus: rgba(255, 141, 67, 0.7);
+}
+.csd-app .csd-v29-name-gradient {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  color: #fff;
+  background-image: linear-gradient(
+    110deg,
+    #fff 0%,
+    #fff6e8 19%,
+    #ffc18e 35%,
+    #ff8438 52%,
+    #fff4e5 68%,
+    #fff 85%
+  );
+  background-size: 280% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: csd-v29-name-shine 6.5s ease-in-out infinite;
+}
+@keyframes csd-v29-name-shine {
+  0%,
+  12% {
+    background-position: 100% center;
+  }
+  48%,
+  64% {
+    background-position: 0 center;
+  }
+  100% {
+    background-position: 100% center;
+  }
+}
+.csd-app .csd-welcome-row h1 .csd-v29-name-gradient {
+  font-weight: 850;
+}
+.csd-app .csd-v28-account-text strong.csd-v29-name-gradient {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+  width: 100%;
+  font-weight: 850;
+}
+.csd-app .csd-v29-topbar-profile .csd-v29-name-gradient {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Real ConsultTime identity. Image rotates slowly without rotating wordmark text. */
+.csd-app .csd-sidebar.csd-v28-sidebar .csd-brand-mark.csd-v29-brand-logo {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(232, 80, 2, 0.14)
+  );
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.23),
+    0 0 25px rgba(232, 80, 2, 0.17);
+  padding: 6px;
+  overflow: hidden;
+}
+.csd-app .csd-v29-brand-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: csd-v29-logo-spin 18s linear infinite;
+  filter: drop-shadow(0 0 7px rgba(232, 80, 2, 0.32));
+}
+@keyframes csd-v29-logo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.csd-app .csd-v29-mobile-wordmark {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+}
+.csd-app .csd-v29-mobile-wordmark img {
+  height: 22px;
+  width: 22px;
+  object-fit: contain;
+  animation: csd-v29-logo-spin 18s linear infinite;
+}
+
+/* Universal student-workspace top search: the directory is no longer a sidebar destination. */
+.csd-app .csd-workspace .csd-v29-topbar {
+  position: relative;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px clamp(22px, 3.4vw, 54px) 0;
+  width: min(100%, 1818px);
+  margin: 0 auto;
+}
+.csd-app .csd-v29-search-wrap {
+  flex: 0 1 660px;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  border-radius: 17px;
+  background: linear-gradient(
+    112deg,
+    rgba(255, 255, 255, 0.115),
+    rgba(255, 255, 255, 0.035)
+  );
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.09),
+    0 9px 32px rgba(0, 0, 0, 0.13);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  padding: 0 17px;
+  height: 51px;
+  transition:
+    border-color 0.24s,
+    box-shadow 0.24s;
+}
+.csd-app .csd-v29-search-wrap:focus-within {
+  border-color: rgba(255, 164, 99, 0.56);
+  box-shadow:
+    0 0 0 3px rgba(232, 80, 2, 0.11),
+    0 11px 32px rgba(0, 0, 0, 0.18);
+}
+.csd-app .csd-v29-search-wrap > svg {
+  flex-shrink: 0;
+  color: #ff9d60;
+}
+.csd-app .csd-v29-search-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  height: 100%;
+  font-size: 13px;
+  padding: 0 !important;
+}
+.csd-app .csd-v29-search-wrap input::placeholder {
+  color: rgba(255, 255, 255, 0.47);
+}
+.csd-app .csd-v29-search-hint {
+  color: rgba(255, 161, 108, 0.75);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  font-weight: 800;
+}
+.csd-app .csd-v29-topbar-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  max-width: 230px;
+  padding: 5px 14px 5px 6px;
+  color: #fff;
+  background: var(--v29-glass);
+  border: 1px solid var(--v29-line);
+  border-radius: 50px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(19px);
+  transition:
+    transform 0.25s,
+    border-color 0.25s;
+}
+.csd-app .csd-v29-topbar-profile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 165, 92, 0.52);
+}
+.csd-app .csd-v29-topbar-profile > span {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 11px;
+  background: linear-gradient(130deg, #ff9d54, #d4470c);
+}
+.csd-app .csd-v29-topbar-profile strong {
+  font-size: 11px;
+  font-weight: 800;
+}
+.csd-app .csd-v29-search-results {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  right: 0;
+  z-index: 90;
+  padding: 10px;
+  max-height: min(420px, 65vh);
+  overflow-y: auto;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.23);
+  background: linear-gradient(
+    142deg,
+    rgba(50, 35, 32, 0.97),
+    rgba(15, 13, 15, 0.98)
+  );
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    inset 0 1px rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(40px) saturate(150%);
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+}
+.csd-app .csd-v29-search-caption {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 11px 10px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.45px;
+  color: #ffac7d;
+}
+.csd-app .csd-v29-search-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+.csd-app .csd-v29-search-result:hover,
+.csd-app .csd-v29-search-result:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateX(2px);
+}
+.csd-app .csd-v29-search-avatar {
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 167, 95, 0.26),
+    rgba(232, 80, 2, 0.14)
+  );
+  border: 1px solid rgba(255, 168, 90, 0.29);
+}
+.csd-app .csd-v29-search-result > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.csd-app .csd-v29-search-result strong {
+  font-size: 13px;
+  font-weight: 750;
+}
+.csd-app .csd-v29-search-result small {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 11px;
+}
+.csd-app .csd-v29-search-result > svg {
+  color: #ffa267;
+}
+.csd-app .csd-v29-search-empty {
+  padding: 14px;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 12px;
+}
+.csd-app .csd-main {
+  padding-top: 27px;
+}
+
+/* Accessible status filter pills: click to filter History, no faux badges. */
+.csd-app button.csd-v29-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.13),
+    0 3px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 7px 11px;
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    transform 0.23s,
+    border-color 0.23s,
+    box-shadow 0.23s;
+}
+.csd-app button.csd-v29-status:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 172, 120, 0.53);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.2),
+    0 9px 20px rgba(0, 0, 0, 0.2);
+}
+.csd-app button.csd-v29-status svg {
+  opacity: 0.65;
+  transition: transform 0.23s;
+}
+.csd-app button.csd-v29-status:hover svg {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
+
+/* Glass dropdown menus including status and consultation date/time controls. */
+.csd-app .ct-select {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+.csd-app .ct-select.is-open {
+  z-index: 35;
+}
+.csd-app .ct-select .ct-select-trigger,
+.csd-app .csd-filter-label .ct-select-trigger {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.21) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(
+    116deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.065)
+  ) !important;
+  color: #fff !important;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.16),
+    0 8px 24px rgba(0, 0, 0, 0.13) !important;
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  transition:
+    border-color 0.25s,
+    background 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+.csd-app .ct-select .ct-select-trigger:hover:not(:disabled),
+.csd-app .ct-select.is-open .ct-select-trigger {
+  border-color: rgba(255, 171, 103, 0.57) !important;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(232, 80, 2, 0.1)
+  ) !important;
+}
+.csd-app .ct-select .ct-select-trigger.is-placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+.csd-app .ct-select-menu {
+  z-index: 100 !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(
+    137deg,
+    rgba(52, 38, 35, 0.97),
+    rgba(18, 16, 18, 0.985)
+  ) !important;
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.48),
+    inset 0 1px rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(40px) saturate(155%);
+  -webkit-backdrop-filter: blur(40px) saturate(155%);
+  overflow: auto;
+}
+.csd-app .ct-select-option {
+  color: #fff !important;
+  border-radius: 9px !important;
+  margin: 3px !important;
+  transition:
+    background 0.16s,
+    transform 0.16s;
+}
+.csd-app .ct-select-option.is-active,
+.csd-app .ct-select-option:hover {
+  background: rgba(232, 80, 2, 0.23) !important;
+  transform: translateX(2px);
+}
+.csd-app .ct-select-option.is-selected {
+  color: #ffc398 !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+.csd-app .csd-filter-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 215px;
+}
+.csd-app .csd-filter-label > .ct-select {
+  min-width: 145px;
+}
+.csd-app .csd-filter-label .ct-select-trigger {
+  min-height: 43px;
+}
+
+/* Remove duplicated Quick Access, even if old V27 styles survive cascade. */
+.csd-app .csd-v27-utility-grid {
+  display: block;
+}
+.csd-app .csd-v27-next {
+  width: 100%;
+}
+.csd-app .csd-v27-quick {
+  display: none !important;
+}
+
+/* Stats are real interactive controls, with modern animated chart panels. */
+.csd-app button.csd-v29-stat-action {
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  font: inherit;
+}
+.csd-app button.csd-v29-stat-action:focus-visible {
+  outline: 2px solid #ffb072;
+  outline-offset: 3px;
+}
+.csd-app .csd-v29-stat-action .csd-stat-icon svg {
+  animation: csd-v29-icon-wake 5.6s ease-in-out infinite;
+  transform-origin: center;
+}
+.csd-app .csd-v29-stat-action:nth-child(2) .csd-stat-icon svg {
+  animation-delay: -1.4s;
+}
+.csd-app .csd-v29-stat-action:nth-child(3) .csd-stat-icon svg {
+  animation-delay: -2.6s;
+}
+.csd-app .csd-v29-stat-action:nth-child(4) .csd-stat-icon svg {
+  animation-delay: -3.8s;
+}
+@keyframes csd-v29-icon-wake {
+  0%,
+  65%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  73% {
+    transform: rotate(-11deg) scale(1.08);
+  }
+  82% {
+    transform: rotate(7deg) scale(1.12);
+  }
+  90% {
+    transform: rotate(0) scale(1);
+  }
+}
+.csd-app .csd-v29-analytics {
+  display: grid;
+  grid-template-columns: minmax(310px, 1fr) minmax(340px, 1.25fr);
+  gap: 18px;
+  margin: 0 0 24px;
+}
+.csd-app .csd-v29-analytics-panel {
+  min-width: 0;
+  border-radius: 23px;
+  padding: 25px;
+  background: var(--v29-glass) !important;
+  border: 1px solid var(--v29-line) !important;
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.12),
+    0 18px 38px rgba(0, 0, 0, 0.13);
+}
+.csd-app .csd-v29-chart-body {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) minmax(160px, 1fr);
+  align-items: center;
+  gap: 27px;
+  padding: 12px 4px;
+}
+.csd-app .csd-v29-donut {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 19px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 25px rgba(232, 80, 2, 0.09);
+  animation: csd-v29-donut-enter 1.5s cubic-bezier(0.18, 0.72, 0.18, 1) both;
+}
+.csd-app .csd-v29-donut > span {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #201a1a, #100f12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.csd-app .csd-v29-donut strong {
+  font-size: clamp(32px, 3.2vw, 48px);
+  line-height: 1.1;
+  color: #fff;
+  font-weight: 850;
+}
+.csd-app .csd-v29-donut small {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 5px;
+}
+@keyframes csd-v29-donut-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) rotate(-50deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+.csd-app .csd-v29-chart-legend {
+  display: grid;
+  gap: 7px;
+}
+.csd-app .csd-v29-legend-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  color: #fff;
+  padding: 10px;
+  text-align: left;
+  font-size: 12px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.csd-app .csd-v29-legend-item:hover {
+  background: rgba(255, 255, 255, 0.115);
+  transform: translateX(3px);
+}
+.csd-app .csd-v29-legend-item i {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.csd-app .csd-v29-legend-item span {
+  flex: 1;
+  min-width: 0;
+  color: rgba(255, 255, 255, 0.76);
+}
+.csd-app .csd-v29-legend-item strong {
+  font-weight: 800;
+}
+.csd-app .csd-v29-legend-item svg {
+  color: #ffa46e;
+}
+.csd-app .csd-v29-bars {
+  display: flex;
+  align-items: end;
+  gap: 13px;
+  height: 222px;
+  margin-top: 20px;
+  padding: 5px 2px 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+}
+.csd-app .csd-v29-bar-column {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  justify-content: end;
+}
+.csd-app .csd-v29-bar-column strong {
+  color: #ffc09a;
+  font-size: 12px;
+  font-weight: 800;
+}
+.csd-app .csd-v29-bar-track {
+  display: flex;
+  align-items: end;
+  width: 100%;
+  max-width: 58px;
+  height: 155px;
+  border-radius: 11px 11px 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055),
+    rgba(255, 255, 255, 0.015)
+  );
+  overflow: hidden;
+}
+.csd-app .csd-v29-bar-track > span {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #ffa269, #e85002 62%, #aa3309);
+  box-shadow: 0 0 17px rgba(232, 80, 2, 0.19);
+  animation: csd-v29-bar-rise 1.6s cubic-bezier(0.15, 0.8, 0.16, 1) both;
+  transform-origin: bottom;
+}
+.csd-app .csd-v29-bar-column:nth-child(2) .csd-v29-bar-track > span {
+  animation-delay: 0.12s;
+}
+.csd-app .csd-v29-bar-column:nth-child(3) .csd-v29-bar-track > span {
+  animation-delay: 0.24s;
+}
+.csd-app .csd-v29-bar-column:nth-child(4) .csd-v29-bar-track > span {
+  animation-delay: 0.36s;
+}
+.csd-app .csd-v29-bar-column:nth-child(5) .csd-v29-bar-track > span {
+  animation-delay: 0.48s;
+}
+.csd-app .csd-v29-bar-column:nth-child(6) .csd-v29-bar-track > span {
+  animation-delay: 0.6s;
+}
+@keyframes csd-v29-bar-rise {
+  from {
+    transform: scaleY(0.02);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.csd-app .csd-v29-bar-column small {
+  color: rgba(255, 255, 255, 0.59);
+  font-size: 11px;
+}
+.csd-app .csd-v29-chart-link {
+  margin-top: 21px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffb080;
+  font-weight: 700;
+  font-size: 12px;
+  background: none;
+  border: 0;
+  padding: 5px 0;
+}
+.csd-app .csd-v29-chart-link:hover {
+  color: #fff;
+}
+
+/* Real faculty records are shown as a full profile screen, opened from top search. */
+.csd-app .csd-v29-faculty-heading .csd-outline-button {
+  align-self: center;
+}
+.csd-app .csd-v29-faculty-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  gap: 18px;
+  margin: 8px 0 22px;
+}
+.csd-app .csd-v29-faculty-profile > .csd-surface,
+.csd-app .csd-v29-faculty-requests {
+  background: var(--v29-glass);
+  border: 1px solid var(--v29-line);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 22px;
+}
+.csd-app .csd-v29-faculty-hero {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  min-height: 265px;
+}
+.csd-app .csd-v29-faculty-bigavatar {
+  width: 112px;
+  height: 112px;
+  flex: 0 0 112px;
+  display: grid;
+  place-items: center;
+  border-radius: 31px;
+  border: 1px solid rgba(255, 255, 255, 0.33);
+  background: linear-gradient(
+    140deg,
+    rgba(255, 159, 105, 0.35),
+    rgba(232, 80, 2, 0.19)
+  );
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.2),
+    0 12px 35px rgba(0, 0, 0, 0.2);
+  font-size: 32px;
+  font-weight: 850;
+  color: #fff;
+}
+.csd-app .csd-v29-faculty-hero h2 {
+  font-size: clamp(28px, 3vw, 42px);
+  margin: 10px 0 4px;
+  line-height: 1.1;
+}
+.csd-app .csd-v29-faculty-hero p {
+  color: rgba(255, 255, 255, 0.64);
+}
+.csd-app .csd-v29-faculty-metadata {
+  display: grid;
+  gap: 9px;
+  margin-top: 19px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.csd-app .csd-v29-faculty-metadata span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.csd-app .csd-v29-faculty-metadata svg {
+  color: #ff9b60;
+  flex-shrink: 0;
+}
+.csd-app .csd-v29-faculty-book {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.csd-app .csd-v29-faculty-book h3 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.csd-app .csd-v29-faculty-book p,
+.csd-app .csd-v29-faculty-book small {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.csd-app .csd-v29-faculty-book .csd-primary-button {
+  margin-top: 12px;
+}
+
+/* Detailed booking inspired by the provided schedule reference, using real API fields only. */
+.csd-app .csd-v29-booking-panel {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 0 !important;
+  overflow: visible;
+  background: var(--v29-glass) !important;
+  border: 1px solid var(--v29-line) !important;
+  border-radius: 26px;
+  box-shadow:
+    0 22px 65px rgba(0, 0, 0, 0.2),
+    inset 0 1px rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(34px) saturate(150%);
+  -webkit-backdrop-filter: blur(34px) saturate(150%);
+}
+.csd-app .csd-v29-booking-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 35px 26px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 25px 25px 0 0;
+  background: linear-gradient(
+    100deg,
+    rgba(232, 80, 2, 0.19),
+    rgba(255, 255, 255, 0.025) 70%
+  );
+}
+.csd-app .csd-v29-booking-banner h2 {
+  font-size: clamp(25px, 2.6vw, 36px);
+  margin: 9px 0 4px;
+  letter-spacing: -0.8px;
+  color: #fff;
+}
+.csd-app .csd-v29-booking-banner p {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.67);
+}
+.csd-app .csd-v29-booking-emblem {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: rgba(232, 80, 2, 0.14);
+  border: 1px solid rgba(255, 157, 94, 0.32);
+  color: #ffa06b;
+}
+.csd-app .csd-v29-booking-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 23px 35px 0;
+}
+.csd-app .csd-v29-booking-progress > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 12px;
+  font-weight: 700;
+}
+.csd-app .csd-v29-booking-progress b {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10px;
+}
+.csd-app .csd-v29-booking-progress .is-done b {
+  color: #fff;
+  background: rgba(232, 80, 2, 0.45);
+  border-color: rgba(255, 158, 102, 0.45);
+}
+.csd-app .csd-v29-booking-progress > i {
+  height: 1px;
+  flex: 1;
+  max-width: 95px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.csd-app .csd-book-form.csd-v29-book-form {
+  display: grid;
+  gap: 0;
+  padding: 10px 35px 29px;
+}
+.csd-app .csd-v29-form-group {
+  position: relative;
+  display: grid;
+  gap: 19px;
+  padding: 25px 0 27px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.105);
+}
+.csd-app .csd-v29-form-group-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.csd-app .csd-v29-form-group-title > svg {
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  padding: 11px;
+  border: 1px solid rgba(255, 165, 98, 0.3);
+  border-radius: 13px;
+  color: #ffa975;
+  background: rgba(232, 80, 2, 0.11);
+}
+.csd-app .csd-v29-form-group-title > span {
+  display: grid;
+  gap: 5px;
+}
+.csd-app .csd-v29-form-group-title strong {
+  font-size: 16px;
+  font-weight: 780;
+  color: #fff;
+}
+.csd-app .csd-v29-form-group-title small {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.53);
+}
+.csd-app .csd-v29-book-form .ct-field {
+  min-width: 0;
+  position: relative;
+}
+.csd-app .csd-v29-book-form :is(input:not([type="hidden"]), textarea) {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 13px !important;
+  min-height: 54px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.12);
+}
+.csd-app .csd-v29-book-form textarea {
+  resize: vertical;
+  min-height: 133px;
+}
+.csd-app .csd-v29-character-count {
+  color: rgba(255, 255, 255, 0.47);
+  font-size: 10px;
+  text-align: right;
+  justify-self: end;
+}
+.csd-app .csd-v29-submit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-top: 24px;
+}
+.csd-app .csd-v29-submit-row > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: rgba(255, 255, 255, 0.57);
+  font-size: 12px;
+}
+.csd-app .csd-v29-submit-row > span svg {
+  color: #ffac7e;
+  flex-shrink: 0;
+}
+.csd-app .csd-v29-submit {
+  min-width: 245px;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.19),
+    rgba(232, 80, 2, 0.22)
+  ) !important;
+  border: 1px solid rgba(255, 176, 117, 0.43) !important;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.23),
+    0 9px 30px rgba(0, 0, 0, 0.17) !important;
+  backdrop-filter: blur(16px);
+}
+.csd-app .csd-v29-submit:not(:disabled):hover {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.26),
+    rgba(232, 80, 2, 0.35)
+  ) !important;
+  transform: translateY(-2px);
+}
+
+/* Full-size interactive month/week calendar and privately editable events. */
+.csd-app .csd-v28-calendar-page {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.csd-app .ctcal-v29 {
+  width: 100%;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.035) 60%,
+    rgba(232, 80, 2, 0.05)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 24px;
+  box-shadow:
+    0 18px 60px rgba(0, 0, 0, 0.22),
+    inset 0 1px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(30px) saturate(140%);
+  -webkit-backdrop-filter: blur(30px) saturate(140%);
+  padding: 25px;
+}
+.csd-app .ctcal-v29 button {
+  color: inherit;
+}
+.csd-app .ctcal-v29-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 0 0 22px;
+}
+.csd-app .ctcal-v29-toolbar h2 {
+  font-size: clamp(24px, 2.5vw, 35px);
+  font-weight: 850;
+  margin: 7px 0 4px;
+  color: #fff;
+}
+.csd-app .ctcal-v29-toolbar p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.csd-app .ctcal-v29-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.csd-app .ctcal-v29-actions > button,
+.csd-app .ctcal-v29-mode {
+  min-height: 39px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.11);
+}
+.csd-app .ctcal-v29-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  font-size: 11px;
+  font-weight: 750;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.csd-app .ctcal-v29-actions > button:hover {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(255, 160, 98, 0.42);
+}
+.csd-app .ctcal-v29-back {
+  transform: rotate(180deg);
+}
+.csd-app .ctcal-v29-mode {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 3px;
+}
+.csd-app .ctcal-v29-mode button {
+  font-size: 11px;
+  padding: 7px 11px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+.csd-app .ctcal-v29-mode button.active {
+  background: rgba(232, 80, 2, 0.4);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.13);
+}
+.csd-app .ctcal-v29-actions .ctcal-v29-add {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 159, 90, 0.25),
+    rgba(232, 80, 2, 0.24)
+  );
+  border-color: rgba(255, 169, 109, 0.45);
+}
+.csd-app .ctcal-v29-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.csd-app .ctcal-v29-weekdays span {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 780;
+  letter-spacing: 1.15px;
+  color: rgba(255, 255, 255, 0.58);
+  padding: 10px 0;
+}
+.csd-app .ctcal-v29-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.csd-app .ctcal-v29-day {
+  min-width: 0;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: stretch;
+  text-align: left;
+  padding: 12px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  transition:
+    background 0.2s,
+    transform 0.24s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+  overflow: hidden;
+}
+.csd-app .ctcal-v29-grid.is-week .ctcal-v29-day {
+  min-height: 175px;
+}
+.csd-app .ctcal-v29-day.is-dim {
+  opacity: 0.36;
+}
+.csd-app .ctcal-v29-day:hover {
+  background: rgba(255, 255, 255, 0.09);
+  transform: translateY(-2px);
+  border-color: rgba(255, 163, 103, 0.32);
+}
+.csd-app .ctcal-v29-day.is-selected {
+  border-color: rgba(255, 166, 104, 0.72);
+  background: linear-gradient(
+    133deg,
+    rgba(232, 80, 2, 0.24),
+    rgba(255, 255, 255, 0.08)
+  );
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(232, 80, 2, 0.13);
+}
+.csd-app .ctcal-v29-day-number {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #fff;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.csd-app .ctcal-v29-day.is-today .ctcal-v29-day-number {
+  background: #e85002;
+  box-shadow: 0 5px 15px rgba(232, 80, 2, 0.28);
+}
+.csd-app .ctcal-v29-day-items {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.csd-app .ctcal-v29-day-event {
+  font-size: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px;
+  border: 1px solid rgba(255, 150, 102, 0.19);
+  border-radius: 6px;
+  background: rgba(232, 80, 2, 0.12);
+  color: rgba(255, 255, 255, 0.84);
+}
+.csd-app .ctcal-v29-day-event i {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  background: #ff9b62;
+  border-radius: 50%;
+}
+.csd-app .ctcal-v29-day-event.is-approved {
+  border-color: rgba(96, 215, 166, 0.25);
+  background: rgba(96, 215, 166, 0.1);
+}
+.csd-app .ctcal-v29-day-event.is-approved i {
+  background: #60d7a6;
+}
+.csd-app .ctcal-v29-day-event.is-personal {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.csd-app .ctcal-v29-day-items > small {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 10px;
+}
+.csd-app .ctcal-v29-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+}
+.csd-app .ctcal-v29-agenda,
+.csd-app .ctcal-v29-upcoming {
+  padding: 21px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(9, 9, 12, 0.29);
+}
+.csd-app .ctcal-v29-agenda-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 19px;
+}
+.csd-app .ctcal-v29-agenda-head h3,
+.csd-app .ctcal-v29-upcoming h3 {
+  font-size: 19px;
+  margin: 8px 0 5px;
+  color: #fff;
+}
+.csd-app .ctcal-v29-agenda-head p,
+.csd-app .ctcal-v29-upcoming p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.6);
+}
+.csd-app .ctcal-v29-agenda-head > button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 10px 12px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.csd-app .ctcal-v29-agenda-head > button:hover {
+  border-color: rgba(255, 161, 98, 0.48);
+}
+.csd-app .ctcal-v29-event-list {
+  display: grid;
+  gap: 9px;
+}
+.csd-app .ctcal-v29-event-row,
+.csd-app .ctcal-v29-upcoming > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.055);
+}
+.csd-app button.ctcal-v29-event-row:hover,
+.csd-app .ctcal-v29-upcoming > button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 161, 97, 0.34);
+}
+.csd-app .ctcal-v29-event-symbol {
+  color: #ff9c61;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+}
+.csd-app .ctcal-v29-event-row > span:nth-child(2),
+.csd-app .ctcal-v29-upcoming > button > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.csd-app .ctcal-v29-event-row strong,
+.csd-app .ctcal-v29-upcoming strong {
+  color: #fff;
+  font-size: 12px;
+}
+.csd-app .ctcal-v29-event-row small,
+.csd-app .ctcal-v29-upcoming small {
+  color: rgba(255, 255, 255, 0.59);
+  font-size: 10px;
+}
+.csd-app .ctcal-v29-edit,
+.csd-app .ctcal-v29-remove {
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 11px;
+}
+.csd-app .ctcal-v29-edit:hover,
+.csd-app .ctcal-v29-remove:hover {
+  border-color: #ff9b63;
+}
+.csd-app .ctcal-v29-upcoming {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.csd-app .ctcal-v29-upcoming > button > svg:first-child {
+  color: #ffad76;
+}
+.csd-app .ctcal-v29-empty {
+  padding: 20px;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.63);
+  font-size: 12px;
+}
+.csd-app .ctcal-v29-empty svg {
+  color: #ff9c61;
+}
+.csd-app .ctcal-v29-empty strong {
+  color: #fff;
+}
+.csd-app .ctcal-v29-modal-backdrop {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.76);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  backdrop-filter: blur(13px);
+}
+.csd-app .ctcal-v29-modal {
+  width: min(100%, 590px);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 29px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.23);
+  border-radius: 23px;
+  background: linear-gradient(
+    139deg,
+    rgba(67, 40, 32, 0.97),
+    rgba(17, 16, 18, 0.99)
+  );
+  box-shadow:
+    0 30px 85px rgba(0, 0, 0, 0.66),
+    inset 0 1px rgba(255, 255, 255, 0.14);
+  display: grid;
+  gap: 19px;
+}
+.csd-app .ctcal-v29-modal header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 15px;
+}
+.csd-app .ctcal-v29-modal header h3 {
+  font-size: 24px;
+  margin-top: 7px;
+}
+.csd-app .ctcal-v29-modal header button {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  padding: 9px;
+}
+.csd-app .ctcal-v29-modal p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.63);
+  line-height: 1.65;
+}
+.csd-app .ctcal-v29-modal label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 720;
+}
+.csd-app .ctcal-v29-modal input {
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  color-scheme: dark;
+}
+.csd-app .ctcal-v29-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+.csd-app .ctcal-v29-modal fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.csd-app .ctcal-v29-modal legend {
+  font-size: 12px;
+  font-weight: 720;
+  margin-bottom: 10px;
+}
+.csd-app .ctcal-v29-colors {
+  display: flex;
+  gap: 10px;
+}
+.csd-app .ctcal-v29-colors > button {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  color: #101010;
+  font-weight: 900;
+}
+.csd-app .ctcal-v29-colors > button[aria-pressed="true"] {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.17);
+}
+.csd-app .ctcal-v29-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.csd-app .ctcal-v29-modal-actions > button {
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 10px;
+  font-size: 12px;
+}
+.csd-app .ctcal-v29-modal-actions > .ctcal-v29-save {
+  background: linear-gradient(115deg, #ff8b44, #e85002);
+  border-color: rgba(255, 196, 144, 0.45);
+  font-weight: 820;
+}
+
+/* Animated icons in the sidebar, with calendar's inner page line gently turning. */
+.csd-app .csd-v28-nav > .csd-nav-link svg {
+  animation: csd-v29-nav-breathe 6.6s ease-in-out infinite;
+}
+.csd-app .csd-v28-nav > .csd-nav-link:nth-of-type(2) svg {
+  animation-delay: -1.5s;
+}
+.csd-app .csd-v28-nav > .csd-nav-link:nth-of-type(3) svg {
+  animation-delay: -3s;
+}
+.csd-app .csd-v28-nav > .csd-nav-link:nth-of-type(4) svg {
+  animation-delay: -4.5s;
+}
+@keyframes csd-v29-nav-breathe {
+  0%,
+  65%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  75% {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+  85% {
+    transform: translateY(1px) rotate(4deg);
+  }
+}
+.csd-app .csd-v28-nav > .csd-nav-link:hover svg {
+  animation-play-state: paused;
+}
+
+@media (max-width: 1270px) {
+  .csd-app .csd-v29-analytics {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v29-chart-body {
+    grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+  }
+  .csd-app .csd-v29-faculty-profile {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 960px) {
+  .csd-app .csd-workspace .csd-v29-topbar {
+    padding: 10px 18px 0;
+  }
+  .csd-app .csd-v29-topbar-profile strong {
+    display: none;
+  }
+  .csd-app .csd-v29-topbar-profile {
+    padding: 4px;
+  }
+  .csd-app .csd-v29-search-hint {
+    display: none;
+  }
+  .csd-app .ctcal-v29-lower {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .ctcal-v29-day {
+    min-height: 96px;
+  }
+}
+@media (max-width: 660px) {
+  .csd-app .csd-workspace .csd-v29-topbar {
+    padding: 9px 13px 0;
+  }
+  .csd-app .csd-v29-search-wrap {
+    height: 45px;
+    border-radius: 13px;
+    padding: 0 12px;
+  }
+  .csd-app .csd-v29-search-wrap input {
+    font-size: 11px;
+  }
+  .csd-app .csd-v29-topbar-profile {
+    display: none;
+  }
+  .csd-app .csd-v29-analytics-panel {
+    padding: 18px;
+  }
+  .csd-app .csd-v29-chart-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 19px;
+  }
+  .csd-app .csd-v29-donut {
+    width: min(210px, 80%);
+  }
+  .csd-app .csd-v29-chart-legend {
+    width: 100%;
+  }
+  .csd-app .csd-v29-faculty-hero {
+    flex-direction: column;
+    align-items: start;
+    gap: 19px;
+  }
+  .csd-app .csd-v29-faculty-bigavatar {
+    width: 80px;
+    height: 80px;
+    flex-basis: 80px;
+  }
+  .csd-app .csd-v29-booking-banner {
+    padding: 20px;
+  }
+  .csd-app .csd-v29-booking-emblem {
+    display: none;
+  }
+  .csd-app .csd-v29-booking-progress {
+    padding: 20px 18px 0;
+    gap: 6px;
+  }
+  .csd-app .csd-v29-booking-progress > span {
+    font-size: 10px;
+  }
+  .csd-app .csd-v29-booking-progress > i {
+    max-width: 20px;
+  }
+  .csd-app .csd-book-form.csd-v29-book-form {
+    padding: 7px 18px 22px;
+  }
+  .csd-app .csd-v29-form-review dl {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .csd-app .csd-v29-submit-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .csd-app .csd-v29-submit {
+    width: 100%;
+    min-width: 0;
+  }
+  .csd-app .csd-filter-label {
+    min-width: 0;
+    width: 100%;
+  }
+  .csd-app .csd-filter-label > .ct-select {
+    flex: 1;
+  }
+  .csd-app .ctcal-v29 {
+    padding: 12px;
+    border-radius: 17px;
+  }
+  .csd-app .ctcal-v29-toolbar {
+    align-items: start;
+    flex-direction: column;
+  }
+  .csd-app .ctcal-v29-actions {
+    width: 100%;
+  }
+  .csd-app .ctcal-v29-weekdays {
+    gap: 2px;
+  }
+  .csd-app .ctcal-v29-weekdays span {
+    font-size: 8px;
+    letter-spacing: 0.1px;
+  }
+  .csd-app .ctcal-v29-grid {
+    gap: 2px;
+  }
+  .csd-app .ctcal-v29-day,
+  .csd-app .ctcal-v29-grid.is-week .ctcal-v29-day {
+    min-height: 74px;
+    padding: 5px 3px;
+    gap: 3px;
+    border-radius: 7px;
+  }
+  .csd-app .ctcal-v29-day-number {
+    font-size: 12px;
+    width: 24px;
+    height: 24px;
+  }
+  .csd-app .ctcal-v29-day-event {
+    font-size: 0;
+    padding: 3px;
+    justify-content: center;
+    min-height: 10px;
+  }
+  .csd-app .ctcal-v29-day-event i {
+    width: 5px;
+    height: 5px;
+  }
+  .csd-app .ctcal-v29-agenda,
+  .csd-app .ctcal-v29-upcoming {
+    padding: 15px;
+  }
+  .csd-app .ctcal-v29-agenda-head {
+    flex-direction: column;
+    align-items: start;
+  }
+  .csd-app .ctcal-v29-form-row {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .ctcal-v29-modal {
+    padding: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .csd-app .csd-v29-name-gradient,
+  .csd-app .csd-v29-brand-logo img,
+  .csd-app .csd-v29-mobile-wordmark img,
+  .csd-app .csd-v29-stat-action .csd-stat-icon svg,
+  .csd-app .csd-v29-donut,
+  .csd-app .csd-v29-bar-track > span,
+  .csd-app .csd-v28-nav > .csd-nav-link svg {
+    animation: none !important;
+  }
+}

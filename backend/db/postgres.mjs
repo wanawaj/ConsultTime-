@@ -14,11 +14,19 @@ export const pool = new pg.Pool({
 pool.on('error', (error) => console.error('PostgreSQL idle connection error:', error.message))
 
 export async function ensureSchema() {
-  const script = await readFile(new URL('./schema.sql', import.meta.url), 'utf8')
-  // This schema uses no procedural blocks or semicolons inside string literals.
-  for (const sql of script.split(';').map(item => item.trim()).filter(Boolean)) {
-    await pool.query(sql)
-  }
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    await client.query('SELECT pg_advisory_xact_lock(19384721)')
+    for (const filename of ['schema.sql', 'otp-migration.sql', 'rate-limit-migration.sql']) {
+      const script = await readFile(new URL(`./${filename}`, import.meta.url), 'utf8')
+      await client.query(script)
+    }
+    await client.query('COMMIT')
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {})
+    throw error
+  } finally { client.release() }
 }
 
 export async function closePool() {

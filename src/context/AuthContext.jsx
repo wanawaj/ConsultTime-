@@ -20,9 +20,17 @@ export function AuthProvider({ children }) {
   }, []);
   const signIn = async (credentials) => {
     const r = await api("/login", { method: "POST", body: credentials });
+    if(r.requiresAdminOtp)return r;
     setUser(r.user);
     return r.user;
   };
+
+  const completeAdminSignIn = async (challengeId, code) => {
+    const r = await api("/admin/otp/verify", {method:"POST",body:{challengeId,code}});
+    if(!r.user)throw Error("Administrator verification failed.");
+    setUser(r.user);return r.user;
+  };
+  const resendAdminOtp = async (challengeId) => api("/admin/otp/resend", {method:"POST",body:{challengeId}});
 
   const register = async (details) => {
     const r = await api("/register", {
@@ -67,6 +75,11 @@ export function AuthProvider({ children }) {
     return r;
   };
 
+  const refreshUser = async () => {
+    const r = await api("/me");
+    setUser(r.user || null);
+    return r.user;
+  };
   const signOut = async () => {
     try {
       await api("/logout", { method: "POST" });
@@ -80,9 +93,12 @@ export function AuthProvider({ children }) {
         user,
         loading,
         signIn,
+        completeAdminSignIn,
+        resendAdminOtp,
         register,
         verifyEmail,
         resendVerification,
+        refreshUser,
         signOut,
       }}
     >
