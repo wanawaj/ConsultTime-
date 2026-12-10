@@ -1,0 +1,828 @@
+/* ConsultTime Student V32: scoped polish. Earlier V27–V31 layers remain intact. */
+:root {
+  --ct-v32-orange: #e85002;
+}
+.csd-app .csd-kicker {
+  display: none !important;
+}
+/* Remove redundant micro-headings above the primary content titles only. */
+.csd-app .csd-v31-notification-type {
+  display: none !important;
+}
+
+/* Month chart: hover/focus a bar for faculty identities from actual appointments. */
+.csd-app .csd-v29-bars {
+  overflow: visible !important;
+}
+.csd-app .csd-v29-trend-panel {
+  overflow: visible !important;
+}
+.csd-app .csd-v32-bar-column {
+  position: relative;
+  cursor: default;
+  border-radius: 12px;
+  outline-offset: 6px;
+}
+.csd-app .csd-v32-bar-column:focus-visible {
+  outline: 2px solid rgba(255, 173, 97, 0.8);
+}
+.csd-app .csd-v32-bar-column .csd-v29-bar-track {
+  overflow: visible;
+}
+.csd-app .csd-v32-bar-column .csd-v29-bar-track > span {
+  transform-origin: bottom;
+  animation: csd-v32-grow 1.3s cubic-bezier(0.18, 0.88, 0.31, 1.05) both;
+  transition:
+    filter 0.28s,
+    box-shadow 0.28s,
+    transform 0.3s;
+}
+.csd-app .csd-v32-bar-column:hover .csd-v29-bar-track > span,
+.csd-app .csd-v32-bar-column:focus-within .csd-v29-bar-track > span {
+  filter: brightness(1.26);
+  box-shadow: 0 0 22px rgba(232, 80, 2, 0.45);
+  transform: scaleX(1.08);
+}
+@keyframes csd-v32-grow {
+  from {
+    transform: scaleY(0.04);
+    opacity: 0.25;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.csd-app .csd-v32-bar-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  width: clamp(180px, 20vw, 245px);
+  z-index: 45;
+  padding: 13px;
+  border: 1px solid rgba(255, 175, 110, 0.4);
+  border-radius: 16px;
+  background: linear-gradient(
+    140deg,
+    rgba(75, 43, 31, 0.97),
+    rgba(19, 18, 20, 0.98)
+  );
+  color: #fff;
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.6),
+    inset 0 1px rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px);
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 8px) scale(0.91);
+  transition:
+    opacity 0.25s,
+    visibility 0.25s,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.csd-app .csd-v32-bar-column:hover .csd-v32-bar-bubble,
+.csd-app .csd-v32-bar-column:focus .csd-v32-bar-bubble {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -3px) scale(1);
+}
+.csd-app .csd-v32-bar-bubble > b {
+  display: block;
+  color: #ffbe8f;
+  font-size: 11px;
+  margin-bottom: 9px;
+}
+.csd-app .csd-v32-bar-bubble > p {
+  font-size: 11px;
+  color: #ead9d0;
+  margin: 0;
+}
+.csd-app .csd-v32-hover-faculty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  animation: csd-v32-person-pop 0.35s both;
+}
+.csd-app .csd-v32-hover-faculty span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 10px;
+  background: linear-gradient(140deg, #ee7833, #6a2f21);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 9px;
+  font-weight: 850;
+}
+.csd-app .csd-v32-hover-faculty strong {
+  font-size: 11px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+}
+.csd-app .csd-v32-hover-faculty small {
+  font-size: 11px;
+  color: #ffbd93;
+}
+@keyframes csd-v32-person-pop {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+/* Sophisticated but quiet animated donut. */
+.csd-app .csd-v32-donut {
+  animation: csd-v32-donut-entry 1.25s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.csd-app .csd-v32-donut > span {
+  animation: csd-v32-donut-number 2.4s ease-in-out infinite;
+}
+@keyframes csd-v32-donut-entry {
+  from {
+    opacity: 0.3;
+    transform: rotate(-40deg) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+@keyframes csd-v32-donut-number {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+/* Keep SelectField menus in the foreground, above notification cards. */
+.csd-app .csd-v31-notifications {
+  overflow: visible !important;
+}
+.csd-app .csd-v31-notification-toolbar {
+  position: relative !important;
+  z-index: 80 !important;
+  overflow: visible !important;
+  isolation: auto !important;
+}
+.csd-app .csd-v31-notification-toolbar:has(.ct-select.is-open) {
+  z-index: 150 !important;
+}
+.csd-app .csd-v31-notification-filter {
+  position: relative;
+  z-index: 151;
+  overflow: visible !important;
+}
+.csd-app .csd-v31-notification-filter .ct-select {
+  position: relative;
+  z-index: 152;
+  overflow: visible !important;
+}
+.csd-app .csd-v31-notification-filter .ct-select.is-open {
+  z-index: 999 !important;
+}
+.csd-app .csd-v31-notification-filter .ct-select-menu {
+  position: absolute;
+  z-index: 9999 !important;
+  background: linear-gradient(135deg, #37281f, #17171a 88%) !important;
+  border: 1px solid rgba(255, 175, 116, 0.48) !important;
+  box-shadow: 0 24px 66px rgba(0, 0, 0, 0.7) !important;
+  color: white !important;
+  max-height: min(320px, 50vh);
+}
+.csd-app .csd-v31-notification-filter .ct-select-option {
+  color: #f8f1ec !important;
+}
+.csd-app .csd-v31-notification-filter .ct-select-option:hover,
+.csd-app .csd-v31-notification-filter .ct-select-option.is-active {
+  background: rgba(232, 80, 2, 0.3) !important;
+}
+.csd-app .csd-v31-notification-feed {
+  position: relative;
+  z-index: 1 !important;
+}
+
+/* Toast: floating glass, entrance motion, actionable View, and expiry bar. */
+.csd-app .csd-toast {
+  position: fixed !important;
+  top: clamp(17px, 4vh, 45px) !important;
+  right: clamp(14px, 3vw, 40px) !important;
+  bottom: auto !important;
+  z-index: 20000 !important;
+  max-width: min(460px, calc(100vw - 28px));
+  width: fit-content;
+  min-width: min(330px, calc(100vw - 28px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 17px 22px !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(
+    130deg,
+    rgba(54, 43, 39, 0.92),
+    rgba(18, 18, 20, 0.97)
+  ) !important;
+  backdrop-filter: blur(22px) !important;
+  box-shadow:
+    0 20px 80px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(232, 80, 2, 0.12),
+    inset 0 1px rgba(255, 255, 255, 0.14) !important;
+  color: #fff;
+  overflow: hidden !important;
+  animation: csd-v32-toast-in 0.48s cubic-bezier(0.18, 1, 0.3, 1) both !important;
+}
+.csd-app .csd-toast.is-leaving {
+  animation: csd-v32-toast-out 0.3s ease-in both !important;
+}
+.csd-app .csd-toast .csd-toast-text {
+  flex: 1;
+  min-width: 0;
+  color: #fff;
+}
+.csd-app .csd-toast .csd-toast-text :is(strong, span) {
+  color: #fff !important;
+}
+.csd-app .csd-toast .csd-toast-symbol {
+  flex: none;
+  color: #8bf0c1;
+}
+.csd-app .csd-toast.csd-toast-error .csd-toast-symbol {
+  color: #ffa0a0;
+}
+.csd-app .csd-toast :is(.csd-toast-action, .csd-toast-dismiss) {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-radius: 11px;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.csd-app .csd-toast :is(.csd-toast-action, .csd-toast-dismiss):hover {
+  transform: translateY(-2px);
+  background: rgba(232, 80, 2, 0.32);
+}
+.csd-app .csd-v32-toast-progress {
+  position: absolute;
+  height: 3px;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(90deg, #ffac65, #e85002);
+  transform-origin: left;
+  animation: csd-v32-toast-time 5.13s linear both;
+}
+@keyframes csd-v32-toast-time {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes csd-v32-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(35px, -14px, 0) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes csd-v32-toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(40px) scale(0.96);
+  }
+}
+
+/* Faculty's consultation tab: expanded details and clearly attributed feedback. */
+.csd-app .csd-v32-consultation-item {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.csd-app .csd-v32-consultation-item.is-expanded {
+  border-color: rgba(255, 160, 95, 0.44);
+  box-shadow: 0 10px 38px rgba(0, 0, 0, 0.2);
+}
+.csd-app .csd-v32-consultation-item .csd-v30-profile-record {
+  width: 100%;
+  border: none;
+  margin: 0;
+  border-radius: 14px;
+}
+.csd-app
+  .csd-v32-consultation-item.is-expanded
+  .csd-v30-profile-record
+  > svg:last-child {
+  transform: rotate(180deg);
+  color: #ffa36f;
+}
+.csd-app .csd-v32-consultation-details {
+  padding: 16px 20px 20px;
+  background: linear-gradient(
+    150deg,
+    rgba(232, 80, 2, 0.085),
+    rgba(255, 255, 255, 0.023)
+  );
+  animation: csd-v32-details-in 0.4s cubic-bezier(0.17, 1, 0.3, 1) both;
+  color: #fff;
+}
+@keyframes csd-v32-details-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.csd-app .csd-v32-consultation-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.csd-app .csd-v32-consultation-info-grid > div {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.csd-app .csd-v32-consultation-info-grid span {
+  font-size: 10px;
+  color: #ccb9ae;
+}
+.csd-app .csd-v32-consultation-info-grid strong {
+  font-size: 12px;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.csd-app .csd-v32-consultation-details section {
+  margin-top: 13px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.csd-app .csd-v32-consultation-details section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: #ffc293;
+  font-size: 13px;
+}
+.csd-app .csd-v32-consultation-details section p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #fff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.csd-app .csd-v32-consultation-details .csd-v32-data-caption {
+  color: #cbbab1;
+  font-size: 10px;
+  margin: 12px 0 0;
+}
+
+/* New profile: matching faculty's glass two-column design, zero sample data. */
+.csd-app .csd-v32-student-heading {
+  margin-bottom: 24px;
+}
+.csd-app .csd-v32-student-heading h1 {
+  color: #fff;
+  font-size: clamp(26px, 3vw, 38px);
+  margin: 0 0 10px;
+}
+.csd-app .csd-v32-student-heading p {
+  color: #d8c7bc;
+  margin: 0;
+}
+.csd-app .csd-v32-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(265px, 0.72fr) minmax(0, 1.6fr);
+  gap: 19px;
+  align-items: stretch;
+}
+.csd-app .csd-v32-profile-rail,
+.csd-app .csd-v32-profile-main {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.025) 80%
+  );
+  backdrop-filter: blur(24px);
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.18),
+    inset 0 1px rgba(255, 255, 255, 0.13);
+  overflow: hidden;
+  color: white;
+}
+.csd-app .csd-v32-profile-cover {
+  min-height: 180px;
+  padding: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  background:
+    radial-gradient(
+      ellipse at top left,
+      rgba(255, 144, 78, 0.73),
+      transparent 72%
+    ),
+    linear-gradient(115deg, #713319, #1b1717 95%);
+}
+.csd-app .csd-v32-profile-avatar {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(15, 10, 10, 0.38);
+  font-size: 33px;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+.csd-app .csd-v32-profile-role {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #fff;
+}
+.csd-app .csd-v32-profile-identity {
+  padding: 25px;
+}
+.csd-app .csd-v32-profile-identity h2 {
+  font-size: clamp(22px, 2vw, 29px);
+  margin: 0 0 9px;
+  overflow-wrap: anywhere;
+}
+.csd-app .csd-v32-profile-identity > p {
+  font-size: 12px;
+  color: #d7c6bc;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+.csd-app .csd-v32-profile-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ffe0c8;
+  border: 1px solid rgba(255, 160, 102, 0.23);
+  border-radius: 30px;
+  padding: 9px 12px;
+  background: rgba(232, 80, 2, 0.1);
+  font-size: 11px;
+  margin-bottom: 20px;
+}
+.csd-app .csd-v32-profile-contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  color: #f7e7dd;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.csd-app .csd-v32-profile-contact svg {
+  color: #ffa268;
+  flex: none;
+}
+.csd-app .csd-v32-profile-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 20px;
+  gap: 10px;
+}
+.csd-app .csd-v32-profile-metrics > div {
+  padding: 15px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  display: grid;
+  gap: 3px;
+}
+.csd-app .csd-v32-profile-metrics strong {
+  color: #fff;
+  font-size: 25px;
+}
+.csd-app .csd-v32-profile-metrics span {
+  color: #d3bbb0;
+  font-size: 11px;
+}
+.csd-app .csd-v32-profile-main {
+  padding: 26px;
+  min-height: 490px;
+}
+.csd-app .csd-v32-profile-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  flex-wrap: wrap;
+}
+.csd-app .csd-v32-profile-tabs button {
+  cursor: pointer;
+  color: #f1dcd3;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 10px 15px;
+  border: 1px solid transparent;
+  border-radius: 28px;
+  background: transparent;
+  transition: all 0.25s;
+}
+.csd-app .csd-v32-profile-tabs button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.csd-app .csd-v32-profile-tabs button.is-active {
+  color: #fff;
+  background: linear-gradient(
+    105deg,
+    rgba(232, 80, 2, 0.4),
+    rgba(255, 255, 255, 0.08)
+  );
+  border-color: rgba(255, 170, 110, 0.45);
+}
+.csd-app .csd-v32-profile-content {
+  padding: 26px 0;
+  animation: csd-v32-details-in 0.3s ease both;
+}
+.csd-app .csd-v32-profile-content h2 {
+  font-size: 24px;
+  color: #fff;
+  margin: 0 0 8px;
+}
+.csd-app .csd-v32-profile-content > p {
+  color: #d0bfb7;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 22px;
+}
+.csd-app .csd-v32-profile-field-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.csd-app .csd-v32-profile-field {
+  padding: 17px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  min-width: 0;
+}
+.csd-app .csd-v32-profile-field dt {
+  color: #cbb5a8;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.csd-app .csd-v32-profile-field dd {
+  margin: 0;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.csd-app .csd-v32-profile-consultations {
+  display: grid;
+  gap: 10px;
+}
+.csd-app .csd-v32-profile-consultations button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 14px;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.csd-app .csd-v32-profile-consultations button:hover {
+  background: rgba(232, 80, 2, 0.18);
+  transform: translateX(3px);
+}
+.csd-app .csd-v32-profile-consultations button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.csd-app .csd-v32-profile-consultations strong {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.csd-app .csd-v32-profile-consultations small {
+  font-size: 11px;
+  color: #d9c4b6;
+}
+.csd-app .csd-v32-profile-consult-icon {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+  color: #ffbd8a;
+  background: rgba(232, 80, 2, 0.18);
+  flex: none;
+}
+.csd-app .csd-v32-profile-empty {
+  padding: 30px;
+  color: #d1b7a8;
+  text-align: center;
+}
+
+/* Centered, less blurry overlays; remove stray blue X foreground. */
+.ctcal-v31-modal-backdrop {
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 20px !important;
+  background: rgba(5, 5, 7, 0.58) !important;
+  backdrop-filter: blur(5px) saturate(1.08) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(1.08) !important;
+}
+.ctcal-v31-modal {
+  margin: auto !important;
+  max-height: calc(100dvh - 40px) !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 150, 97, 0.4) transparent;
+}
+.ctcal-v31-modal header > button {
+  color: #fff !important;
+}
+.ctcal-v31-modal header > button svg {
+  color: #fff !important;
+}
+.csd-app .csd-modal-scrim {
+  align-items: center !important;
+  justify-items: center !important;
+  background: rgba(5, 5, 8, 0.57) !important;
+  backdrop-filter: blur(5px) !important;
+}
+.csd-app .csd-modal {
+  background: linear-gradient(
+    145deg,
+    rgba(68, 47, 37, 0.97),
+    rgba(18, 18, 20, 0.98)
+  ) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 34px 110px rgba(0, 0, 0, 0.65);
+}
+.csd-app .csd-modal :is(h2, p, strong) {
+  color: #fff !important;
+}
+
+/* Flexible drag-and-resize messaging: original message API and forms unchanged. */
+.ctmsg-root.ctmsg-v32-draggable {
+  z-index: 25000 !important;
+  max-width: calc(100vw - 12px);
+}
+.ctmsg-v32-draggable .ctmsg-panel {
+  width: 430px;
+  min-width: 310px;
+  max-width: calc(100vw - 12px);
+  height: min(640px, calc(100dvh - 90px));
+  min-height: 280px;
+  max-height: calc(100dvh - 12px);
+  resize: both;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.23);
+  box-shadow: 0 26px 90px rgba(0, 0, 0, 0.65);
+}
+.ctmsg-v32-draggable .ctmsg-head {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.ctmsg-v32-draggable .ctmsg-head:active {
+  cursor: grabbing;
+}
+.ctmsg-v32-drag-hint {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #fff;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.ctmsg-v32-draggable .ctmsg-content,
+.ctmsg-v32-draggable .ctmsg-thread-list,
+.ctmsg-v32-draggable .ctmsg-thread-body {
+  min-height: 0;
+  min-width: 0;
+}
+.ctmsg-v32-draggable .ctmsg-form {
+  min-width: 0;
+}
+.ctmsg-v32-draggable .ctmsg-foot {
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .csd-app .csd-v32-profile-layout {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v32-profile-cover {
+    min-height: 140px;
+  }
+}
+@media (max-width: 600px) {
+  .csd-app .csd-v32-profile-main {
+    padding: 16px;
+  }
+  .csd-app .csd-v32-profile-field-grid,
+  .csd-app .csd-v32-consultation-info-grid {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v32-bar-bubble {
+    width: 190px;
+  }
+  .ctmsg-v32-draggable .ctmsg-panel {
+    resize: none;
+    min-width: 0;
+    width: min(430px, calc(100vw - 20px)) !important;
+    max-height: calc(100dvh - 80px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .csd-app .csd-v32-bar-column .csd-v29-bar-track > span,
+  .csd-app .csd-v32-donut,
+  .csd-app .csd-v32-donut > span,
+  .csd-app .csd-toast,
+  .csd-app .csd-v32-toast-progress {
+    animation: none !important;
+  }
+  .csd-app .csd-v32-bar-bubble {
+    transition: none !important;
+  }
+}
+.csd-app .csd-v32-next-link {
+  width: 100%;
+  color: #fff;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    transform 0.25s,
+    background 0.25s;
+}
+.csd-app .csd-v32-next-link:hover {
+  border-color: rgba(255, 162, 99, 0.6);
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.085);
+}
+.csd-app .csd-v32-activity-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  flex-wrap: wrap;
+}
