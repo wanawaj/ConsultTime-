@@ -29,7 +29,7 @@ export default function LoginPage() {
   return (
     <AuthFrame
       title={adminChallenge ? "Student sign-in verification" : "Welcome back"}
-      description={adminChallenge ? "Enter the six-digit code sent to your registered WMSU email." : "Sign in to your ConsultTime workspace."}
+      description={adminChallenge ? "Enter the six-digit code sent to your registered WMSU email." : "Students use their WMSU email and OTP. Faculty and admins use their assigned email and password."}
     >
       <form className="ct-auth-form" onSubmit={submit}>
         {location.state?.verified && !adminChallenge && <p role="status">Email verified. You can now sign in.</p>}
@@ -40,7 +40,7 @@ export default function LoginPage() {
             id="login-email"
             type="email"
             autoComplete="username"
-            placeholder="you@wmsu.edu.ph"
+            placeholder="Your account email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -77,7 +77,7 @@ export default function LoginPage() {
       </p>
 
       <p className="ct-auth-switch">
-        Haven't verified your WMSU email yet?{" "}
+        Student email not verified yet?{" "}
         <Link to="/verify-email" state={{ email: email.trim().toLowerCase() }}>
           Verify Email
         </Link>

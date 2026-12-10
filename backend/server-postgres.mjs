@@ -113,7 +113,9 @@ u.department, u.position, u.email_verified_at AS "emailVerifiedAt",
 
   if (!user || user.accountStatus === "suspended") return null;
 
-  if (!isWmsuEmail(user.email) || !user.emailVerifiedAt || user.accountStatus !== "active") return null;
+  if (user.accountStatus !== "active") return null;
+  if (user.role === "student" && (!isWmsuEmail(user.email) || !user.emailVerifiedAt)) return null;
+  if (!["student", "faculty", "admin"].includes(user.role)) return null;
 
   return user;
 }
@@ -415,7 +417,7 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, { ok: true, message });
       }
 
-      if (!["student", "faculty", "admin"].includes(account.role) || account.email_verified_at || account.account_status !== "active") {
+      if (account.role !== "student" || account.email_verified_at || account.account_status !== "active") {
         return send(res, 200, { ok: true, message });
       }
 
@@ -550,14 +552,17 @@ const server = http.createServer(async (req, res) => {
 
     if (method === "POST" && url.pathname === "/api/login") {
       const data=await bodyJSON(req), email=textField(data.email,160).toLowerCase();
-      if(!isWmsuEmail(email))return bad(res,"Only @wmsu.edu.ph accounts are allowed.",403);
+      if(!validEmail(email))return bad(res,"Enter a valid account email.",400);
       if(!await enforceRateLimits(req,res,{scope:"login",identifier:email,accountLimit:10,accountWindowSeconds:900,ipLimit:100,ipWindowSeconds:900}))return;
       const identity=(await pool.query("SELECT id,email,role,password_hash,account_status,email_verified_at FROM ct_users WHERE lower(email)=$1",[email])).rows[0];
       if(!identity||typeof data.password!=="string"||data.password.length>128||!await verifyPassword(data.password,identity.password_hash))return bad(res,"Incorrect email or password.",401);
       if(identity.account_status!=="active")return bad(res,"Account unavailable.",403);
-      if(identity.role === "student") return send(res,200,await issueLoginOtp(pool,identity));
+      if(identity.role === "student") {
+        if(!isWmsuEmail(identity.email))return bad(res,"Student accounts require @wmsu.edu.ph email.",403);
+        return send(res,200,await issueLoginOtp(pool,identity));
+      }
       if(!["faculty","admin"].includes(identity.role))return bad(res,"Account unavailable.",403);
-      // Staff verify ownership separately once. Routine staff login uses password only.
+      // Staff roles are provisioned by trusted operators; password login does not assert mailbox ownership.
       const client=await pool.connect();
       let token, staffUser;
       try {
@@ -566,10 +571,6 @@ const server = http.createServer(async (req, res) => {
         if(!current || current.email!==identity.email || current.role!==identity.role || current.password_hash!==identity.password_hash || current.account_status!=="active"){
           await client.query("ROLLBACK");
           return bad(res,"Account changed. Please sign in again.",403);
-        }
-        if(!current.email_verified_at){
-          await client.query("ROLLBACK");
-          return send(res,200,{requiresVerification:true,email:current.email});
         }
         token=crypto.randomBytes(32).toString("hex");
         await client.query("INSERT INTO ct_sessions(token_hash,user_id,expires_at) VALUES($1,$2,NOW()+INTERVAL '24 hours')",[hashToken(token),current.id]);
@@ -590,9 +591,9 @@ const server = http.createServer(async (req, res) => {
       const data=await bodyJSON(req),email=textField(data.email,160).toLowerCase();
       if(!isWmsuEmail(email))return bad(res,"Enter your WMSU email.",400);
       if(!await enforceRateLimits(req,res,{scope:"reset-request",identifier:email,accountLimit:5,accountWindowSeconds:900,ipLimit:30,ipWindowSeconds:900}))return;
-      const identity=(await pool.query("SELECT id,email,password_hash,account_status FROM ct_users WHERE lower(email)=$1",[email])).rows[0];
+      const identity=(await pool.query("SELECT id,email,role,password_hash,account_status FROM ct_users WHERE lower(email)=$1",[email])).rows[0];
       let challengeId=crypto.randomUUID();
-      if(identity?.account_status==="active"){
+      if(identity?.role==="student" && identity.account_status==="active"){
         try{challengeId=(await issueLoginOtp(pool,identity,"reset")).challengeId;}catch(e){if(e.status!==429)console.error("Password reset request failed:",e.message);}
       }
       return send(res,200,{challengeId,message:"If eligible, a password reset code has been sent to your WMSU inbox."});
@@ -644,7 +645,7 @@ const server = http.createServer(async (req, res) => {
       const {rows}=await pool.query(user.role==="faculty"
         ? `SELECT DISTINCT u.id,u.email,u.first_name AS "firstName",u.last_name AS "lastName",u.role FROM ct_users u
              JOIN ct_appointments a ON a.student_id=u.id WHERE a.faculty_id=$1 ORDER BY "firstName"`
-        : `SELECT id,email,first_name AS "firstName",last_name AS "lastName",role FROM ct_users WHERE role='faculty' AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$' ORDER BY first_name`,
+        : `SELECT id,email,first_name AS "firstName",last_name AS "lastName",role FROM ct_users WHERE role='faculty' AND account_status='active' ORDER BY first_name`,
         user.role==="faculty" ? [user.id]:[]);
       return send(res,200,{contacts:rows});
     }
@@ -664,7 +665,7 @@ const server = http.createServer(async (req, res) => {
       const data = await bodyJSON(req);
       const recipientId=textField(data.recipientId,80), body=textField(data.body,3000), subject=textField(data.subject,160);
       if (!body || !subject) return bad(res,"Add a subject and message.");
-      const {rows: recipients} = await pool.query("SELECT id, role FROM ct_users WHERE id=$1 AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'",[recipientId]);
+      const {rows: recipients} = await pool.query("SELECT id, role FROM ct_users WHERE id=$1 AND account_status='active' AND (role='faculty' OR (role='student' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'))",[recipientId]);
       const recipient=recipients[0];
       if (!recipient || recipient.role === user.role || !["student","faculty"].includes(recipient.role)) return bad(res,"Choose an authorized student or faculty recipient.",403);
       if(user.role==="faculty") {

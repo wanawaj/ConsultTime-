@@ -21,7 +21,7 @@ export function AuthProvider({ children }) {
   const signIn = async (credentials) => {
     const r = await api("/login", { method: "POST", body: credentials });
     if(r.requiresLoginOtp || r.requiresAdminOtp || r.requiresVerification)return r;
-    if(r.user && ['faculty','admin'].includes(r.user.role) && r.user.emailVerifiedAt && /@wmsu\.edu\.ph$/i.test(r.user.email || '')) {setUser(r.user);return r;}
+    if(r.user && ['faculty','admin'].includes(r.user.role)) {setUser(r.user);return r;}
     throw new Error("Secure sign-in is unavailable. Check the PostgreSQL backend version.");
   };
 

@@ -77,7 +77,7 @@ export default function VerifyEmailPage() {
       description="Enter the six-digit verification code sent to your university email."
       sideLabel="EMAIL VERIFICATION"
     >
-      {location.state?.staffVerification && <p role="status">Verify your university inbox once before signing in. Use the resend form below with your account password to request your code.</p>}
+
       <form className="ct-auth-form" onSubmit={submit}>
         <label className="ct-field">
           <span>University Email</span>

@@ -1,7 +1,6 @@
 // Run interactively on your own computer with DATABASE_URL set:
 //   node --env-file=.env backend/scripts/create-staff.mjs
 // Creates staff directly in Neon; this route is intentionally NOT exposed over HTTP.
-import { isWmsuEmail } from '../db/email-policy.mjs'
 import crypto from 'node:crypto'
 import { createInterface } from 'node:readline/promises'
 import { pool, ensureSchema, closePool } from '../db/postgres.mjs'
@@ -47,8 +46,7 @@ try {
   if (!['faculty', 'admin'].includes(role)) throw new Error('Role must be faculty or admin.')
   const firstName = await input('First name: ')
   const lastName = await input('Last name: ')
-  const email = (await input('Email: ')).toLowerCase()
-  if (!isWmsuEmail(email)) throw new Error('Only real @wmsu.edu.ph email addresses are permitted.');
+  const email = (await input('Staff login email (use a reserved demo address for testing): ')).toLowerCase()
   const department = role === 'faculty' ? await input('Department or college: ') : ''
   const position = role === 'faculty' ? await input('Faculty position (e.g. Instructor): ') : ''
   if (position.length > 120) throw new Error('Position is too long.')

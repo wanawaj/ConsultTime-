@@ -7,7 +7,7 @@ import { USER_COLUMNS } from './users.mjs';
 import { validPassword } from '../../src/utils/passwordRules.js';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const unavailable=()=>fail(400,'Code expired or unavailable. Start again.');
-const eligible=u=>u && u.account_status==='active' && isWmsuEmail(u.email);
+const eligible=u=>u && u.role==='student' && u.account_status==='active' && isWmsuEmail(u.email);
 const validChallenge=id=>typeof id==='string' && /^[0-9a-f-]{36}$/.test(id);
 function record(email){
  if(Buffer.byteLength(process.env.OTP_HMAC_SECRET||'','utf8')<32)throw fail(503,'OTP service is not configured. Contact the administrator.');

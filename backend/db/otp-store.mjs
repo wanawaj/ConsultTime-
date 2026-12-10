@@ -12,7 +12,7 @@ export async function verifyEmailOtp(pool, email, code) {
     await client.query("BEGIN");
 
     // Lock the user before the OTP, matching account update lock order.
-    const account = await client.query("SELECT id FROM ct_users WHERE email=$1 AND role IN ('student','faculty','admin') AND account_status='active' AND email_verified_at IS NULL FOR UPDATE", [email.trim().toLowerCase()]);
+    const account = await client.query("SELECT id FROM ct_users WHERE email=$1 AND role = 'student' AND account_status='active' AND email_verified_at IS NULL FOR UPDATE", [email.trim().toLowerCase()]);
     if (!account.rowCount) { await client.query('COMMIT'); return null; }
     // Lock the OTP record to prevent concurrent reuse.
     const { rows } = await client.query(
@@ -21,7 +21,7 @@ SELECT o.*, u.email
 FROM ct_email_otps o
 JOIN ct_users u ON u.id = o.user_id
 WHERE u.email = $1
-  AND u.role IN ('student','faculty','admin')
+  AND u.role = 'student'
   AND u.account_status = 'active'
   AND u.email_verified_at IS NULL
 FOR UPDATE OF o
@@ -111,7 +111,7 @@ export async function issueEmailOtp(pool, userId) {
     SELECT id, email
     FROM ct_users
     WHERE id = $1
-      AND role IN ('student','faculty','admin')
+      AND role = 'student'
       AND account_status = 'active'
       AND email_verified_at IS NULL
   `,
@@ -149,7 +149,7 @@ export async function issueEmailOtp(pool, userId) {
     FROM ct_users
     WHERE id = $2
       AND email = $4
-      AND role IN ('student','faculty','admin')
+      AND role = 'student'
       AND account_status = 'active'
       AND email_verified_at IS NULL
 

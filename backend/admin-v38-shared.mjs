@@ -18,7 +18,7 @@ export function academicInput(body){
 export function validateAccount(body,role){
   const data={firstName:clean(body.firstName,80),lastName:clean(body.lastName,80),middleName:clean(body.middleName,80),email:clean(body.email,160).toLowerCase(),college:clean(body.college,120),program:clean(body.program,160),studentId:clean(body.studentId,40),yearLevel:clean(body.yearLevel,20),department:clean(body.department,120),position:clean(body.position,120)};
   if(!['faculty','student'].includes(role))throw Object.assign(new Error('Only student and faculty accounts can be managed here.'),{status:400});
-  if(!data.firstName||!data.lastName||!isWmsuEmail(data.email))throw Object.assign(new Error('First name, last name, and a real WMSU email are required.'),{status:400});
+  if(!data.firstName||!data.lastName||!(role==='student'?isWmsuEmail(data.email):EMAIL_RX.test(data.email)))throw Object.assign(new Error('First name, last name and a valid login email are required. Students must use a WMSU email.'),{status:400});
   if(role==='student'){
     if(!data.email.endsWith('@wmsu.edu.ph'))throw Object.assign(new Error('Student accounts require WMSU email.'),{status:400});
     if(!validStudentId(data.studentId))throw Object.assign(new Error('Student ID must be 0000-00000.'),{status:400});

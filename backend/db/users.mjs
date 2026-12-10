@@ -17,7 +17,7 @@ export async function facultyList(pool) {
   const { rows } = await pool.query(`
     SELECT id, role, first_name AS "firstName", last_name AS "lastName",
            email, department, position, profile_photo AS "profilePhoto"
-    FROM ct_users WHERE role = 'faculty' AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$' ORDER BY last_name, first_name
+    FROM ct_users WHERE role = 'faculty' AND account_status='active' ORDER BY last_name, first_name
   `);
   return rows;
 }

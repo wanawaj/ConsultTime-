@@ -15,7 +15,7 @@ function AccountFields({value,onChange,isEdit}){
     <label>First name<input required value={value.firstName} maxLength={80} onChange={e=>change('firstName',e.target.value)}/></label>
     <label>Last name<input required value={value.lastName} maxLength={80} onChange={e=>change('lastName',e.target.value)}/></label>
     <label>Middle name<input value={value.middleName||''} maxLength={80} onChange={e=>change('middleName',e.target.value)}/></label>
-    <label>University email<input required type="email" maxLength={160} value={value.email} onChange={e=>change('email',e.target.value)}/></label>
+    <label>{value.role==='student'?'University email':'Staff login email'}<input required type="email" maxLength={160} value={value.email} onChange={e=>change('email',e.target.value)}/></label>
     {value.role==='student'?<>
       <label>Student ID<input required placeholder="0000-00000" pattern="[0-9]{4}-[0-9]{5}" value={value.studentId||''} onChange={e=>change('studentId',e.target.value)}/></label>
       <label>College<select required value={value.college||''} onChange={e=>change('college',e.target.value)}><option value="">Choose college</option>{Object.keys(WMSU_PROGRAMS).map(c=><option key={c} value={c}>{c}</option>)}</select></label>
@@ -25,7 +25,7 @@ function AccountFields({value,onChange,isEdit}){
       <label>Department<input required value={value.department||''} maxLength={120} onChange={e=>change('department',e.target.value)}/></label>
       <label>Faculty position<select value={value.position||'Instructor'} onChange={e=>change('position',e.target.value)}>{POSITIONS.map(p=><option key={p} value={p}>{p}</option>)}</select></label>
     </>}
-    {!isEdit&&<><label>Temporary password<input required type="password" autoComplete="new-password" minLength={8} value={value.password} onChange={e=>change('password',e.target.value)}/><small>8+ characters; upper/lowercase, number and symbol.</small></label><small>Email ownership is verified by OTP on the user’s first sign-in.</small></>}
+    {!isEdit&&<><label>Temporary password<input required type="password" autoComplete="new-password" minLength={8} value={value.password} onChange={e=>change('password',e.target.value)}/><small>8+ characters; upper/lowercase, number and symbol.</small></label><small>{value.role==='student'?'Students verify their WMSU inbox by OTP.':'Staff can sign in directly with their assigned password.'}</small></>}
   </div>;
 }
 export default function AdminGovernanceV38({view}){
