@@ -1,8 +1,9 @@
+import ConsultTimeGlassNav from "./components/ConsultTimeGlassNav.jsx";
 import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
-import HomePage from "./pages/HomePage.jsx";
+import HomePage from "./pages/ConsultTimeOrangeHome.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import FeaturesPage from "./pages/FeaturesPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
@@ -45,13 +46,21 @@ function RouteEffects() {
 export default function App() {
   const { pathname } = useLocation();
   const { user } = useAuth();
-  const isWorkspacePortal = pathname === "/portal" && ["student", "faculty", "admin"].includes(user?.role);
+  const isWorkspacePortal =
+    pathname === "/portal" &&
+    ["student", "faculty", "admin"].includes(user?.role);
   const isPublicLanding = ["/", "/about", "/features"].includes(pathname);
   return (
-    <div className={`site-shell${isPublicLanding ? " ct-public-landing" : ""}`}>
+    <div
+      className={`site-shell${isPublicLanding ? " ct-public-landing" : ""}${pathname === "/" ? " ctg-home-route" : ""}`}
+    >
       <RouteEffects />
-      {!isWorkspacePortal && <SiteHeader />}
-      <main id="main-content" className={`site-main${isWorkspacePortal ? (user?.role === "student" ? " is-student-portal" : user?.role === "admin" ? " is-admin-portal" : " is-faculty-portal") : ""}`}>
+      {!isWorkspacePortal &&
+        (isPublicLanding ? <ConsultTimeGlassNav /> : <SiteHeader />)}
+      <main
+        id="main-content"
+        className={`site-main${isWorkspacePortal ? (user?.role === "student" ? " is-student-portal" : user?.role === "admin" ? " is-admin-portal" : " is-faculty-portal") : ""}`}
+      >
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
