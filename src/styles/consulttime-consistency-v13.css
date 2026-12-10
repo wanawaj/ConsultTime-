@@ -1,0 +1,590 @@
+/*
+  ConsultTime V13 — shared visual language for /, /about and /features.
+  Imported once by ConsultTimeGlassNav.jsx. No backend, auth or portal selectors.
+  Scopes: ct-public-landing, .ctg-site and .cta-about-v12 only.
+*/
+.ct-public-landing {
+  --ct-v13-orange: #e85002;
+  --ct-v13-ember: #ff853a;
+  --ct-v13-peach: #ffd1ae;
+  --ct-v13-ink: #151315;
+  --ct-v13-paper: #f9f9f9;
+  --ct-v13-glass-border: rgba(255, 255, 255, 0.22);
+  --ct-v13-glass-dark: rgba(30, 23, 22, 0.45);
+  --ct-v13-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: var(--ct-v13-ink);
+  background: var(--ct-v13-paper);
+}
+.ct-public-landing :is(.site-main, .site-footer) {
+  margin-bottom: 0;
+}
+.ct-public-landing :is(a, button, [role="button"]):focus-visible {
+  outline: 2px solid #ff974d;
+  outline-offset: 4px;
+}
+
+/* A single, accessible gradient vocabulary for editorial titles. */
+.ct-public-landing .ctg-site :is(.ctg-portals-shine, .ctg-cta-shine),
+.ct-public-landing .cta-about-v12 .cta-about-shine,
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(.accent, .highlight, .gradient-text, h1 em, h2 em) {
+  background-image: linear-gradient(
+    101deg,
+    #ffd3b6 0%,
+    #ffa36f 24%,
+    #f16b24 45%,
+    #ffe0c9 58%,
+    #e85a13 78%,
+    #ffc29d 100%
+  ) !important;
+  background-size: 260% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+@keyframes ct-v13-shine {
+  from {
+    background-position: 105% 50%;
+    filter: brightness(0.94);
+  }
+  52% {
+    filter: brightness(1.2);
+  }
+  to {
+    background-position: 0% 50%;
+    filter: brightness(1);
+  }
+}
+.ct-public-landing .cta-about-v12 [data-cta-reveal].is-visible .cta-about-shine,
+.ct-public-landing .ctg-site .ctg-portals-head.ctg-visible .ctg-portals-shine,
+.ct-public-landing .ctg-site .ctg-footer-cta-v8 h2 .ctg-cta-shine {
+  animation: ct-v13-shine 1.65s var(--ct-v13-ease) 0.1s both;
+}
+
+/* Buttons: glass surfaces remain stationary; only the contents respond. */
+.ct-public-landing .cta-about-v12 .cta-about-action,
+.ct-public-landing .ctg-site .ctg-glass-action,
+.ct-public-landing .ctg-site .ctg-pill,
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(button, [role="button"], a[class*="button"], a[class*="btn"]) {
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(135%);
+  border-radius: 999px;
+  transition:
+    background-color 0.27s ease,
+    border-color 0.27s ease,
+    box-shadow 0.34s var(--ct-v13-ease),
+    color 0.27s ease;
+}
+.ct-public-landing .cta-about-v12 .cta-about-action:is(:hover, :focus-visible),
+.ct-public-landing .ctg-site .ctg-glass-action:is(:hover, :focus-visible),
+.ct-public-landing .ctg-site .ctg-pill:is(:hover, :focus-visible),
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(button, [role="button"], a[class*="button"], a[class*="btn"]):is(
+    :hover,
+    :focus-visible
+  ) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.19),
+    0 0 0 3px rgba(232, 80, 2, 0.1),
+    0 10px 30px rgba(232, 80, 2, 0.16);
+}
+.ct-public-landing
+  .cta-about-v12
+  .cta-about-action:is(:hover, :focus-visible)
+  :is(.cta-about-action__label, .cta-about-action__circle svg),
+.ct-public-landing
+  .ctg-site
+  .ctg-glass-action:is(:hover, :focus-visible)
+  :is(
+    .ctg-action-arrow svg,
+    .ctg-pill-icon svg,
+    .ctg-role-card-action-icon svg
+  ),
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(button, a):is(:hover, :focus-visible)
+  :is(svg, [class*="icon"]) {
+  transform: translate3d(3px, -2px, 0);
+}
+.ct-public-landing .cta-about-v12 .cta-about-action__circle,
+.ct-public-landing .cta-about-v12 .cta-about-action__circle svg,
+.ct-public-landing
+  .ctg-site
+  .ctg-glass-action
+  :is(svg, .ctg-pill-icon, .ctg-action-arrow),
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(button, a)
+  :is(svg, [class*="icon"]) {
+  transition:
+    transform 0.35s var(--ct-v13-ease),
+    box-shadow 0.35s,
+    background 0.35s;
+}
+.ct-public-landing .ctg-site .ctg-pill:is(:hover, :focus-visible),
+.ct-public-landing .cta-about-v12 .cta-about-action:is(:hover, :focus-visible) {
+  transform: none !important;
+}
+.ct-public-landing
+  .cta-about-v12
+  .cta-about-action:active
+  .cta-about-action__circle,
+.ct-public-landing
+  .ctg-site
+  .ctg-pill:active
+  :is(.ctg-pill-icon, .ctg-action-arrow) {
+  transform: scale(0.93);
+}
+
+/* The same snappy, staggered entrance motion on every public page. */
+@keyframes ct-v13-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0) scale(0.986);
+    filter: blur(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+.ct-public-landing.ctg-features-route .site-main.ctg-public-route-enter > *,
+.ct-public-landing.ctg-about-route .site-main.ctg-public-route-enter > * {
+  animation: ct-v13-enter 0.65s var(--ct-v13-ease) 0.08s both;
+}
+.ct-public-landing.ctg-features-route .site-main .ctg-editorial-enter,
+.ct-public-landing
+  .cta-about-v12[data-motion="ready"]
+  [data-cta-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.986);
+  filter: blur(6px);
+}
+.ct-public-landing.ctg-features-route .site-main .ctg-editorial-enter {
+  transition:
+    opacity 0.56s var(--ct-v13-ease),
+    transform 0.64s var(--ct-v13-ease),
+    filter 0.56s var(--ct-v13-ease);
+  transition-delay: 0.09s;
+}
+.ct-public-landing.ctg-features-route
+  .site-main
+  .ctg-editorial-enter.ctg-editorial-visible,
+.ct-public-landing .cta-about-v12 [data-cta-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.ct-public-landing .cta-about-v12 [data-cta-reveal] {
+  transition:
+    opacity 0.56s var(--ct-v13-ease),
+    transform 0.64s var(--ct-v13-ease),
+    filter 0.56s var(--ct-v13-ease);
+}
+.ct-public-landing
+  .cta-about-v12
+  :is(.cta-about-principle, .cta-about-visual__item):nth-child(2) {
+  transition-delay: 0.16s;
+}
+.ct-public-landing
+  .cta-about-v12
+  :is(.cta-about-principle, .cta-about-visual__item):nth-child(3) {
+  transition-delay: 0.23s;
+}
+
+/* ABOUT — keep v12 content and role tabs, unify its section coloring. */
+.ct-public-landing.ctg-about-route .site-main,
+.ct-public-landing.ctg-about-route .site-main > .cta-about-v12 {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-hero {
+  background: linear-gradient(
+    103deg,
+    #100a0a 0%,
+    #26110b 36%,
+    #6c280e 63%,
+    #d44b0a 85%,
+    #ffb25c 100%
+  );
+}
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-story {
+  background: linear-gradient(180deg, #f9f9f9 0%, #fcfaf8 57%, #f4ebe6 100%);
+}
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-principles {
+  background: linear-gradient(
+    110deg,
+    #110e0e 3%,
+    #251713 43%,
+    #813210 75%,
+    #df621d 100%
+  );
+}
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-roles {
+  background: linear-gradient(180deg, #f9f9f9 0%, #fbf9f7 55%, #f5f1ef 100%);
+}
+/* Soft top- and bottom-blends remain behind copy and interactive content. */
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-principles::before,
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-roles::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: clamp(65px, 8vw, 130px);
+  z-index: 0;
+  pointer-events: none;
+}
+.ct-public-landing.ctg-about-route
+  .cta-about-v12
+  .cta-about-principles::before {
+  background: linear-gradient(180deg, #f4ebe6 0%, rgba(244, 235, 230, 0) 100%);
+}
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-roles::before {
+  background: linear-gradient(180deg, #1b1210 0%, rgba(27, 18, 16, 0) 100%);
+  opacity: 0.42;
+}
+.ct-public-landing.ctg-about-route
+  .cta-about-v12
+  :is(.cta-about-principles, .cta-about-roles)
+  > .cta-about-width {
+  position: relative;
+  z-index: 1;
+}
+/* Match Landing's linked gradient: one color sweep across all three glass cards. */
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-principles__board {
+  gap: clamp(12px, 1.35vw, 20px);
+  background: transparent;
+}
+body
+  .ct-public-landing.ctg-about-route
+  .site-main
+  .cta-about-v12
+  article.cta-about-principle {
+  --v13-card-position: 0%;
+  background-image: linear-gradient(
+    112deg,
+    rgba(20, 19, 21, 0.91) 0%,
+    rgba(49, 29, 26, 0.86) 40%,
+    rgba(145, 60, 25, 0.8) 74%,
+    rgba(232, 91, 19, 0.78) 100%
+  );
+  background-size: 300% 100%;
+  background-position: var(--v13-card-position) 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 23px;
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.13),
+    0 15px 32px rgba(17, 7, 5, 0.1);
+}
+body
+  .ct-public-landing.ctg-about-route
+  .site-main
+  .cta-about-v12
+  article.cta-about-principle:nth-child(2) {
+  --v13-card-position: 50%;
+}
+body
+  .ct-public-landing.ctg-about-route
+  .site-main
+  .cta-about-v12
+  article.cta-about-principle:nth-child(3) {
+  --v13-card-position: 100%;
+}
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-principle__glyph {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.095);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.ct-public-landing.ctg-about-route
+  .cta-about-v12
+  .cta-about-principle__glyph
+  svg,
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-visual__item svg {
+  transform-origin: center;
+  transition:
+    transform 0.58s var(--ct-v13-ease),
+    filter 0.58s var(--ct-v13-ease);
+}
+.ct-public-landing.ctg-about-route
+  .cta-about-v12
+  .cta-about-principle:is(:hover, :focus-within)
+  .cta-about-principle__glyph
+  svg {
+  transform: rotate(-14deg) scale(1.16);
+  filter: drop-shadow(0 0 9px rgba(255, 183, 124, 0.7));
+}
+.ct-public-landing.ctg-about-route
+  .cta-about-v12
+  .cta-about-hero__visual:is(:hover, :focus-within)
+  .cta-about-visual__item
+  svg {
+  animation: ct-v13-glyph-tilt 0.55s var(--ct-v13-ease) both;
+}
+.ct-public-landing.ctg-about-route
+  .cta-about-v12
+  .cta-about-visual__item:nth-of-type(3)
+  svg {
+  animation-delay: 0.07s;
+}
+.ct-public-landing.ctg-about-route
+  .cta-about-v12
+  .cta-about-visual__item:nth-of-type(4)
+  svg {
+  animation-delay: 0.14s;
+}
+@keyframes ct-v13-glyph-tilt {
+  from {
+    transform: scale(0.87) rotate(-11deg);
+  }
+  65% {
+    transform: scale(1.18) rotate(8deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.ct-public-landing.ctg-about-route
+  .cta-about-v12
+  .cta-about-role-tab:is(:hover, :focus-visible)
+  .cta-about-role-tab__num {
+  box-shadow:
+    0 0 0 3px rgba(232, 80, 2, 0.12),
+    0 0 19px rgba(232, 80, 2, 0.18);
+}
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-roles__detail {
+  background: linear-gradient(
+    106deg,
+    rgba(22, 19, 20, 0.96),
+    rgba(75, 34, 23, 0.91) 53%,
+    rgba(208, 78, 19, 0.89)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+/* End in true black, including the edge shared by the existing SiteFooter. */
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-final {
+  background:
+    linear-gradient(180deg, #f5f1ef 0%, rgba(245, 241, 239, 0) 19%),
+    linear-gradient(106deg, #121010 0%, #33170f 42%, #bc420b 82%, #f8781c 100%);
+  padding-bottom: clamp(100px, 12vw, 170px);
+}
+.ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-final::after {
+  height: clamp(105px, 12vw, 175px);
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0) 0%, #050505 100%);
+}
+
+/* FEATURES — apply the very same palette and glass language without replacing
+   the current FeaturesPage JSX, its filters, links, form state or API logic. */
+.ct-public-landing.ctg-features-route .site-main {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse 46% 26% at 87% 9%,
+      rgba(232, 80, 2, 0.16),
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 53% 29% at 17% 59%,
+      rgba(232, 80, 2, 0.1),
+      transparent 80%
+    ),
+    linear-gradient(180deg, #f9f9f9 0%, #fcfaf8 74%, #f7f0eb 100%);
+  padding-top: clamp(40px, 5vw, 90px);
+  padding-bottom: clamp(175px, 18vw, 245px);
+}
+.ct-public-landing.ctg-features-route .site-main::after {
+  content: "";
+  position: absolute;
+  top: auto;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: clamp(145px, 16vw, 215px);
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(247, 240, 235, 0),
+    #251714 60%,
+    #050505 100%
+  );
+  filter: none;
+}
+.ct-public-landing.ctg-features-route .site-main > * {
+  position: relative;
+  z-index: 1;
+}
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(
+    article,
+    .feature-card,
+    .features-card,
+    .feature-item,
+    [class*="feature-card"]
+  ) {
+  background: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.76),
+    rgba(249, 238, 229, 0.49)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 15px 36px rgba(74, 44, 32, 0.07);
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(
+    article,
+    .feature-card,
+    .features-card,
+    .feature-item,
+    [class*="feature-card"]
+  ):is(:hover, :focus-within) {
+  border-color: rgba(255, 170, 111, 0.57);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 12px 40px rgba(232, 80, 2, 0.16);
+}
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(
+    article,
+    .feature-card,
+    .features-card,
+    .feature-item,
+    [class*="feature-card"]
+  )
+  :is(svg, [class*="icon"]) {
+  transition:
+    transform 0.42s var(--ct-v13-ease),
+    filter 0.38s;
+}
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(
+    article,
+    .feature-card,
+    .features-card,
+    .feature-item,
+    [class*="feature-card"]
+  ):hover
+  :is(svg, [class*="icon"]) {
+  transform: rotate(-7deg) scale(1.13);
+  filter: drop-shadow(0 0 8px rgba(232, 80, 2, 0.35));
+}
+/* Avoid broad heading overrides on the dark About sections. */
+.ct-public-landing.ctg-features-route .site-main :is(h1, h2, h3) {
+  letter-spacing: -0.058em;
+}
+.ct-public-landing.ctg-features-route .site-main :is(input, select, textarea) {
+  accent-color: #e85002;
+}
+.ct-public-landing.ctg-features-route
+  .site-main
+  :is(input, select, textarea):focus-visible {
+  outline: 2px solid #ed7b32;
+  outline-offset: 3px;
+}
+
+/* One connected black footer on all three public routes. No white seam. */
+.ct-public-landing:is(.ctg-home-route, .ctg-about-route, .ctg-features-route)
+  .site-footer {
+  margin: 0 !important;
+  padding-top: clamp(30px, 3vw, 48px);
+  background: #050505 !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  color: #f9f9f9 !important;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-footer
+  :is(h2, h3, h4, a, p, span, small, li) {
+  color: #f9f9f9 !important;
+}
+.ct-public-landing:is(.ctg-home-route, .ctg-about-route, .ctg-features-route)
+  .site-footer
+  > * {
+  background: transparent !important;
+}
+.ct-public-landing.ctg-about-route .site-main {
+  background: #050505 !important;
+}
+.ct-public-landing.ctg-features-route .site-footer {
+  margin-top: 0 !important;
+}
+
+@media (max-width: 860px) {
+  .ct-public-landing.ctg-features-route .site-main {
+    padding-bottom: 160px;
+  }
+  .ct-public-landing.ctg-about-route
+    .cta-about-v12
+    .cta-about-principles__board {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  body
+    .ct-public-landing.ctg-about-route
+    .site-main
+    .cta-about-v12
+    article.cta-about-principle {
+    background-size: 100% 100%;
+    background-position: 50% 50%;
+  }
+}
+@media (max-width: 580px) {
+  .ct-public-landing.ctg-features-route .site-main {
+    padding: 38px 19px 150px;
+  }
+  .ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-final {
+    padding-bottom: 115px;
+  }
+  .ct-public-landing.ctg-about-route .cta-about-v12 .cta-about-hero__grid {
+    padding-top: 118px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-public-landing :is(.ctg-editorial-enter, .ctg-reveal, [data-cta-reveal]) {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .ct-public-landing :is(.ctg-glass-action, .ctg-pill, .cta-about-action) *,
+  .ct-public-landing .cta-about-v12 .cta-about-principle__glyph svg {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ct-public-landing .cta-about-shine,
+  .ct-public-landing .ctg-cta-shine,
+  .ct-public-landing .ctg-portals-shine {
+    animation: none !important;
+  }
+}

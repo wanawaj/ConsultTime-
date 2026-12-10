@@ -18,6 +18,7 @@
     "db:create-staff": "node --env-file=.env backend/scripts/create-staff.mjs"
   },
   "dependencies": {
+    "gsap": "^3.15.1",
     "nodemailer": "^10.6.0",
     "pg": "^8.16.3",
     "react": "^19.2.0",

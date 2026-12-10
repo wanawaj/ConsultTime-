@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;600;700;800;900&display=swap");
 /* ConsultTime public landing design — seamless, full-width, layered gradients.
    The background belongs to the full hero rather than to movable rectangles.
    Color centers move inside the background, avoiding hard clipping seams. */
@@ -772,5 +773,3063 @@
   }
   .ct-landing-float {
     transform: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────
+   ConsultTime 2026 – ChronoTask-inspired redesign
+   Ice Blue #C8E0EA | Midnight Ink #092E44 | Vermilion #FF5033
+   After original landing rules so these values win without
+   changing any form logic / API / route component.
+   ───────────────────────────────────────────────────────── */
+:root {
+  --ct-red: #ff5033;
+  --ct-coral: #ff5033;
+  --ct-red-deep: #ff5033;
+  --ct-red-dark: #ff5033;
+  --ct-gradient: #ff5033;
+  --ct-gradient-dark: #092e44;
+  --ct-text: #092e44;
+  --ct-muted: #576a79;
+  --ct-line: #d5e5ed;
+  --ct-rose: #eff7fa;
+}
+body {
+  color: #092e44;
+  background: #fff;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+h1,
+h2,
+h3,
+.ct-brand-text strong {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+::selection {
+  background: #c8e0ea;
+  color: #092e44;
+}
+:focus-visible {
+  outline-color: #ff5033;
+}
+
+/* No gradients on buttons – anywhere. */
+.ct-btn-primary,
+.ct-btn-primary:hover,
+.ct-btn.ct-btn-light,
+.ct-btn.ct-btn-glass {
+  background: #ff5033;
+  border-color: #ff5033;
+  color: #fff;
+  box-shadow: 0 10px 23px rgba(255, 80, 51, 0.15);
+}
+.ct-btn-primary:hover,
+.ct-btn.ct-btn-light:hover,
+.ct-btn.ct-btn-glass:hover {
+  background: #ea4127;
+  border-color: #ea4127;
+}
+.ct-btn-outline {
+  color: #092e44;
+  border: 1px solid #d5e5ed;
+  background: #fff;
+  box-shadow: none;
+}
+.ct-btn-outline:hover {
+  color: #092e44;
+  background: #f1f8fb;
+  border-color: #aacbdc;
+}
+
+/* Logo, top-left only. Entrance is on its frame; spin on the inner image. */
+.ct-brand.ct-brand-new {
+  min-width: max-content;
+  gap: 9px;
+}
+.ct-brand-new .ct-brand-symbol {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ct-new-logo-entrance {
+  animation: ct-logo-arrive 1.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ct-new-logo-spin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: ct-logo-clock 25s linear 1.22s infinite;
+  transform-origin: 50% 50%;
+}
+.ct-brand-new .ct-brand-text strong {
+  color: #092e44;
+  font-size: 23px;
+  font-weight: 720;
+  letter-spacing: -0.055em;
+}
+.ct-brand-new .ct-brand-text strong span {
+  color: #092e44;
+}
+.ct-brand-new .ct-brand-text small {
+  color: #577385;
+  font-size: 9px;
+}
+.ct-brand-light .ct-brand-text strong,
+.ct-brand-light .ct-brand-text strong span {
+  color: #fff;
+}
+@keyframes ct-logo-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-58px) rotate(-13deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotate(0);
+  }
+}
+@keyframes ct-logo-clock {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Minimal header centered on available width, responsive menu preserved. */
+.ct-public-landing > .ct-header,
+.ct-header {
+  background: #fff;
+  border-color: #ecf1f4;
+}
+.ct-public-landing > .ct-header.scrolled,
+.ct-header.scrolled {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: #dbe8ee;
+  box-shadow: 0 6px 18px rgba(9, 46, 68, 0.06);
+}
+.ct-public-landing .ct-header-inner {
+  width: min(calc(100% - 2 * var(--ct-gutter)), 1500px);
+}
+.ct-nav-links > a {
+  color: #3b5261;
+  font-weight: 550;
+  font-size: 13px;
+}
+.ct-nav-links > a::after {
+  background: #ff5033;
+}
+.ct-nav-links > a:hover,
+.ct-nav-links > a.active,
+.ct-header-signin:hover {
+  color: #092e44;
+}
+.ct-header-signin {
+  color: #092e44;
+}
+.ct-header-join {
+  border-radius: 10px;
+}
+
+/* Entire hero is one rounded, ice-blue stage. No orange gradients. */
+.ct-public-landing .ct-landing-stage.ct-new-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: calc(100% - 28px);
+  max-width: none;
+  margin: 0 auto 22px;
+  min-height: min(760px, calc(100svh - 98px));
+  padding: 122px 24px 105px;
+  border-radius: 25px;
+  border: 1px solid #dbeaf1;
+  background: #eaf5fa;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.ct-landing-stage.ct-new-hero::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(circle, #91b7cc 0.65px, transparent 0.9px);
+  background-size: 19px 19px;
+  opacity: 0.12;
+}
+.ct-landing-stage.ct-new-hero::after {
+  content: none !important;
+}
+.ct-landing-stage .ct-new-dotgrid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.ct-landing-stage .ct-new-dotgrid .dot-grid {
+  width: 100%;
+  height: 100%;
+}
+.ct-landing-stage .ct-new-dotgrid canvas {
+  width: 100%;
+  height: 100%;
+}
+.ct-public-landing .ct-new-hero .ct-landing-content {
+  position: relative;
+  z-index: 4;
+  width: min(100%, 760px);
+  max-width: 760px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.ct-new-hero .ct-landing-eyebrow {
+  margin-bottom: 17px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #3c738e;
+}
+.ct-public-landing .ct-new-hero .ct-landing-content h1 {
+  max-width: 760px;
+  margin: 0 auto 21px;
+  color: #092e44;
+  font-size: clamp(43px, 5.4vw, 76px);
+  font-weight: 570;
+  letter-spacing: -0.073em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.ct-new-hero .ct-landing-accent {
+  display: block;
+  background: none;
+  -webkit-text-fill-color: #8196a6;
+  color: #8196a6;
+  font-weight: 410;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+}
+.ct-new-hero .ct-landing-subtitle {
+  font-size: clamp(14px, 1.32vw, 17px);
+  color: #24485d;
+  font-weight: 650;
+  margin: 0 0 6px;
+}
+.ct-new-hero .ct-landing-description {
+  max-width: 565px;
+  margin: 13px auto 0;
+  color: #4d6878;
+  font-weight: 400;
+  font-size: clamp(13px, 1.13vw, 16px);
+  line-height: 1.75;
+}
+.ct-new-hero .ct-landing-actions {
+  display: flex;
+  margin-top: 28px;
+  gap: 12px;
+  justify-content: center;
+}
+.ct-new-hero .ct-landing-actions .ct-btn {
+  border-radius: 10px;
+  min-width: 151px;
+  min-height: 49px;
+  padding: 11px 20px;
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: none;
+}
+.ct-new-hero .ct-landing-actions .ct-btn-primary {
+  color: white;
+  background: #ff5033;
+  border-color: #ff5033;
+  box-shadow: 0 9px 22px rgba(255, 80, 51, 0.13);
+}
+.ct-new-hero .ct-landing-actions .ct-btn-outline {
+  background: rgba(255, 255, 255, 0.82);
+  color: #092e44;
+  border-color: #c9dce5;
+}
+
+/* Floating cards occupy the four outer corners, never obscure headline. */
+.ct-new-hero .ct-landing-badges {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.ct-new-hero .ct-landing-float-wrap {
+  position: absolute;
+  z-index: 3;
+  max-width: 260px;
+  width: min(22%, 260px);
+  min-width: 176px;
+  pointer-events: none;
+  transform-origin: center;
+}
+.ct-new-hero .ct-landing-float-wrap.ct-landing-float-top-left {
+  top: 7%;
+  left: 3.1%;
+}
+.ct-new-hero .ct-landing-float-wrap.ct-landing-float-top-right {
+  top: 8%;
+  right: 3.3%;
+}
+.ct-new-hero .ct-landing-float-wrap.ct-landing-float-bottom-left {
+  bottom: 9%;
+  left: 3.9%;
+}
+.ct-new-hero .ct-landing-float-wrap.ct-landing-float-bottom-right {
+  bottom: 10%;
+  right: 3.5%;
+}
+.ct-new-hero .ct-landing-float {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  padding: 17px 17px;
+  min-height: 96px;
+  gap: 13px;
+  align-items: flex-start;
+  border: 1px solid rgba(217, 231, 238, 0.95);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 14px 34px rgba(9, 46, 68, 0.11);
+  text-align: left;
+  backdrop-filter: blur(10px);
+  animation: ct-card-gentle-float 6.8s ease-in-out infinite alternate;
+}
+.ct-new-hero .ct-landing-float-wrap:nth-child(2) .ct-landing-float {
+  animation-delay: -2.6s;
+}
+.ct-new-hero .ct-landing-float-wrap:nth-child(3) .ct-landing-float {
+  animation-delay: -1.2s;
+}
+.ct-new-hero .ct-landing-float-wrap:nth-child(4) .ct-landing-float {
+  animation-delay: -3.2s;
+}
+.ct-new-hero .ct-landing-float-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #ff5033;
+  background: #fff0eb;
+}
+.ct-new-hero .ct-new-feature-card-text {
+  display: block;
+  min-width: 0;
+}
+.ct-new-hero .ct-landing-float strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #092e44;
+  line-height: 1.4;
+}
+.ct-new-hero .ct-landing-float small {
+  font-size: 10px;
+  line-height: 1.55;
+  font-weight: 450;
+  color: #577183;
+}
+@keyframes ct-card-gentle-float {
+  from {
+    translate: 0 0;
+    rotate: -1deg;
+  }
+  to {
+    translate: 0 -9px;
+    rotate: 1deg;
+  }
+}
+
+/* Small role bar at lower center – cards remain the focal accents. */
+.ct-new-hero .ct-landing-trust {
+  position: absolute;
+  z-index: 4;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(550px, 75%);
+  margin: 0;
+  gap: 10px;
+}
+.ct-new-hero .ct-landing-trust-caption {
+  color: #7190a2;
+  font-size: 10px;
+  font-weight: 500;
+}
+.ct-new-hero .ct-landing-trust-roles {
+  gap: 21px;
+}
+.ct-new-hero .ct-landing-trust-roles > span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #31566c;
+}
+.ct-new-hero .ct-landing-trust-roles svg {
+  color: #ff5033;
+}
+
+/* Below-the-fold sections keep their text/links with modern, restrained surfaces. */
+.ct-public-landing .ct-section {
+  padding-block: 86px;
+}
+.ct-public-landing .ct-value-band {
+  background: #fff;
+  border: 0;
+}
+.ct-public-landing .ct-value-band-inner > div svg {
+  color: #ff5033;
+}
+.ct-public-landing .ct-section h2 {
+  color: #092e44;
+  font-size: clamp(30px, 3.5vw, 46px);
+  letter-spacing: -0.053em;
+  font-weight: 650;
+}
+.ct-public-landing .ct-section-heading {
+  max-width: 720px;
+}
+.ct-public-landing .ct-section-heading p,
+.ct-public-landing .ct-feature-showcase-left p,
+.ct-public-landing .ct-capability-row p {
+  color: #577081;
+}
+.ct-public-landing .ct-step-card,
+.ct-public-landing .ct-capability-row {
+  border-color: #dce9ef;
+  box-shadow: 0 9px 28px rgba(9, 46, 68, 0.04);
+  background: white;
+  border-radius: 17px;
+}
+.ct-public-landing .ct-step-icon,
+.ct-public-landing .ct-capability-row > span {
+  background: #edf6fa;
+  color: #ff5033;
+}
+.ct-public-landing .ct-section-soft {
+  background: #f3f9fc;
+}
+.ct-public-landing .ct-feature-showcase {
+  display: flex;
+  flex-direction: column;
+}
+.ct-public-landing .ct-capability-stack {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.ct-public-landing .ct-capability-arrow,
+.ct-public-landing .ct-text-link,
+.ct-public-landing .ct-eyebrow {
+  color: #ff5033;
+}
+.ct-public-landing .ct-cta {
+  background: #092e44;
+  border-radius: 22px;
+}
+.ct-public-landing .ct-cta p {
+  color: #d9eaf1;
+}
+.ct-public-landing .ct-cta .ct-eyebrow {
+  color: #f2ad9f;
+}
+.ct-public-landing .ct-cta-orbit {
+  border-color: rgba(200, 224, 234, 0.16);
+}
+.ct-public-landing .ct-cta .ct-btn.ct-btn-light {
+  background: #ff5033;
+  border-color: #ff5033;
+  color: white;
+}
+.ct-public-landing .ct-cta .ct-btn.ct-btn-glass {
+  background: transparent;
+  border-color: #a3c5d4;
+  color: white;
+  box-shadow: none;
+}
+.ct-public-landing .ct-cta .ct-btn.ct-btn-glass:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.ct-public-landing .ct-footer {
+  background: #f8fbfd;
+}
+
+/* All pages: minimal fields, solid highlights and site-wide entrance. */
+.ct-field input:focus,
+.ct-field select:focus {
+  border-color: #ff5033;
+  box-shadow: 0 0 0 3px rgba(255, 80, 51, 0.1);
+}
+.ct-form-between a,
+.ct-auth-switch a {
+  color: #ee472b;
+}
+.ct-auth-page {
+  background: #f5fafd;
+}
+.ct-auth-card {
+  border-color: #dceaf1;
+  box-shadow: 0 18px 50px rgba(9, 46, 68, 0.09);
+}
+.ct-auth-decoration {
+  background: #092e44;
+}
+.ct-registration-progress {
+  background: #f2f8fb;
+  border-color: #dceaf1;
+}
+.ct-progress-step.active .ct-progress-circle {
+  background: #ff5033;
+}
+.ct-menu-toggle {
+  color: #092e44;
+  border-color: #d9e6ed;
+}
+.ct-footer .ct-brand-symbol,
+.ct-auth-card .ct-brand-symbol {
+  display: none;
+}
+.ct-footer .ct-brand-text strong,
+.ct-footer .ct-brand-text strong span {
+  color: #fff;
+}
+
+@media (min-width: 1160px) and (max-width: 1499px) {
+  .ct-public-landing .ct-landing-stage.ct-new-hero {
+    min-height: 730px;
+  }
+  .ct-new-hero .ct-landing-float-wrap {
+    width: 205px;
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content h1 {
+    font-size: clamp(45px, 4.8vw, 65px);
+  }
+}
+@media (max-width: 1159px) {
+  .ct-public-landing .ct-landing-stage.ct-new-hero {
+    min-height: 720px;
+    padding: 128px 18px 138px;
+  }
+  .ct-new-hero .ct-landing-float-wrap {
+    width: 170px;
+    min-width: 0;
+  }
+  .ct-new-hero .ct-landing-float {
+    padding: 12px;
+    gap: 8px;
+    min-height: 75px;
+  }
+  .ct-new-hero .ct-landing-float-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .ct-new-hero .ct-landing-float strong {
+    font-size: 11px;
+  }
+  .ct-new-hero .ct-landing-float small {
+    font-size: 9px;
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content h1 {
+    font-size: clamp(39px, 5vw, 58px);
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content {
+    width: min(100%, 610px);
+  }
+}
+@media (max-width: 850px) {
+  .ct-brand-new .ct-brand-text strong {
+    font-size: 20px;
+  }
+  .ct-brand-new .ct-brand-symbol {
+    width: 44px;
+    height: 44px;
+  }
+  .ct-public-landing .ct-landing-stage.ct-new-hero {
+    min-height: auto;
+    padding: 70px 22px 38px;
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content {
+    width: 100%;
+  }
+  .ct-new-hero .ct-landing-badges {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 650px;
+    margin: 42px auto 0;
+  }
+  .ct-new-hero .ct-landing-float-wrap,
+  .ct-new-hero .ct-landing-float-wrap.ct-landing-float-top-left,
+  .ct-new-hero .ct-landing-float-wrap.ct-landing-float-top-right,
+  .ct-new-hero .ct-landing-float-wrap.ct-landing-float-bottom-left,
+  .ct-new-hero .ct-landing-float-wrap.ct-landing-float-bottom-right {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  .ct-new-hero .ct-landing-float {
+    min-height: 98px;
+    width: 100%;
+    max-width: none;
+  }
+  .ct-new-hero .ct-landing-trust {
+    position: relative;
+    inset: auto;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    max-width: 550px;
+    margin: 29px auto 0;
+  }
+  .ct-new-hero .ct-landing-trust-roles {
+    gap: 16px;
+  }
+  .ct-public-landing .ct-capability-stack {
+    grid-template-columns: 1fr;
+  }
+  .ct-public-landing .ct-section {
+    padding-block: 60px;
+  }
+}
+@media (max-width: 520px) {
+  .ct-public-landing .ct-landing-stage.ct-new-hero {
+    width: calc(100% - 14px);
+    border-radius: 17px;
+    padding: 55px 18px 30px;
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content h1 {
+    font-size: clamp(34px, 9vw, 49px);
+    letter-spacing: -0.066em;
+  }
+  .ct-new-hero .ct-landing-description {
+    font-size: 13px;
+  }
+  .ct-new-hero .ct-landing-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 240px;
+  }
+  .ct-new-hero .ct-landing-actions .ct-btn {
+    width: 100%;
+  }
+  .ct-new-hero .ct-landing-badges {
+    gap: 9px;
+    margin-top: 33px;
+  }
+  .ct-new-hero .ct-landing-float {
+    flex-direction: column;
+    min-height: 127px;
+  }
+  .ct-new-hero .ct-landing-trust-roles {
+    gap: 12px;
+  }
+  .ct-new-hero .ct-landing-trust-roles > span {
+    font-size: 10px;
+  }
+  .ct-brand-new .ct-brand-text small {
+    font-size: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-new-logo-entrance,
+  .ct-new-logo-spin,
+  .ct-new-hero .ct-landing-float {
+    animation: none !important;
+  }
+  .ct-new-hero .ct-landing-float {
+    translate: none;
+    rotate: none;
+  }
+  .ct-new-hero .ct-landing-content,
+  .ct-new-hero .ct-landing-trust {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================
+   ConsultTime V3 — Lemon Yellow / Cobalt Blue / Hot Pink
+   Based on the user's OLIPOP editorial reference.
+   2D corner previews are static after their one-time entrance.
+   This section intentionally overrides V2 without editing APIs.
+   ========================================================== */
+:root {
+  --ct-lemon: #fbe863;
+  --ct-lemon-soft: #fff8d8;
+  --ct-cobalt: #1738bf;
+  --ct-hot-pink: #f02e90;
+  --ct-logo-orange: #ff5033;
+  --ct-ink: #16264c;
+  --ct-red: #f02e90;
+  --ct-coral: #f02e90;
+  --ct-red-deep: #d62379;
+  --ct-red-dark: #d62379;
+  --ct-gradient: #f02e90;
+  --ct-gradient-dark: #1738bf;
+  --ct-text: #16264c;
+  --ct-muted: #526081;
+  --ct-line: #e6e2c6;
+  --ct-rose: #fff9e4;
+}
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "DM Sans", Inter, "Segoe UI", Arial, sans-serif;
+}
+body {
+  background: #fff9e4;
+  color: var(--ct-ink);
+}
+h1,
+h2,
+h3 {
+  color: var(--ct-cobalt);
+}
+::selection {
+  color: var(--ct-cobalt);
+  background: #fff0a1;
+}
+:focus-visible {
+  outline: 3px solid var(--ct-hot-pink);
+  outline-offset: 3px;
+}
+
+/* Match the logo screenshot: left aligned, one line, TIME in orange. */
+.ct-brand.ct-brand-new {
+  min-width: 0;
+  gap: 7px;
+  flex-shrink: 0;
+  align-items: center;
+}
+.ct-brand-new .ct-brand-symbol {
+  width: 46px;
+  height: 46px;
+}
+.ct-brand-new .ct-brand-text {
+  display: block;
+}
+.ct-brand-new .ct-brand-text strong {
+  display: block;
+  white-space: nowrap;
+  font-family: "DM Sans", Inter, sans-serif;
+  font-size: clamp(18px, 1.45vw, 24px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--ct-cobalt);
+}
+.ct-brand-new .ct-brand-text strong span,
+.ct-brand-light .ct-brand-text strong span {
+  color: var(--ct-logo-orange) !important;
+}
+.ct-brand-light .ct-brand-text strong {
+  color: #fff;
+}
+.ct-brand-new .ct-brand-text small {
+  display: none !important;
+}
+.ct-new-logo-spin {
+  animation-duration: 28s;
+}
+
+/* Header and hero share the same color — no abrupt white/blue seam. */
+.ct-public-landing {
+  background: var(--ct-lemon-soft);
+}
+.ct-header,
+.ct-public-landing > .ct-header,
+.ct-public-landing > .ct-header.scrolled {
+  background: var(--ct-lemon);
+  border-bottom: 0;
+  box-shadow: none;
+}
+.ct-public-landing > .ct-header,
+.ct-header {
+  height: 78px;
+}
+.ct-header.scrolled,
+.ct-public-landing > .ct-header.scrolled {
+  background: rgba(251, 232, 99, 0.96);
+  border-bottom: 1px solid rgba(23, 56, 191, 0.09);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 5px 16px rgba(23, 56, 191, 0.06);
+}
+.ct-public-landing .ct-header-inner,
+.ct-header-inner {
+  position: relative;
+  width: min(calc(100% - 2 * var(--ct-gutter)), 1540px);
+  margin-inline: auto;
+}
+@media (min-width: 941px) {
+  /* Center ONLY the public links; account actions stay at the right. */
+  .ct-header-navigation {
+    margin-left: auto;
+  }
+  .ct-nav-links {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: clamp(22px, 3vw, 52px);
+  }
+}
+.ct-nav-links > a {
+  font-family: "DM Sans", Inter, sans-serif;
+  color: var(--ct-cobalt) !important;
+  font-size: 14px;
+  font-weight: 750;
+  transition:
+    color 0.28s ease,
+    transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ct-nav-links > a:hover {
+  color: var(--ct-hot-pink) !important;
+  transform: translateY(-2px);
+}
+.ct-nav-links > a::after {
+  height: 3px;
+  border-radius: 5px;
+  background: var(--ct-hot-pink) !important;
+  transition: right 0.36s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.ct-nav-links > a.active {
+  color: var(--ct-hot-pink) !important;
+}
+.ct-nav-actions .ct-header-signin {
+  color: var(--ct-cobalt);
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    color 0.25s,
+    transform 0.25s;
+}
+.ct-nav-actions .ct-header-signin:hover {
+  color: var(--ct-hot-pink);
+  transform: translateY(-2px);
+}
+.ct-menu-toggle {
+  color: var(--ct-cobalt);
+  border-color: rgba(23, 56, 191, 0.17);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+/* Solid buttons, with no gradients anywhere — pink is the primary CTA. */
+.ct-btn-primary,
+.ct-btn-primary:hover,
+.ct-btn.ct-btn-light,
+.ct-header-join,
+.ct-public-landing .ct-cta .ct-btn.ct-btn-light,
+.ct-new-hero .ct-landing-actions .ct-btn-primary {
+  background: var(--ct-hot-pink) !important;
+  border-color: var(--ct-hot-pink) !important;
+  color: white !important;
+  background-image: none !important;
+}
+.ct-btn-primary:hover,
+.ct-header-join:hover,
+.ct-btn.ct-btn-light:hover {
+  background: #d92079 !important;
+  border-color: #d92079 !important;
+  box-shadow: 0 10px 25px rgba(240, 46, 144, 0.22) !important;
+}
+.ct-btn-outline,
+.ct-new-hero .ct-landing-actions .ct-btn-outline {
+  background: #fff !important;
+  background-image: none !important;
+  color: var(--ct-cobalt) !important;
+  border-color: rgba(23, 56, 191, 0.28) !important;
+}
+.ct-btn-outline:hover,
+.ct-new-hero .ct-landing-actions .ct-btn-outline:hover {
+  background: #fff6c0 !important;
+  border-color: var(--ct-cobalt) !important;
+}
+.ct-btn {
+  transition:
+    transform 0.33s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.33s,
+    background-color 0.33s,
+    border-color 0.33s,
+    color 0.33s;
+}
+.ct-header-join {
+  border-radius: 10px;
+}
+
+/* Lemon editorial stage with a seamless soft-cream fade into content. */
+.ct-public-landing .ct-landing-stage.ct-new-hero {
+  position: relative;
+  width: 100%;
+  min-height: max(760px, calc(100svh - 78px));
+  margin: 0 auto;
+  padding: 118px 26px 142px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ct-lemon);
+  box-shadow: none;
+  overflow: hidden;
+}
+.ct-public-landing .ct-landing-stage.ct-new-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at center,
+    rgba(23, 56, 191, 0.16) 0.75px,
+    transparent 1px
+  );
+  background-size: 23px 23px;
+  opacity: 0.24;
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 45%,
+    #000 7%,
+    transparent 67%
+  );
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 7%, transparent 67%);
+}
+.ct-public-landing .ct-landing-stage.ct-new-hero::after {
+  content: "" !important;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 232, 99, 0),
+    var(--ct-lemon-soft)
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+.ct-new-hero .ct-new-dotgrid {
+  opacity: 0.78;
+  pointer-events: none;
+}
+.ct-public-landing .ct-new-hero .ct-landing-content {
+  width: min(100%, 860px);
+  max-width: 860px;
+  position: relative;
+  z-index: 6;
+  margin: auto;
+}
+.ct-new-hero .ct-landing-eyebrow {
+  margin-bottom: 22px;
+  color: var(--ct-cobalt);
+  font-size: 12px;
+  font-family: "DM Sans", Inter, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.21em;
+}
+.ct-public-landing .ct-new-hero .ct-landing-content h1 {
+  max-width: 920px;
+  margin: 0 auto 22px;
+  color: var(--ct-cobalt);
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  font-size: clamp(55px, 5.25vw, 94px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+.ct-new-hero .ct-landing-accent {
+  display: block;
+  color: var(--ct-cobalt) !important;
+  -webkit-text-fill-color: var(--ct-cobalt) !important;
+  background: none !important;
+  font-weight: 400;
+  font-size: 0.82em;
+  line-height: 1.16;
+  margin-top: 8px;
+}
+.ct-new-hero .ct-landing-subtitle {
+  color: var(--ct-cobalt);
+  font-family: "DM Sans", Inter, sans-serif;
+  font-size: clamp(16px, 1.38vw, 20px);
+  font-weight: 850;
+}
+.ct-new-hero .ct-landing-description {
+  color: #33466f;
+  font-size: clamp(14px, 1.08vw, 17px);
+  line-height: 1.65;
+  font-weight: 530;
+}
+.ct-new-hero .ct-landing-actions {
+  gap: 12px;
+  margin-top: 30px;
+}
+.ct-new-hero .ct-landing-actions .ct-btn {
+  min-width: 162px;
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.ct-new-hero .ct-landing-trust {
+  z-index: 6;
+  bottom: 35px;
+}
+.ct-new-hero .ct-landing-trust-caption {
+  color: #42558b;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ct-new-hero .ct-landing-trust-roles > span {
+  color: var(--ct-cobalt);
+  font-weight: 800;
+  font-size: 12px;
+}
+.ct-new-hero .ct-landing-trust-roles svg {
+  color: var(--ct-hot-pink);
+}
+
+/* Static, purely 2D illustrations. Only AnimatedContent handles their one-time arrival. */
+.ct-editorial-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.ct-visual-wrap {
+  position: absolute;
+  width: min(22.5vw, 315px);
+  height: 225px;
+  pointer-events: auto;
+}
+.ct-visual-note-wrap {
+  top: 3%;
+  left: clamp(18px, 3.5vw, 67px);
+}
+.ct-visual-reminder-wrap {
+  top: 4%;
+  right: clamp(18px, 3vw, 65px);
+}
+.ct-visual-tasks-wrap {
+  bottom: 6%;
+  left: clamp(20px, 4vw, 75px);
+  height: 204px;
+}
+.ct-visual-tools-wrap {
+  bottom: 6%;
+  right: clamp(20px, 4vw, 75px);
+  height: 204px;
+}
+.ct-visual {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.ct-visual-note .ct-paper-back {
+  position: absolute;
+  width: 78%;
+  height: 66%;
+  left: 3%;
+  top: 20%;
+  background: #fffdf1;
+  border: 1px solid #ece2b9;
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(38, 49, 113, 0.12);
+  transform: rotate(-11deg);
+}
+.ct-note-paper {
+  position: absolute;
+  width: 75%;
+  height: 69%;
+  left: 12%;
+  top: 0;
+  background: #fff8ab;
+  border: 1px solid #f9e176;
+  box-shadow: 0 12px 20px rgba(56, 58, 105, 0.09);
+  padding: 29px 16px 16px 19px;
+  transform: rotate(6deg);
+  text-align: left;
+}
+.ct-note-pin {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--ct-hot-pink);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 2px #897d58;
+  border-radius: 50%;
+  top: -7px;
+  left: 50%;
+}
+.ct-note-writing {
+  display: block;
+  color: #223d80;
+  font-family: "Caveat", "Comic Sans MS", cursive;
+  font-weight: 700;
+  font-size: clamp(16px, 1.75vw, 23px);
+  line-height: 1.08;
+}
+.ct-note-tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  bottom: 5%;
+  left: 0;
+  color: #fff;
+  background: var(--ct-cobalt);
+  border: 9px solid white;
+  border-radius: 17px;
+  box-shadow: 0 12px 20px rgba(20, 41, 120, 0.15);
+}
+.ct-reminder-paper-back {
+  position: absolute;
+  width: 73%;
+  height: 75%;
+  right: 1%;
+  top: 9%;
+  background: #fff;
+  border: 1px solid #edead8;
+  border-radius: 11px;
+  transform: rotate(11deg);
+}
+.ct-reminder-paper {
+  position: absolute;
+  width: 76%;
+  height: 75%;
+  right: 9%;
+  top: 4%;
+  background: #fffefa;
+  border: 1px solid #ede9d6;
+  border-radius: 9px;
+  box-shadow: 0 10px 25px rgba(26, 45, 106, 0.1);
+  padding: 17px 15px;
+  text-align: left;
+  transform: rotate(7deg);
+}
+.ct-reminder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ece8e1;
+  padding-bottom: 9px;
+  color: #1b367a;
+}
+.ct-reminder-header b {
+  font-size: 17px;
+  font-weight: 900;
+}
+.ct-reminder-header span {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+}
+.ct-reminder-detail {
+  margin-top: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #223967;
+}
+.ct-reminder-detail small {
+  font-size: 9px;
+  color: #7181ad;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+}
+.ct-reminder-detail strong {
+  font-size: 13px;
+  font-weight: 900;
+}
+.ct-reminder-detail > span {
+  align-items: center;
+  display: flex;
+  gap: 7px;
+  color: var(--ct-cobalt);
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #fff3bb;
+}
+.ct-clock-tile {
+  position: absolute;
+  left: 0;
+  top: 27%;
+  width: 75px;
+  height: 75px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: #fff;
+  color: var(--ct-cobalt);
+  box-shadow: 0 9px 18px rgba(26, 45, 106, 0.13);
+  border: 1px solid #f2eee5;
+}
+.ct-visual-tasks,
+.ct-visual-tools {
+  background: #fffef7;
+  border: 1px solid #ece8d1;
+  border-radius: 16px;
+  padding: 20px 20px 16px;
+  box-shadow: 0 12px 28px rgba(27, 44, 109, 0.09);
+  text-align: left;
+}
+.ct-folder-tab {
+  position: absolute;
+  z-index: -1;
+  top: -13px;
+  left: 0;
+  width: 93px;
+  height: 22px;
+  border-radius: 10px 10px 0 0;
+  background: inherit;
+  border: 1px solid #ece8d1;
+  border-bottom: 0;
+}
+.ct-visual-tasks h3,
+.ct-visual-tools h3 {
+  font-family: "DM Sans", Inter, sans-serif;
+  color: var(--ct-cobalt);
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.ct-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  margin-top: 7px;
+  border: 1px solid #f1ebd8;
+  background: #fff;
+  border-radius: 10px;
+}
+.ct-preview-symbol {
+  flex: none;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+}
+.ct-preview-pink {
+  background: #ffe8f4;
+  color: var(--ct-hot-pink);
+}
+.ct-preview-blue {
+  background: #e8edff;
+  color: var(--ct-cobalt);
+}
+.ct-preview-info {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.ct-preview-info strong {
+  font-size: 10px;
+  font-weight: 900;
+  color: #17377e;
+  white-space: nowrap;
+}
+.ct-preview-info small {
+  font-size: 8px;
+  color: #7180a0;
+}
+.ct-progress-track {
+  height: 3px;
+  margin-top: 4px;
+  background: #eff0f4;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.ct-progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--ct-cobalt);
+}
+.ct-preview-row:nth-child(3) .ct-progress-track i {
+  background: var(--ct-hot-pink);
+}
+.ct-tool-tiles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 25px;
+}
+.ct-tool-tile {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 15px 7px 10px;
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border: 1px solid #eee8d5;
+  border-radius: 14px;
+  box-shadow: 0 5px 13px rgba(27, 44, 109, 0.06);
+}
+.ct-tool-tile svg {
+  color: var(--ct-cobalt);
+}
+.ct-tool-tile small {
+  font-size: 9px;
+  color: #344d86;
+  font-weight: 850;
+}
+.ct-tool-message svg {
+  color: var(--ct-hot-pink);
+}
+.ct-tool-bell svg {
+  color: #f6a41c;
+}
+
+/* Alternate shared About/Features heroes: no perpetual drifting there either. */
+.ct-new-hero .ct-landing-float,
+.ct-new-hero .ct-landing-float-wrap,
+.ct-landing-float {
+  animation: none !important;
+  translate: none;
+  rotate: none;
+}
+.ct-new-hero .ct-landing-float {
+  color: var(--ct-cobalt);
+  background: #fffefa;
+  border-color: #f4df7b;
+}
+.ct-new-hero .ct-landing-float-icon {
+  color: var(--ct-hot-pink);
+  background: #ffe5f1;
+}
+.ct-new-hero .ct-landing-float strong {
+  color: var(--ct-cobalt);
+}
+.ct-new-hero .ct-landing-float small {
+  color: #4f638d;
+}
+
+/* V4: hover should feel calm: no gradient halo behind cards. */
+.ct-public-landing
+  :is(
+    .ct-step-card,
+    .ct-value-card,
+    .ct-feature-card,
+    .ct-capability-row,
+    .ct-value-band-inner > div,
+    .ct-visual,
+    .ct-landing-float
+  ) {
+  position: relative;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.32s ease,
+    box-shadow 0.32s ease;
+}
+.ct-public-landing
+  :is(
+    .ct-step-card,
+    .ct-value-card,
+    .ct-feature-card,
+    .ct-capability-row,
+    .ct-value-band-inner > div
+  ):hover {
+  transform: translateY(-3px);
+  border-color: #cbd2df;
+  box-shadow: 0 12px 28px rgba(33, 48, 77, 0.085);
+}
+.ct-public-landing :is(.ct-visual, .ct-landing-float):hover {
+  transform: none !important;
+}
+.ct-public-landing .ct-step-card,
+.ct-public-landing .ct-value-card,
+.ct-public-landing .ct-feature-card,
+.ct-public-landing .ct-capability-row {
+  border-color: #eae0b8;
+  background: #fffef7;
+}
+.ct-public-landing .ct-step-icon,
+.ct-public-landing .ct-capability-row > span {
+  background: #fff1b7;
+  color: var(--ct-cobalt);
+}
+.ct-public-landing .ct-step-number,
+.ct-public-landing .ct-capability-arrow,
+.ct-public-landing .ct-text-link,
+.ct-public-landing .ct-eyebrow,
+.ct-public-landing .ct-value-band-inner > div svg {
+  color: var(--ct-hot-pink);
+}
+.ct-public-landing .ct-value-band,
+.ct-public-landing .ct-section-soft,
+.ct-public-landing .ct-footer {
+  border-color: transparent;
+}
+.ct-public-landing .ct-value-band,
+.ct-public-landing .ct-section {
+  background: var(--ct-lemon-soft);
+}
+.ct-public-landing .ct-section-soft {
+  background: #fff3c0;
+}
+.ct-public-landing .ct-section h2,
+.ct-public-landing .ct-feature-showcase h2,
+.ct-public-landing .ct-cta h2 {
+  font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.008em;
+  color: var(--ct-cobalt);
+}
+.ct-public-landing .ct-feature-showcase-left p,
+.ct-public-landing .ct-section-heading p,
+.ct-public-landing .ct-capability-row p {
+  color: #46577d;
+}
+.ct-public-landing .ct-cta {
+  background: var(--ct-cobalt);
+}
+.ct-public-landing .ct-cta h2 {
+  color: var(--ct-lemon);
+}
+.ct-public-landing .ct-cta p {
+  color: #e5eaff;
+}
+.ct-public-landing .ct-cta .ct-eyebrow {
+  color: var(--ct-lemon);
+}
+.ct-public-landing .ct-cta .ct-btn.ct-btn-glass {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.ct-public-landing .ct-cta .ct-btn.ct-btn-glass:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.ct-footer {
+  background: #12298b;
+}
+.ct-public-landing .ct-footer {
+  background: #12298b;
+}
+.ct-footer .ct-brand-text strong {
+  color: #fff !important;
+}
+.ct-footer .ct-brand-text strong span {
+  color: var(--ct-logo-orange) !important;
+}
+.ct-footer .ct-footer-col a:hover {
+  color: var(--ct-lemon);
+}
+.ct-auth-page {
+  background: #fff8d8;
+}
+.ct-auth-card {
+  border-color: #f1de95;
+}
+.ct-field input:focus,
+.ct-field select:focus {
+  border-color: var(--ct-hot-pink);
+  box-shadow: 0 0 0 3px rgba(240, 46, 144, 0.14);
+}
+.ct-form-between a,
+.ct-auth-switch a {
+  color: var(--ct-hot-pink);
+}
+
+@media (max-width: 1299px) {
+  .ct-public-landing .ct-landing-stage.ct-new-hero {
+    min-height: 735px;
+  }
+  .ct-visual-wrap {
+    width: 244px;
+    height: 210px;
+  }
+  .ct-visual-tasks-wrap,
+  .ct-visual-tools-wrap {
+    height: 188px;
+  }
+  .ct-visual-tasks,
+  .ct-visual-tools {
+    padding: 14px;
+  }
+  .ct-visual-tasks h3,
+  .ct-visual-tools h3 {
+    font-size: 13px;
+  }
+  .ct-note-writing {
+    font-size: 19px;
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content {
+    width: min(100%, 690px);
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content h1 {
+    font-size: clamp(53px, 5.15vw, 72px);
+  }
+  .ct-tool-tiles {
+    margin-top: 18px;
+  }
+  .ct-tool-tile {
+    padding: 12px 4px 8px;
+  }
+}
+@media (max-width: 1150px) {
+  .ct-editorial-decor {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 690px;
+    margin: 38px auto 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 20px;
+    pointer-events: auto;
+  }
+  .ct-visual-wrap,
+  .ct-visual-note-wrap,
+  .ct-visual-reminder-wrap,
+  .ct-visual-tasks-wrap,
+  .ct-visual-tools-wrap {
+    position: relative;
+    inset: auto;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    display: block;
+    width: 100%;
+    height: 200px;
+    max-width: none;
+  }
+  .ct-public-landing .ct-landing-stage.ct-new-hero {
+    min-height: auto;
+    padding: 68px 22px 60px;
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content {
+    width: min(100%, 760px);
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content h1 {
+    font-size: clamp(48px, 6.7vw, 72px);
+  }
+  .ct-new-hero .ct-landing-trust {
+    position: relative;
+    inset: auto;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    max-width: 600px;
+    margin: 30px auto 0;
+  }
+}
+@media (max-width: 940px) {
+  .ct-header-inner {
+    display: flex;
+    justify-content: space-between;
+  }
+  .ct-menu-toggle {
+    display: flex;
+  }
+  .ct-header-navigation {
+    position: absolute;
+    left: var(--ct-gutter);
+    right: var(--ct-gutter);
+    top: calc(100% - 1px);
+    width: auto;
+    display: none;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+    background: #fff9db;
+    border: 1px solid rgba(23, 56, 191, 0.16);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 16px 30px rgba(23, 56, 191, 0.12);
+  }
+  .ct-header-navigation.open {
+    display: flex;
+  }
+  .ct-nav-links {
+    position: static;
+    transform: none;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .ct-nav-links > a {
+    padding: 12px 6px;
+  }
+  .ct-nav-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+  .ct-public-landing .ct-header-inner,
+  .ct-header-inner {
+    width: min(calc(100% - 36px), 1540px);
+  }
+}
+@media (max-width: 620px) {
+  .ct-brand-new .ct-brand-symbol {
+    width: 40px;
+    height: 40px;
+  }
+  .ct-brand-new .ct-brand-text strong {
+    font-size: 21px;
+  }
+  .ct-public-landing .ct-landing-stage.ct-new-hero {
+    padding: 58px 17px 48px;
+  }
+  .ct-public-landing .ct-new-hero .ct-landing-content h1 {
+    font-size: clamp(41px, 10.2vw, 62px);
+  }
+  .ct-new-hero .ct-landing-accent {
+    font-size: 0.8em;
+  }
+  .ct-editorial-decor {
+    gap: 16px 10px;
+    margin-top: 35px;
+  }
+  .ct-visual-wrap,
+  .ct-visual-note-wrap,
+  .ct-visual-reminder-wrap,
+  .ct-visual-tasks-wrap,
+  .ct-visual-tools-wrap {
+    height: 174px;
+  }
+  .ct-note-paper {
+    padding: 25px 8px 9px 11px;
+    width: 83%;
+    height: 65%;
+    left: 13%;
+  }
+  .ct-note-writing {
+    font-size: clamp(14px, 3.2vw, 19px);
+  }
+  .ct-note-tile {
+    width: 48px;
+    height: 48px;
+    border-width: 5px;
+    bottom: 16%;
+  }
+  .ct-note-tile svg {
+    width: 25px;
+  }
+  .ct-reminder-paper {
+    width: 82%;
+    right: 2%;
+    padding: 10px;
+  }
+  .ct-reminder-header b {
+    font-size: 11px;
+  }
+  .ct-reminder-detail {
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .ct-reminder-detail strong {
+    font-size: 10px;
+  }
+  .ct-reminder-detail > span {
+    font-size: 8px;
+  }
+  .ct-clock-tile {
+    width: 43px;
+    height: 43px;
+    top: 32%;
+  }
+  .ct-clock-tile svg {
+    width: 27px;
+  }
+  .ct-visual-tasks,
+  .ct-visual-tools {
+    padding: 12px 8px;
+  }
+  .ct-visual-tasks h3,
+  .ct-visual-tools h3 {
+    font-size: 11px;
+    margin-bottom: 9px;
+  }
+  .ct-preview-row {
+    gap: 5px;
+    padding: 5px;
+    margin-top: 5px;
+  }
+  .ct-preview-symbol {
+    width: 21px;
+    height: 21px;
+  }
+  .ct-preview-symbol svg {
+    width: 13px;
+  }
+  .ct-preview-info strong {
+    font-size: 8px;
+  }
+  .ct-preview-info small {
+    font-size: 7px;
+  }
+  .ct-tool-tiles {
+    gap: 4px;
+    margin-top: 17px;
+  }
+  .ct-tool-tile {
+    padding: 11px 2px 9px;
+    border-radius: 8px;
+  }
+  .ct-tool-tile svg {
+    width: 23px;
+  }
+  .ct-tool-tile small {
+    font-size: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-new-logo-entrance,
+  .ct-new-logo-spin,
+  .ct-nav-links > a,
+  .ct-btn,
+  .ct-public-landing
+    :is(
+      .ct-step-card,
+      .ct-value-card,
+      .ct-feature-card,
+      .ct-capability-row,
+      .ct-value-band-inner > div,
+      .ct-visual,
+      .ct-landing-float
+    ) {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ============================================================
+  CONSULTTIME V4 | 08 December 2026
+  White on every page · Twilight Indigo #21304D · Deep Crimson #9A111F
+  Crimson is reserved for important CTAs; no hover gradients.
+  New pages should reuse --ct-page-bg / --ct-ink / --ct-action.
+  ============================================================ */
+:root {
+  --ct-page-bg: #ffffff;
+  --ct-ink: #21304d;
+  --ct-action: #9a111f;
+  --ct-action-hover: #800d19;
+  --ct-border: #e5e8ee;
+  --ct-secondary: #657086;
+  --ct-surface: #ffffff;
+  --ct-surface-muted: #f8f9fb;
+  --ct-lemon: #ffffff;
+  --ct-lemon-soft: #ffffff;
+  --ct-cobalt: #21304d;
+  --ct-hot-pink: #21304d;
+  --ct-logo-orange: #21304d;
+  --ct-text: #21304d;
+  --ct-muted: #657086;
+  --ct-line: #e5e8ee;
+  --ct-rose: #ffffff;
+  /* Keep legacy tokens non-gradient for pages that still consume them. */
+  --ct-red: #21304d;
+  --ct-coral: #21304d;
+  --ct-red-deep: #21304d;
+  --ct-red-dark: #21304d;
+  --ct-gradient: #21304d;
+  --ct-gradient-dark: #21304d;
+}
+html {
+  background: #fff;
+}
+body,
+.site-shell,
+.site-main,
+.ct-public-landing,
+.ct-page-home,
+.ct-auth-page,
+.ct-portal-page,
+.ct-portal-top,
+.ct-inner-hero {
+  background: #fff !important;
+  background-image: none !important;
+  color: var(--ct-ink);
+}
+body,
+button,
+input,
+select,
+textarea {
+  color: var(--ct-ink);
+}
+::selection {
+  background: #e7eaf0;
+  color: var(--ct-ink);
+}
+:focus-visible {
+  outline-color: var(--ct-ink);
+}
+
+/* White navigation for every route, including pages added later. */
+.ct-header,
+.ct-header.scrolled,
+.ct-public-landing > .ct-header,
+.ct-public-landing > .ct-header.scrolled {
+  background: #fff !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--ct-border);
+  box-shadow: none;
+}
+.ct-header.scrolled,
+.ct-public-landing > .ct-header.scrolled {
+  box-shadow: 0 4px 18px rgba(33, 48, 77, 0.045);
+}
+.ct-nav-links > a,
+.ct-nav-actions .ct-header-signin,
+.ct-nav-links > a.active,
+.ct-nav-links > a:hover,
+.ct-nav-actions .ct-header-signin:hover {
+  color: var(--ct-ink) !important;
+}
+.ct-nav-links > a::after {
+  background: var(--ct-ink) !important;
+}
+.ct-nav-links > a.active::after,
+.ct-nav-links > a:hover::after {
+  right: 0;
+}
+.ct-menu-toggle {
+  background: #fff;
+  color: var(--ct-ink);
+  border-color: var(--ct-border);
+}
+.ct-brand-new .ct-brand-text strong,
+.ct-brand-new .ct-brand-text strong span,
+.ct-brand-light .ct-brand-text strong,
+.ct-brand-light .ct-brand-text strong span {
+  color: var(--ct-ink) !important;
+}
+
+/* Deep crimson ONLY on main buttons. Secondary controls remain white/indigo. */
+.ct-btn-primary,
+.ct-btn-primary:hover,
+.ct-header-join,
+.ct-header-join:hover,
+.ct-btn.ct-btn-light,
+.ct-btn.ct-btn-light:hover,
+.ct-public-landing .ct-cta .ct-btn.ct-btn-light,
+.ct-public-landing .ct-cta .ct-btn.ct-btn-light:hover,
+.ct-new-hero .ct-landing-actions .ct-btn-primary,
+.ct-new-hero .ct-landing-actions .ct-btn-primary:hover {
+  background: var(--ct-action) !important;
+  background-image: none !important;
+  border-color: var(--ct-action) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.ct-btn-primary:hover,
+.ct-header-join:hover,
+.ct-btn.ct-btn-light:hover,
+.ct-public-landing .ct-cta .ct-btn.ct-btn-light:hover,
+.ct-new-hero .ct-landing-actions .ct-btn-primary:hover {
+  background: var(--ct-action-hover) !important;
+  border-color: var(--ct-action-hover) !important;
+  box-shadow: 0 7px 18px rgba(33, 48, 77, 0.12) !important;
+}
+.ct-btn-outline,
+.ct-new-hero .ct-landing-actions .ct-btn-outline,
+.ct-public-landing .ct-cta .ct-btn.ct-btn-glass {
+  background: #fff !important;
+  background-image: none !important;
+  border-color: #cbd2df !important;
+  color: var(--ct-ink) !important;
+}
+.ct-btn-outline:hover,
+.ct-new-hero .ct-landing-actions .ct-btn-outline:hover,
+.ct-public-landing .ct-cta .ct-btn.ct-btn-glass:hover {
+  background: #f7f8fb !important;
+  border-color: var(--ct-ink) !important;
+  color: var(--ct-ink) !important;
+}
+
+/* White hero: the navbar and the rest of the page now feel like one canvas. */
+.ct-landing-stage,
+.ct-public-landing .ct-landing-stage.ct-new-hero,
+.ct-public-landing .ct-section,
+.ct-public-landing .ct-section-soft,
+.ct-public-landing .ct-value-band,
+.ct-public-landing .ct-cta-wrap,
+.ct-public-landing .ct-value-band-inner,
+.ct-public-landing .ct-feature-showcase {
+  background: #fff !important;
+  background-image: none !important;
+}
+.ct-landing-stage::after,
+.ct-public-landing .ct-landing-stage.ct-new-hero::after,
+.ct-public-landing .ct-landing-stage.ct-new-hero::before,
+.ct-landing-glow,
+.ct-landing-contour,
+.ct-landing-stage .ct-landing-glow,
+.ct-landing-stage .ct-landing-contour {
+  content: none !important;
+  background: none !important;
+  display: none !important;
+}
+/* Keep subtle interactive dot texture, but entirely indigo and much quieter. */
+.ct-new-hero .ct-new-dotgrid {
+  opacity: 0.35;
+}
+.ct-new-hero .ct-landing-eyebrow,
+.ct-new-hero .ct-landing-subtitle,
+.ct-public-landing .ct-new-hero .ct-landing-content h1,
+.ct-new-hero .ct-landing-accent,
+.ct-public-landing .ct-section h2,
+.ct-public-landing .ct-feature-showcase h2,
+.ct-public-landing .ct-cta h2,
+.ct-new-hero .ct-landing-trust-roles > span {
+  color: var(--ct-ink) !important;
+  -webkit-text-fill-color: var(--ct-ink) !important;
+}
+.ct-new-hero .ct-landing-accent {
+  background-image: none !important;
+}
+.ct-new-hero .ct-landing-description,
+.ct-new-hero .ct-landing-trust-caption,
+.ct-public-landing .ct-feature-showcase-left p,
+.ct-public-landing .ct-section-heading p,
+.ct-public-landing .ct-capability-row p {
+  color: var(--ct-secondary) !important;
+}
+.ct-new-hero .ct-landing-trust-roles svg,
+.ct-public-landing .ct-step-number,
+.ct-public-landing .ct-capability-arrow,
+.ct-public-landing .ct-text-link,
+.ct-public-landing .ct-eyebrow,
+.ct-public-landing .ct-value-band-inner > div svg {
+  color: var(--ct-ink) !important;
+}
+
+/* 2D preview illustrations stay stationary after their entrance. */
+.ct-note-paper {
+  background: #f6f7fa;
+  border-color: var(--ct-border);
+}
+.ct-note-writing,
+.ct-reminder-header,
+.ct-reminder-detail,
+.ct-reminder-detail > span,
+.ct-visual-tasks h3,
+.ct-visual-tools h3,
+.ct-preview-info strong,
+.ct-tool-tile small {
+  color: var(--ct-ink) !important;
+}
+.ct-note-pin {
+  background: var(--ct-ink);
+}
+.ct-note-tile {
+  background: var(--ct-ink);
+}
+.ct-reminder-paper,
+.ct-reminder-paper-back,
+.ct-visual-tasks,
+.ct-visual-tools,
+.ct-tool-tile,
+.ct-public-landing .ct-step-card,
+.ct-public-landing .ct-value-card,
+.ct-public-landing .ct-feature-card,
+.ct-public-landing .ct-capability-row,
+.ct-new-hero .ct-landing-float,
+.ct-preview-row {
+  background: #fff !important;
+  background-image: none !important;
+  border-color: var(--ct-border) !important;
+}
+.ct-reminder-detail > span,
+.ct-preview-pink,
+.ct-preview-blue,
+.ct-new-hero .ct-landing-float-icon,
+.ct-public-landing .ct-step-icon,
+.ct-public-landing .ct-capability-row > span {
+  background: #f4f6f9 !important;
+  color: var(--ct-ink) !important;
+}
+.ct-reminder-detail small,
+.ct-preview-info small {
+  color: var(--ct-secondary) !important;
+}
+.ct-progress-track i,
+.ct-preview-row:nth-child(3) .ct-progress-track i {
+  background: var(--ct-ink);
+}
+.ct-tool-message svg,
+.ct-tool-bell svg {
+  color: var(--ct-ink);
+}
+
+/* Neutral hover: gentle elevation only, NO gradient halo. */
+.ct-public-landing
+  :is(
+    .ct-step-card,
+    .ct-value-card,
+    .ct-feature-card,
+    .ct-capability-row,
+    .ct-value-band-inner > div,
+    .ct-visual,
+    .ct-landing-float
+  ),
+.ct-auth-card,
+.ct-cta {
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.32s ease,
+    border-color 0.32s ease;
+}
+.ct-public-landing
+  :is(
+    .ct-step-card,
+    .ct-value-card,
+    .ct-feature-card,
+    .ct-capability-row,
+    .ct-value-band-inner > div
+  ):hover,
+.ct-auth-card:hover {
+  border-color: #cbd2df !important;
+  box-shadow: 0 12px 28px rgba(33, 48, 77, 0.085) !important;
+}
+.ct-public-landing
+  :is(
+    .ct-step-card,
+    .ct-value-card,
+    .ct-feature-card,
+    .ct-capability-row,
+    .ct-value-band-inner > div,
+    .ct-visual,
+    .ct-landing-float
+  )::after,
+.ct-public-landing .ct-cta-wrap::before,
+.ct-auth-card::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+/* White CTA panel, footer and auth pages, shared across current routes. */
+.ct-public-landing .ct-cta,
+.ct-cta,
+.ct-footer,
+.ct-public-landing .ct-footer,
+.ct-auth-card,
+.ct-portal-panel,
+.ct-portal-stat {
+  background: #fff !important;
+  background-image: none !important;
+  color: var(--ct-ink) !important;
+}
+.ct-cta {
+  border: 1px solid var(--ct-border);
+}
+.ct-cta h2,
+.ct-public-landing .ct-cta p,
+.ct-cta p,
+.ct-public-landing .ct-cta .ct-eyebrow {
+  color: var(--ct-ink) !important;
+}
+.ct-cta-orbit {
+  display: none !important;
+}
+.ct-footer {
+  border-top: 1px solid var(--ct-border) !important;
+  color: var(--ct-secondary) !important;
+}
+.ct-footer a,
+.ct-footer b,
+.ct-footer strong,
+.ct-footer h2,
+.ct-footer h3,
+.ct-footer .ct-brand-text strong,
+.ct-footer .ct-brand-text strong span {
+  color: var(--ct-ink) !important;
+}
+.ct-footer a:hover {
+  color: var(--ct-ink) !important;
+  text-decoration: underline;
+}
+.ct-auth-card {
+  border-color: var(--ct-border) !important;
+}
+.ct-auth-decoration {
+  background: #f7f8fa !important;
+  background-image: none !important;
+}
+.ct-registration-progress {
+  background: #f8f9fb !important;
+  border-color: var(--ct-border) !important;
+}
+.ct-field input:focus,
+.ct-field select:focus,
+.ct-field textarea:focus {
+  border-color: var(--ct-ink) !important;
+  box-shadow: 0 0 0 3px rgba(33, 48, 77, 0.1) !important;
+}
+.ct-form-between a,
+.ct-auth-switch a,
+.ct-text-link {
+  color: var(--ct-ink) !important;
+}
+.ct-progress-step.active .ct-progress-circle {
+  background: var(--ct-ink) !important;
+}
+.ct-portal-top {
+  border-bottom-color: var(--ct-border) !important;
+}
+.ct-portal-table th {
+  background: #f8f9fb !important;
+}
+.ct-portal-role,
+.ct-portal-actions button,
+.ct-portal-empty {
+  color: var(--ct-ink) !important;
+  background: #fff !important;
+  border-color: var(--ct-border) !important;
+}
+/* Keep meaningful success/error states in forms and tables unchanged. */
+@media (max-width: 940px) {
+  .ct-header-navigation {
+    background: #fff !important;
+    border-color: var(--ct-border) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-public-landing
+    :is(
+      .ct-step-card,
+      .ct-value-card,
+      .ct-feature-card,
+      .ct-capability-row,
+      .ct-value-band-inner > div
+    ) {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ================================================================
+   CONSULTTIME V5 — WHITE / TWILIGHT INDIGO / DEEP CRIMSON / YELLOW
+   All routes: sitewide button feedback, branded footer, and wordmark.
+   Important CTA base = crimson; ALL CTA hover = vibrant yellow;
+   pointer-press state = deeper yellow; NO gradient hover halos.
+   ================================================================ */
+:root {
+  --ct-page-bg: #ffffff;
+  --ct-surface: #ffffff;
+  --ct-ink: #21304d;
+  --ct-action: #9a111f;
+  --ct-action-hover: #9a111f;
+  --ct-hover-yellow: #ffe34d;
+  --ct-pressed-yellow: #e1b91d;
+  --ct-border: #e5e8ee;
+  --ct-secondary: #657086;
+}
+
+/* Match the existing React Brand: 'Consult' + <span>Time</span>. */
+.site-shell .ct-brand-new .ct-brand-text strong span,
+.site-shell .ct-brand-light .ct-brand-text strong span,
+.ct-auth-brand .ct-brand-new .ct-brand-text strong span {
+  color: #9a111f !important;
+  -webkit-text-fill-color: #9a111f !important;
+}
+
+/* Every standard primary/secondary action keeps its original resting
+   role colors; hovering or keyboard focus reveals one consistent yellow. */
+body .ct-btn,
+body .ct-header-join,
+body .ct-catalog-role-tab,
+body .ct-catalog-stage-filter button {
+  background-image: none !important;
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    color 0.28s ease,
+    box-shadow 0.28s ease,
+    transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) !important;
+}
+
+body .ct-btn:hover:not(:disabled),
+body .ct-btn:focus-visible:not(:disabled),
+body .ct-header .ct-header-join:hover:not(:disabled),
+body .ct-header .ct-header-join:focus-visible:not(:disabled),
+body .ct-new-hero .ct-landing-actions .ct-btn:hover:not(:disabled),
+body .ct-new-hero .ct-landing-actions .ct-btn:focus-visible:not(:disabled),
+body .ct-public-landing .ct-cta .ct-btn:hover:not(:disabled),
+body .ct-public-landing .ct-cta .ct-btn:focus-visible:not(:disabled),
+body .ct-catalog-role-tab:hover:not(:disabled),
+body .ct-catalog-role-tab:focus-visible:not(:disabled),
+body .ct-catalog-stage-filter button:hover:not(:disabled),
+body .ct-catalog-stage-filter button:focus-visible:not(:disabled) {
+  background: var(--ct-hover-yellow) !important;
+  background-image: none !important;
+  border-color: var(--ct-hover-yellow) !important;
+  color: var(--ct-ink) !important;
+  -webkit-text-fill-color: var(--ct-ink) !important;
+  box-shadow: 0 7px 18px rgba(33, 48, 77, 0.1) !important;
+  transform: translateY(-2px);
+}
+
+body .ct-btn:active:not(:disabled),
+body .ct-header .ct-header-join:active:not(:disabled),
+body .ct-new-hero .ct-landing-actions .ct-btn:active:not(:disabled),
+body .ct-public-landing .ct-cta .ct-btn:active:not(:disabled),
+body .ct-catalog-role-tab:active:not(:disabled),
+body .ct-catalog-stage-filter button:active:not(:disabled) {
+  background: var(--ct-pressed-yellow) !important;
+  background-image: none !important;
+  border-color: var(--ct-pressed-yellow) !important;
+  color: var(--ct-ink) !important;
+  -webkit-text-fill-color: var(--ct-ink) !important;
+  box-shadow: 0 2px 6px rgba(33, 48, 77, 0.11) !important;
+  transform: translateY(0) scale(0.985);
+  transition-duration: 0.09s !important;
+}
+body .ct-btn:focus-visible,
+body .ct-catalog-role-tab:focus-visible,
+body .ct-catalog-stage-filter button:focus-visible {
+  outline: 2px solid var(--ct-ink);
+  outline-offset: 3px;
+}
+
+/* About/Features: no decorative floating hero badges at any breakpoint.
+   Their meaningful page content/cards remain untouched. */
+.ct-landing-about .ct-landing-badges,
+.ct-landing-features .ct-landing-badges {
+  display: none !important;
+}
+.ct-public-landing .ct-landing-stage.ct-landing-about,
+.ct-public-landing .ct-landing-stage.ct-landing-features {
+  isolation: isolate;
+}
+
+/* Interactive React Bits DotGrid: white canvas, subtle indigo dots that
+   gently respond in crimson. Never cover links, inputs, or headings. */
+.ct-landing-stage.ct-new-hero > .ct-new-dotgrid,
+.ct-new-hero .ct-new-dotgrid {
+  opacity: 0.72 !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+.ct-landing-stage.ct-new-hero > .ct-new-hero-copy,
+.ct-landing-stage.ct-new-hero > .ct-editorial-decor,
+.ct-landing-stage.ct-new-hero > .ct-landing-trust {
+  position: relative;
+  z-index: 2;
+}
+/* The illustration collage must retain its original absolute positioning. */
+.ct-landing-stage.ct-new-hero > .ct-editorial-decor {
+  position: absolute;
+}
+
+/* Sitewide footer — the rest of the site stays pure white. */
+body .ct-footer,
+body .ct-public-landing .ct-footer {
+  background: #21304d !important;
+  background-image: none !important;
+  border-top: 1px solid #21304d !important;
+  color: #e5eaf3 !important;
+}
+body .ct-footer .ct-footer-intro > p,
+body .ct-footer .ct-footer-col > span,
+body .ct-footer .ct-footer-col a,
+body .ct-footer .ct-footer-campus,
+body .ct-footer .ct-footer-bottom,
+body .ct-footer .ct-footer-bottom span {
+  color: #e5eaf3 !important;
+}
+body .ct-footer .ct-footer-col h3,
+body .ct-footer .ct-footer-col strong,
+body .ct-footer .ct-footer-intro h2,
+body .ct-footer .ct-footer-intro h3 {
+  color: #ffffff !important;
+}
+body .ct-footer .ct-footer-col a {
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+body .ct-footer .ct-footer-col a:hover,
+body .ct-footer .ct-footer-col a:focus-visible {
+  color: #ffe34d !important;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+body .ct-footer .ct-footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.22) !important;
+}
+/* The white wordmark chip keeps the exact Deep Crimson 'Time' readable
+   against the dark blue footer (red directly on blue has poor contrast). */
+body .ct-footer .ct-brand.ct-brand-new {
+  background: #fff;
+  border-radius: 11px;
+  padding: 7px 12px 7px 7px;
+  width: fit-content;
+}
+body .ct-footer .ct-brand-new .ct-brand-text strong {
+  color: #21304d !important;
+  -webkit-text-fill-color: #21304d !important;
+}
+body .ct-footer .ct-brand-new .ct-brand-text strong span {
+  color: #9a111f !important;
+  -webkit-text-fill-color: #9a111f !important;
+}
+
+/* Keep all cards calm: a simple border/shadow, never a gradient halo. */
+.ct-public-landing
+  :is(
+    .ct-step-card,
+    .ct-value-card,
+    .ct-feature-card,
+    .ct-capability-row,
+    .ct-value-band-inner > div
+  )::before,
+.ct-public-landing
+  :is(
+    .ct-step-card,
+    .ct-value-card,
+    .ct-feature-card,
+    .ct-capability-row,
+    .ct-value-band-inner > div
+  )::after {
+  background-image: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .ct-btn,
+  body .ct-header-join,
+  body .ct-catalog-role-tab,
+  body .ct-catalog-stage-filter button {
+    transition: none !important;
+  }
+  body .ct-btn:hover,
+  body .ct-btn:active,
+  body .ct-catalog-role-tab:hover,
+  body .ct-catalog-role-tab:active {
+    transform: none !important;
+  }
+}
+
+/* ==================================================================
+   CONSULTTIME V6 — CLAYMORPHISM + FOLDTEXT + BUTTON PRESS / RECOIL
+   White canvas, twilight indigo text, crimson primary, yellow secondary.
+   These rules override V5's all-buttons-turn-yellow treatment.
+   ================================================================== */
+:root {
+  --ct-primary-rest: #9a111f;
+  --ct-primary-hover: #b41d2e;
+  --ct-primary-pressed: #76101c;
+  --ct-secondary-hover: #ffe34d;
+  --ct-secondary-pressed: #dfb919;
+}
+
+/* FoldText is only inside the three shared public hero h1 headings.
+   Keep the existing big font, its wrapping behavior, and indigo color. */
+.ct-public-landing .ct-new-hero .ct-landing-content h1 .ct-fold-headline {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  letter-spacing: inherit;
+  line-height: 1.04;
+  max-width: 100%;
+  vertical-align: top;
+}
+.ct-public-landing
+  .ct-new-hero
+  .ct-landing-content
+  h1
+  .ct-landing-accent
+  .ct-fold-accent {
+  font-size: inherit;
+  line-height: 1.1;
+}
+.ct-public-landing .ct-new-hero .ct-landing-content h1 .fold-text-word {
+  white-space: nowrap;
+}
+
+/* Clay is a 3D material treatment, not a floating animation.  The
+   four illustrations still enter once through AnimatedContent. */
+.ct-public-landing .ct-landing-home .ct-editorial-decor {
+  perspective: 1250px;
+  pointer-events: none;
+}
+.ct-public-landing .ct-landing-home .ct-editorial-decor .ct-visual-wrap,
+.ct-public-landing .ct-landing-home .ct-editorial-decor .ct-visual {
+  pointer-events: none;
+}
+.ct-public-landing .ct-landing-home .ct-visual-note .ct-paper-back {
+  background: #eff1f9 !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 28px !important;
+  transform: rotate(-12deg) !important;
+  box-shadow:
+    8px 14px 0 #dfe3ef,
+    10px 23px 24px rgba(33, 48, 77, 0.17),
+    inset 3px 4px 7px rgba(255, 255, 255, 0.95),
+    inset -5px -7px 10px rgba(126, 139, 175, 0.16) !important;
+}
+.ct-public-landing .ct-landing-home .ct-note-paper {
+  background: #fff2ba !important;
+  border: 2px solid #fff9de !important;
+  border-radius: 25px !important;
+  transform: rotate(6deg) !important;
+  box-shadow:
+    7px 10px 0 #e2ca7f,
+    13px 22px 26px rgba(65, 58, 54, 0.2),
+    inset 4px 5px 10px rgba(255, 255, 255, 0.85),
+    inset -6px -7px 10px rgba(180, 146, 63, 0.13) !important;
+}
+.ct-public-landing .ct-landing-home .ct-note-pin {
+  background: #9a111f !important;
+  border: 3px solid #efb2b9 !important;
+  width: 16px;
+  height: 16px;
+  box-shadow:
+    2px 4px 0 #76101c,
+    4px 7px 8px rgba(33, 48, 77, 0.22),
+    inset 2px 2px 3px rgba(255, 255, 255, 0.55) !important;
+}
+.ct-public-landing .ct-landing-home .ct-note-tile {
+  border: 5px solid #f3f5fc !important;
+  border-radius: 22px !important;
+  background: #21304d !important;
+  color: #fff !important;
+  box-shadow:
+    0 8px 0 #16223b,
+    5px 18px 25px rgba(33, 48, 77, 0.24),
+    inset 3px 4px 7px rgba(255, 255, 255, 0.28),
+    inset -4px -5px 9px rgba(0, 0, 0, 0.14) !important;
+}
+.ct-public-landing .ct-landing-home .ct-reminder-paper-back {
+  background: #e9edf6 !important;
+  border: 2px solid #fff !important;
+  border-radius: 27px !important;
+  box-shadow:
+    6px 9px 0 #dce2ee,
+    9px 21px 25px rgba(33, 48, 77, 0.16),
+    inset 3px 4px 7px rgba(255, 255, 255, 0.95) !important;
+}
+.ct-public-landing .ct-landing-home .ct-reminder-paper {
+  background: #f9fbff !important;
+  border: 2px solid #fff !important;
+  border-radius: 27px !important;
+  box-shadow:
+    7px 10px 0 #dfe5f0,
+    13px 23px 28px rgba(33, 48, 77, 0.18),
+    inset 4px 5px 10px #fff,
+    inset -5px -7px 11px rgba(116, 137, 172, 0.11) !important;
+}
+.ct-public-landing .ct-landing-home .ct-clock-tile {
+  background: #f6f8fe !important;
+  color: #9a111f !important;
+  border: 4px solid #ffffff !important;
+  border-radius: 24px !important;
+  box-shadow:
+    0 8px 0 #d7deec,
+    7px 17px 23px rgba(33, 48, 77, 0.2),
+    inset 3px 4px 8px #fff,
+    inset -4px -5px 7px rgba(116, 137, 172, 0.12) !important;
+}
+.ct-public-landing .ct-landing-home .ct-visual-tasks,
+.ct-public-landing .ct-landing-home .ct-visual-tools {
+  background: #f7f9fe !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 26px !important;
+  box-shadow:
+    0 12px 0 #dce3f0,
+    9px 25px 27px rgba(33, 48, 77, 0.19),
+    inset 5px 5px 12px rgba(255, 255, 255, 0.98),
+    inset -7px -8px 12px rgba(144, 159, 188, 0.13) !important;
+}
+.ct-public-landing .ct-landing-home .ct-folder-tab {
+  background: #e6ebf5 !important;
+  border: 2px solid #fff !important;
+  border-bottom: 0 !important;
+  border-radius: 14px 14px 0 0 !important;
+}
+.ct-public-landing .ct-landing-home .ct-preview-row,
+.ct-public-landing .ct-landing-home .ct-tool-tile {
+  background: #ffffff !important;
+  border: 1px solid #f6f7fb !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 4px 0 #dce3ee,
+    3px 9px 10px rgba(33, 48, 77, 0.1),
+    inset 2px 3px 6px #fff,
+    inset -2px -3px 5px rgba(154, 173, 194, 0.1) !important;
+}
+.ct-public-landing .ct-landing-home .ct-preview-symbol {
+  border-radius: 11px;
+  box-shadow:
+    inset 2px 2px 4px rgba(255, 255, 255, 0.95),
+    inset -2px -3px 5px rgba(33, 48, 77, 0.12),
+    0 3px 0 rgba(33, 48, 77, 0.08);
+}
+/* Stay still after entry — the 3D effect is visual depth only. */
+.ct-public-landing .ct-landing-home .ct-editorial-decor .ct-visual:hover {
+  transform: none !important;
+}
+
+/* General-purpose clay buttons: solid colors only (no gradients).
+   Release uses an overshooting spring curve for a tiny recoil effect. */
+body .ct-btn,
+body .ct-header .ct-header-join,
+body .ct-catalog-role-tab,
+body .ct-catalog-stage-filter button {
+  background-image: none !important;
+  border-radius: 13px;
+  border-width: 1px;
+  transition:
+    transform 0.43s cubic-bezier(0.2, 1.65, 0.35, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.24s ease,
+    color 0.2s ease !important;
+  will-change: transform;
+  transform: translateY(0) scale(1);
+}
+body .ct-btn:not(:disabled),
+body .ct-header .ct-header-join:not(:disabled) {
+  box-shadow:
+    0 4px 0 #d9deea,
+    0 9px 16px rgba(33, 48, 77, 0.1),
+    inset 0 2px 4px rgba(255, 255, 255, 0.85) !important;
+}
+body .ct-btn:not(:disabled):hover,
+body .ct-header .ct-header-join:not(:disabled):hover {
+  transform: translateY(-2px) scale(1.015);
+}
+body .ct-btn:not(:disabled):active,
+body .ct-header .ct-header-join:not(:disabled):active,
+body .ct-catalog-role-tab:not(:disabled):active,
+body .ct-catalog-stage-filter button:not(:disabled):active {
+  transform: translateY(3px) scale(0.965) !important;
+  transition-duration: 0.08s !important;
+}
+
+/* Primary buttons ALWAYS stay in the red family, including :hover and
+   :active; V5 yellow-on-all rule is explicitly superseded here. */
+body .ct-btn.ct-btn-primary:not(:disabled),
+body .ct-btn.ct-btn-light:not(:disabled),
+body .ct-header .ct-header-join:not(:disabled),
+body .ct-new-hero .ct-landing-actions .ct-btn.ct-btn-primary:not(:disabled),
+body .ct-public-landing .ct-cta .ct-btn.ct-btn-light:not(:disabled) {
+  background: var(--ct-primary-rest) !important;
+  border-color: var(--ct-primary-rest) !important;
+  color: white !important;
+  -webkit-text-fill-color: white !important;
+  box-shadow:
+    0 5px 0 #6c0b16,
+    0 12px 18px rgba(154, 17, 31, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 0.24),
+    inset 0 -3px 4px rgba(56, 0, 8, 0.13) !important;
+}
+body .ct-btn.ct-btn-primary:is(:hover, :focus-visible):not(:disabled),
+body .ct-btn.ct-btn-light:is(:hover, :focus-visible):not(:disabled),
+body .ct-header .ct-header-join:is(:hover, :focus-visible):not(:disabled),
+body
+  .ct-new-hero
+  .ct-landing-actions
+  .ct-btn.ct-btn-primary:is(:hover, :focus-visible):not(:disabled),
+body
+  .ct-public-landing
+  .ct-cta
+  .ct-btn.ct-btn-light:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--ct-primary-hover) !important;
+  border-color: var(--ct-primary-hover) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow:
+    0 6px 0 #7a101d,
+    0 13px 19px rgba(154, 17, 31, 0.25),
+    inset 0 2px 4px rgba(255, 255, 255, 0.25) !important;
+}
+body .ct-btn.ct-btn-primary:active:not(:disabled),
+body .ct-btn.ct-btn-light:active:not(:disabled),
+body .ct-header .ct-header-join:active:not(:disabled),
+body
+  .ct-new-hero
+  .ct-landing-actions
+  .ct-btn.ct-btn-primary:active:not(:disabled),
+body .ct-public-landing .ct-cta .ct-btn.ct-btn-light:active:not(:disabled) {
+  background: var(--ct-primary-pressed) !important;
+  border-color: var(--ct-primary-pressed) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow:
+    0 2px 0 #4d0a12,
+    0 4px 7px rgba(154, 17, 31, 0.16),
+    inset 0 3px 7px rgba(46, 0, 7, 0.28) !important;
+}
+
+/* Secondary buttons: white at rest, bright yellow on hover/focus,
+   dark yellow on press, then a springy return. */
+body .ct-btn.ct-btn-outline:not(:disabled),
+body .ct-btn.ct-btn-glass:not(:disabled),
+body .ct-new-hero .ct-landing-actions .ct-btn.ct-btn-outline:not(:disabled),
+body .ct-public-landing .ct-cta .ct-btn.ct-btn-glass:not(:disabled) {
+  background: #fff !important;
+  border-color: #d3d9e3 !important;
+  color: var(--ct-ink) !important;
+  -webkit-text-fill-color: var(--ct-ink) !important;
+  box-shadow:
+    0 4px 0 #d9deea,
+    0 9px 16px rgba(33, 48, 77, 0.09),
+    inset 0 2px 4px #fff !important;
+}
+body .ct-btn.ct-btn-outline:is(:hover, :focus-visible):not(:disabled),
+body .ct-btn.ct-btn-glass:is(:hover, :focus-visible):not(:disabled),
+body
+  .ct-new-hero
+  .ct-landing-actions
+  .ct-btn.ct-btn-outline:is(:hover, :focus-visible):not(:disabled),
+body
+  .ct-public-landing
+  .ct-cta
+  .ct-btn.ct-btn-glass:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--ct-secondary-hover) !important;
+  border-color: var(--ct-secondary-hover) !important;
+  color: var(--ct-ink) !important;
+  -webkit-text-fill-color: var(--ct-ink) !important;
+  box-shadow:
+    0 5px 0 #d6aa18,
+    0 12px 17px rgba(33, 48, 77, 0.11),
+    inset 0 2px 4px rgba(255, 255, 255, 0.68) !important;
+}
+body .ct-btn.ct-btn-outline:active:not(:disabled),
+body .ct-btn.ct-btn-glass:active:not(:disabled),
+body
+  .ct-new-hero
+  .ct-landing-actions
+  .ct-btn.ct-btn-outline:active:not(:disabled),
+body .ct-public-landing .ct-cta .ct-btn.ct-btn-glass:active:not(:disabled) {
+  background: var(--ct-secondary-pressed) !important;
+  border-color: var(--ct-secondary-pressed) !important;
+  color: var(--ct-ink) !important;
+  -webkit-text-fill-color: var(--ct-ink) !important;
+  box-shadow:
+    0 2px 0 #ab8914,
+    0 4px 8px rgba(33, 48, 77, 0.11),
+    inset 0 3px 6px rgba(106, 87, 0, 0.13) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .ct-btn,
+  body .ct-header .ct-header-join,
+  body .ct-catalog-role-tab,
+  body .ct-catalog-stage-filter button {
+    transition: none !important;
+    transform: none !important;
+  }
+  body .ct-btn:not(:disabled):hover,
+  body .ct-btn:not(:disabled):active,
+  body .ct-header .ct-header-join:not(:disabled):hover,
+  body .ct-header .ct-header-join:not(:disabled):active {
+    transform: none !important;
+  }
+}
+
+/* ===================================================================
+   CONSULTTIME V7 — ROUNDED UI DESIGN LANGUAGE
+   Source baseline: ConsultTime V6 (clay buttons + FoldText).
+   Changes presentation only; the existing routes, click handlers,
+   button colors, animations, and auth/backend behavior stay unchanged.
+   =================================================================== */
+:root {
+  --ct-radius-nav: 24px;
+  --ct-radius-button: 18px;
+  --ct-radius-control: 16px;
+}
+
+/* Floating, softly rounded topbar on ALL pages.
+   Keep overflow visible so the mobile navigation menu isn't clipped. */
+header.ct-header,
+.ct-public-landing > header.ct-header,
+.ct-public-landing > header.ct-header.scrolled,
+header.ct-header.scrolled {
+  position: sticky !important;
+  top: 12px !important;
+  width: min(calc(100% - 36px), 1760px) !important;
+  height: 78px;
+  margin: 12px auto 0 !important;
+  border: 1px solid #e5e8ee !important;
+  border-radius: var(--ct-radius-nav) !important;
+  background: #fff !important;
+  background-image: none !important;
+  box-shadow: 0 8px 24px rgba(33, 48, 77, 0.065) !important;
+  overflow: visible;
+  isolation: isolate;
+  transition:
+    transform 0.32s cubic-bezier(0.24, 0.7, 0.24, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+header.ct-header.scrolled,
+.ct-public-landing > header.ct-header.scrolled {
+  box-shadow: 0 12px 30px rgba(33, 48, 77, 0.11) !important;
+  border-color: #d8deea !important;
+}
+
+/* Preserve the original scroll-to-hide behavior with extra top offset. */
+header.ct-header.ct-header-hidden {
+  transform: translate3d(0, calc(-100% - 20px), 0);
+}
+
+/* Keep navigation centered as in the existing design. */
+header.ct-header .ct-header-inner {
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* Gently rounded clay buttons. V6's red/yellow states and spring recoil
+   remain in effect because only border radius changes here. */
+body .ct-btn,
+body .ct-header .ct-header-join,
+body .ct-catalog-role-tab,
+body .ct-catalog-stage-filter button,
+body .ct-portal-actions button,
+body .ct-auth-page button[type="submit"] {
+  border-radius: var(--ct-radius-button) !important;
+}
+body .ct-header .ct-header-join {
+  border-radius: var(--ct-radius-control) !important;
+}
+body .ct-menu-toggle {
+  border-radius: 15px !important;
+}
+
+/* A rounded dropdown that reads as part of the floating navbar. */
+@media (max-width: 940px) {
+  header.ct-header,
+  .ct-public-landing > header.ct-header,
+  .ct-public-landing > header.ct-header.scrolled,
+  header.ct-header.scrolled {
+    width: calc(100% - 20px) !important;
+    height: 70px;
+    top: 10px !important;
+    margin: 10px auto 0 !important;
+    border-radius: 19px !important;
+  }
+  header.ct-header .ct-header-navigation {
+    top: calc(100% + 9px);
+    left: 0;
+    right: 0;
+    border-radius: 18px !important;
+    border: 1px solid #e5e8ee !important;
+    background: #fff !important;
+    box-shadow: 0 14px 30px rgba(33, 48, 77, 0.12);
+  }
+}
+
+@media (max-width: 480px) {
+  header.ct-header,
+  .ct-public-landing > header.ct-header,
+  .ct-public-landing > header.ct-header.scrolled,
+  header.ct-header.scrolled {
+    border-radius: 16px !important;
+  }
+  body .ct-btn,
+  body .ct-header .ct-header-join {
+    border-radius: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.ct-header,
+  .ct-public-landing > header.ct-header,
+  .ct-public-landing > header.ct-header.scrolled,
+  header.ct-header.scrolled {
+    transition: none !important;
+  }
+}
+
+/* ConsultTime V8 — public-page typography, compact filtering and auth contrast.
+   This file is appended after V7, overriding old palette remnants safely.
+   Behavioral filters, routes, OTP, registration and API logic are unchanged. */
+
+/* Remove nonfunctional micro-headings above real titles on all public pages. */
+.ct-public-landing .ct-eyebrow,
+.ct-public-landing .ct-landing-eyebrow,
+.ct-features-page .ct-catalog-group-copy > .ct-eyebrow,
+.ct-showcase-kicker,
+.ct-auth-decoration-top,
+.ct-portal-page .ct-eyebrow,
+.ct-inner-page > .ct-eyebrow {
+  display: none !important;
+}
+
+/* The landing/section headings need no spacer where eyebrow labels were. */
+.ct-public-landing .ct-section-heading h2,
+.ct-features-page .ct-catalog-heading h2,
+.ct-features-page .ct-catalog-group-copy h3 {
+  margin-top: 0 !important;
+}
+
+/* Features: one compact, visually light toolbar, preserving all search,
+   availability, role, result count and reset interactions. */
+.ct-features-page .ct-feature-filter-wrap.ct-feature-filter-compact {
+  padding: 16px 18px !important;
+  border: 1px solid #e4e8ef !important;
+  background: #fff !important;
+  border-radius: 22px !important;
+  box-shadow: 0 5px 20px rgba(33, 48, 77, 0.035) !important;
+  display: grid;
+  gap: 13px;
+}
+.ct-features-page .ct-compact-filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ct-features-page .ct-compact-filter-toolbar .ct-catalog-search {
+  width: auto !important;
+  flex: 1 1 260px;
+  max-width: none;
+  min-width: 160px;
+  height: 43px;
+  border: 1px solid #e0e5ec !important;
+  background: #fff !important;
+  color: #57657c !important;
+  border-radius: 14px !important;
+}
+.ct-features-page .ct-compact-filter-toolbar .ct-catalog-search:focus-within {
+  border-color: #21304d !important;
+  box-shadow: 0 0 0 3px rgba(33, 48, 77, 0.09);
+}
+.ct-features-page .ct-catalog-search input {
+  color: #21304d !important;
+  font-size: 13px !important;
+}
+.ct-features-page .ct-compact-status-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 0 11px 0 15px;
+  border: 1px solid #e0e5ec;
+  border-radius: 14px;
+  background: #fff;
+  color: #21304d;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ct-features-page .ct-compact-status-select select {
+  min-height: 39px;
+  padding: 0 7px;
+  border: 0;
+  background: transparent;
+  color: #21304d;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 150px;
+  cursor: pointer;
+}
+.ct-features-page .ct-compact-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 13px;
+  min-height: 43px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #21304d;
+  font-size: 12px;
+  font-weight: 750;
+  transition: background-color 0.2s ease;
+}
+.ct-features-page .ct-compact-reset:not(:disabled):hover {
+  background: #f0f3f8;
+}
+.ct-features-page .ct-compact-reset:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+.ct-features-page .ct-compact-role-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid #eef0f4;
+  padding-top: 12px;
+}
+.ct-features-page .ct-compact-role-label {
+  color: #657086;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ct-features-page .ct-compact-role-row .ct-catalog-role-tabs {
+  display: flex !important;
+  flex-wrap: wrap;
+  flex: 1;
+  gap: 7px !important;
+  min-width: 0;
+}
+.ct-features-page .ct-compact-role-row .ct-catalog-role-tab,
+body .ct-features-page .ct-compact-role-row .ct-catalog-role-tab {
+  display: inline-flex;
+  width: auto;
+  min-height: 36px !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  font-weight: 650;
+  gap: 7px;
+  border-radius: 12px !important;
+  border: 1px solid #e1e6ed !important;
+  background: #fff !important;
+  color: #21304d !important;
+  box-shadow: none !important;
+  transform: none;
+}
+.ct-features-page .ct-compact-role-row .ct-catalog-role-tab:hover,
+body .ct-features-page .ct-compact-role-row .ct-catalog-role-tab:hover {
+  background: #f5f7fb !important;
+  border-color: #aab8ca !important;
+}
+.ct-features-page .ct-compact-role-row .ct-catalog-role-tab.active,
+body .ct-features-page .ct-compact-role-row .ct-catalog-role-tab.active {
+  color: #fff !important;
+  background: #21304d !important;
+  border-color: #21304d !important;
+  box-shadow: none !important;
+}
+.ct-features-page .ct-compact-result-count {
+  font-size: 12px;
+  color: #657086;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+/* Authentication: consistent midnight-blue left panel + readable white copy.
+   Important override: V4-V7 set this panel to #f7f8fa !important. */
+body .ct-auth-page {
+  background: #fff !important;
+  background-image: none !important;
+}
+body .ct-auth-page::before,
+body .ct-auth-page::after {
+  display: none !important;
+}
+body .ct-auth-card {
+  border-color: #e3e8f0 !important;
+  box-shadow: 0 17px 50px rgba(33, 48, 77, 0.07) !important;
+}
+body .ct-auth-page .ct-auth-decoration,
+body .ct-signup-step-two .ct-auth-decoration {
+  background: #21304d !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+body .ct-auth-page .ct-auth-decoration h2,
+body .ct-auth-page .ct-auth-decoration p,
+body .ct-auth-page .ct-auth-decoration-bottom,
+body .ct-auth-page .ct-auth-decoration-top,
+body .ct-auth-page .ct-auth-decoration-icon,
+body .ct-auth-page .ct-auth-decoration svg {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+body .ct-auth-page .ct-auth-decoration h2 {
+  font-weight: 800;
+}
+body .ct-auth-page .ct-auth-decoration p {
+  opacity: 0.92;
+}
+body .ct-auth-page .ct-auth-decoration-bottom {
+  opacity: 0.88;
+}
+body .ct-auth-page .ct-auth-decoration-icon {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+body .ct-auth-page .ct-auth-decoration::before,
+body .ct-auth-page .ct-auth-decoration::after {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Loading feedback for existing async Sign In / Sign Up submission states.
+   These forms disable submit only while busy; spinner uses actual busy state. */
+.ct-auth-form button.ct-btn[type="submit"]:disabled {
+  cursor: progress;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0.85;
+}
+.ct-auth-form button.ct-btn[type="submit"]:disabled::after {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: ct-loading-spin 0.65s linear infinite;
+  flex: none;
+}
+@keyframes ct-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .ct-features-page .ct-feature-filter-wrap.ct-feature-filter-compact {
+    padding: 14px !important;
+  }
+  .ct-features-page .ct-compact-status-select {
+    flex: 1 1 150px;
+  }
+  .ct-features-page .ct-compact-reset {
+    margin-left: auto;
+  }
+  .ct-features-page .ct-compact-result-count {
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-auth-form button.ct-btn[type="submit"]:disabled::after {
+    animation: none;
+  }
+  .ct-features-page .ct-compact-reset {
+    transition: none;
   }
 }

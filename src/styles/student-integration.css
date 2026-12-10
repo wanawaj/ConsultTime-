@@ -1,0 +1,37 @@
+/* ConsultTime student portal integration, limited to the student workspace. */
+.site-main.is-student-portal {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+.site-shell:has(.site-main.is-student-portal) {
+  background: #fff;
+}
+.csd-app {
+  --ct-student-indigo: #21304d;
+  --ct-student-crimson: #9a111f;
+  background: #fff;
+}
+.csd-app .csd-primary-button,
+.csd-app .csd-danger-button {
+  background: #9a111f;
+  border-color: #9a111f;
+  color: #fff;
+}
+.csd-app .csd-primary-button:hover:not(:disabled),
+.csd-app .csd-danger-button:hover:not(:disabled) {
+  background: #b31b2a;
+  border-color: #b31b2a;
+}
+.csd-app :where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #9a111f;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .csd-app *, .csd-app *::before, .csd-app *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

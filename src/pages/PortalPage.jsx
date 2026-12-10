@@ -4,6 +4,9 @@ import { api } from "../services/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import Icon from "../components/Icon.jsx";
 import SelectField from "../components/SelectField.jsx";
+import StudentDashboard from "./StudentDashboard.jsx";
+import FacultyDashboard from "./FacultyDashboard.jsx";
+import AdminDashboard from "./AdminDashboard.jsx";
 
 const niceDate = (value) => {
   if (!value) return "—";
@@ -126,6 +129,59 @@ export default function PortalPage() {
       </div>
     );
   const isStudent = user.role === "student";
+  if (isStudent) {
+    return (
+      <StudentDashboard
+        user={user}
+        faculty={faculty}
+        appointments={appointments}
+        facultyId={facultyId}
+        setFacultyId={setFacultyId}
+        date={date}
+        setDate={setDate}
+        time={time}
+        setTime={setTime}
+        topic={topic}
+        setTopic={setTopic}
+        notes={notes}
+        setNotes={setNotes}
+        days={days}
+        times={times}
+        busy={busy}
+        message={message}
+        error={error}
+        createRequest={createRequest}
+        changeStatus={changeStatus}
+        refresh={refresh}
+      />
+    );
+  }
+  if (user.role === "faculty") {
+    return (
+      <FacultyDashboard
+        user={user}
+        appointments={appointments}
+        busy={busy}
+        message={message}
+        error={error}
+        changeStatus={changeStatus}
+        refresh={refresh}
+      />
+    );
+  }
+  if (user.role === "admin") {
+    return (
+      <AdminDashboard
+        user={user}
+        appointments={appointments}
+        summary={summary}
+        error={error}
+        message={message}
+        busy={busy}
+        refresh={refresh}
+      />
+    );
+  }
   const openRequests = appointments.filter(
     (a) => a.status === "Pending",
   ).length;
