@@ -1,0 +1,836 @@
+/* ConsultTime V22 — cinematic glass authentication pages.
+   Inspired by the supplied two-sided sliding sign-in/sign-up reference.
+   Strictly scoped to public auth routes; no form logic, APIs or dashboards. */
+
+.ct-public-landing.ctg-auth-route {
+  --ct-auth-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  background: #090706;
+}
+
+.ct-public-landing.ctg-auth-route > .site-main,
+.ct-public-landing.ctg-auth-route .site-main {
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #090706 !important;
+  overflow: visible !important;
+  isolation: isolate;
+}
+
+/* The original Home/About/Features navigation, unchanged in structure. */
+.ct-public-landing.ctg-auth-route .ctg-topbar.ctg-topbar--inner {
+  position: absolute !important;
+  z-index: 90 !important;
+  top: 18px !important;
+  left: 50% !important;
+  width: calc(100% - 44px) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
+}
+.ct-public-landing.ctg-auth-route .ctg-topbar .ctg-nav {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.ct-public-landing.ctg-auth-route .ctg-topbar .ctg-brand-name {
+  color: #fff !important;
+}
+.ct-public-landing.ctg-auth-route .ctg-topbar .ctg-brand-orange {
+  color: #ff944f !important;
+}
+.ct-public-landing.ctg-auth-route .ctg-topbar .ctg-brandmark-v7 {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+.ct-public-landing.ctg-auth-route .ctg-topbar .ctg-nav-links {
+  background: rgba(33, 28, 28, 0.33) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(130%) !important;
+  backdrop-filter: blur(20px) saturate(130%) !important;
+}
+.ct-public-landing.ctg-auth-route .ctg-topbar .ctg-nav-cta {
+  color: #fff !important;
+  background: rgba(46, 38, 35, 0.31) !important;
+  border: 1px solid rgba(255, 255, 255, 0.23) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(130%) !important;
+  backdrop-filter: blur(20px) saturate(130%) !important;
+}
+.ct-public-landing.ctg-auth-route .ctg-topbar .ctg-nav-cta:hover {
+  background: rgba(232, 80, 2, 0.26) !important;
+  box-shadow: 0 0 24px rgba(255, 129, 56, 0.3) !important;
+}
+
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v22 {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 27px;
+  width: 100%;
+  min-height: 100svh;
+  height: auto;
+  margin: 0;
+  padding: clamp(134px, 15vh, 182px) clamp(20px, 4vw, 72px) clamp(78px, 9vh, 120px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 47% 80% at 90% 24%, rgba(251, 143, 53, 0.37), transparent 78%),
+    radial-gradient(ellipse 31% 47% at 64% 88%, rgba(223, 78, 12, 0.24), transparent 78%),
+    linear-gradient(105deg, #0e0808 0%, #1e100d 26%, #4e210e 56%, #ac4913 82%, #ef832c 100%);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v22::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: -13vw;
+  bottom: -25vw;
+  width: min(84vw, 920px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  background: transparent;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v22::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: -31vw;
+  right: -17vw;
+  width: min(76vw, 950px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  background: transparent;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-orb {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-orb--left {
+  width: 420px;
+  height: 420px;
+  left: -180px;
+  top: 13%;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-orb--right {
+  width: 550px;
+  height: 550px;
+  right: -290px;
+  bottom: 4%;
+}
+
+/* The video alternates the left/right panes. Signup keeps its intro left;
+   signin moves the same intro to the right — no fake social login buttons. */
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card.wide {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: stretch;
+  width: min(100%, 1090px);
+  min-height: 564px;
+  overflow: hidden;
+  border-radius: 29px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: linear-gradient(123deg, rgba(28, 18, 16, 0.74), rgba(35, 20, 15, 0.44));
+  -webkit-backdrop-filter: blur(27px) saturate(140%);
+  backdrop-filter: blur(27px) saturate(140%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.12),
+    0 35px 92px rgba(13, 6, 5, 0.35),
+    0 9px 26px rgba(0, 0, 0, 0.16);
+  animation: ct-auth-v22-card-in 0.88s var(--ct-auth-ease) 0.04s both;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card.wide {
+  width: min(100%, 1170px);
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 560px;
+  padding: clamp(30px, 4vw, 54px);
+  overflow: hidden;
+  border-right: 1px solid rgba(255, 255, 255, 0.13);
+  background:
+    radial-gradient(ellipse 100% 80% at 96% 91%, rgba(242, 116, 33, 0.28), transparent 75%),
+    linear-gradient(136deg, rgba(255, 255, 255, 0.095), rgba(255, 255, 255, 0.035) 58%, rgba(0, 0, 0, 0.12));
+  color: #fff;
+  animation: ct-auth-v22-side-from-left 0.82s var(--ct-auth-ease) both;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration::before,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration::after {
+  display: none;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card--login .ct-auth-decoration {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 560px;
+  border-right: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.13);
+  background:
+    radial-gradient(ellipse 110% 85% at 0% 90%, rgba(247, 127, 43, 0.32), transparent 78%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.095), rgba(255, 255, 255, 0.025) 58%, rgba(0, 0, 0, 0.11));
+  animation-name: ct-auth-v22-side-from-right;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration-top {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.77);
+  font-size: 10px;
+  font-weight: 710;
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff8e45;
+  box-shadow: 0 0 0 5px rgba(255, 138, 66, 0.1), 0 0 20px rgba(255, 125, 50, 0.5);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-side-message {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 390px;
+  margin: auto 0;
+  padding: 55px 0 51px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-side-index {
+  display: block;
+  margin-bottom: 17px;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.2em;
+  font-size: 9px;
+  font-weight: 660;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration h2 {
+  margin: 0 0 20px;
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 520;
+  font-size: clamp(34px, 3.3vw, 53px);
+  line-height: 1.08;
+  letter-spacing: -0.071em;
+  text-wrap: balance;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration p {
+  max-width: 32ch;
+  margin: 0 0 28px;
+  color: rgba(255, 255, 255, 0.73);
+  font-size: 13px;
+  line-height: 1.85;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-switch {
+  position: relative;
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px;
+  min-width: 175px;
+  min-height: 51px;
+  padding: 5px 5px 5px 21px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.27);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.13);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 650;
+  transition: background 0.28s ease, border-color 0.28s ease, transform 0.33s var(--ct-auth-ease), box-shadow 0.28s ease;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-switch:hover {
+  color: #fff;
+  transform: translateY(-3px);
+  background: rgba(239, 118, 37, 0.24);
+  border-color: rgba(255, 186, 136, 0.57);
+  box-shadow: 0 10px 32px rgba(243, 111, 35, 0.18);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-switch-arrow {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 17px;
+  transition: transform 0.35s var(--ct-auth-ease), background 0.25s;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-switch:hover .ct-auth-v22-switch-arrow {
+  transform: rotate(45deg);
+  background: rgba(244, 128, 56, 0.5);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  letter-spacing: 0.055em;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-signal {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  background: #f58236;
+  border-radius: 50%;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-arc {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: 290px;
+  height: 290px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 50%;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-arc--one {
+  right: -132px;
+  top: -184px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-arc--two {
+  left: -183px;
+  bottom: -207px;
+  width: 370px;
+  height: 370px;
+}
+
+/* Form side: same content and validation as before, but the visual rhythm
+   matches our landing-page glass panels. */
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-content {
+  position: relative;
+  z-index: 3;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: clamp(28px, 3.7vw, 57px) clamp(25px, 4vw, 62px) 25px;
+  background: linear-gradient(118deg, rgba(12, 9, 9, 0.13), rgba(20, 12, 10, 0.21));
+  animation: ct-auth-v22-form-from-right 0.87s var(--ct-auth-ease) 0.08s both;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card--login .ct-auth-content {
+  grid-column: 1;
+  grid-row: 1;
+  animation-name: ct-auth-v22-form-from-left;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-form-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(21px, 3.1vh, 34px);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-form-kicker,
+.ct-public-landing.ctg-auth-route .ct-auth-v22-form-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: rgba(255, 255, 255, 0.54);
+  letter-spacing: 0.17em;
+  font-size: 9px;
+  font-weight: 690;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-form-kicker > span {
+  width: 6px;
+  height: 6px;
+  background: #ff994c;
+  border-radius: 50%;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-heading {
+  margin: 0 0 29px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-heading h1 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: clamp(31px, 2.9vw, 45px);
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 560;
+  line-height: 1.09;
+  letter-spacing: -0.068em;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-heading p {
+  max-width: 45ch;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 12.8px;
+  line-height: 1.77;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-form {
+  display: grid;
+  gap: 16px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-field,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-field-caption,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-field > span {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11.5px;
+  font-weight: 630;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-field > span > em {
+  color: #ff9b62;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-field > span > small,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-field > small,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-password-hint {
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 10.5px;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 :is(input:not([type="checkbox"]), select, textarea),
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-trigger {
+  width: 100%;
+  min-height: 47px;
+  height: auto;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 11px;
+  background: rgba(8, 7, 8, 0.28);
+  color: #fff;
+  padding: 12px 15px;
+  outline: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 490;
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 :is(input:not([type="checkbox"]), select, textarea):focus,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-trigger:focus-visible {
+  border-color: rgba(255, 158, 89, 0.85);
+  background: rgba(11, 8, 7, 0.43);
+  box-shadow: 0 0 0 3px rgba(232, 80, 2, 0.15);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 :is(input, textarea)::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 input:autofill,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px #271914 inset;
+  caret-color: #fff;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-password-control input {
+  padding-right: 49px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-show-password {
+  color: rgba(255, 255, 255, 0.66);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-show-password:hover {
+  color: #ffa26c;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-form-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 :is(.ct-form-between a, .ct-auth-switch a, .ct-auth-return a) {
+  color: #ffad7a;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 :is(.ct-form-between a, .ct-auth-switch a, .ct-auth-return a):hover {
+  color: #fff;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 11px;
+  min-height: 47px;
+  border-radius: 999px;
+  padding: 10px 21px;
+  font-size: 12px;
+  font-weight: 650;
+  transition: transform 0.3s var(--ct-auth-ease), background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-btn-primary {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.29);
+  background: linear-gradient(115deg, rgba(232, 80, 2, 0.67), rgba(254, 143, 63, 0.5));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.15), 0 8px 25px rgba(159, 57, 13, 0.18);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.52);
+  background: linear-gradient(110deg, rgba(240, 94, 25, 0.87), rgba(255, 162, 88, 0.75));
+  box-shadow: 0 10px 30px rgba(221, 82, 22, 0.28);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-btn-outline {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.08);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-switch {
+  color: rgba(255, 255, 255, 0.57);
+  font-size: 11.5px;
+  line-height: 1.6;
+  margin: 20px 0 0;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-demo-note {
+  color: rgba(255, 255, 255, 0.39);
+  font-size: 10px;
+  line-height: 1.7;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-return {
+  text-align: left;
+  margin: 22px 0 0;
+  color: rgba(255, 255, 255, 0.47);
+  font-size: 10.8px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-return a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-return a span {
+  transition: transform 0.3s var(--ct-auth-ease);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-return a:hover span {
+  transform: translateX(-4px);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-form-error {
+  background: rgba(190, 45, 34, 0.13);
+  border-color: rgba(255, 134, 118, 0.4);
+  color: #ffe3dc;
+  border-radius: 12px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-information {
+  color: rgba(255, 255, 255, 0.77);
+  line-height: 1.8;
+}
+
+/* WMSU's real two-step registration is retained, not flattened into the
+   simplified 3-field demo form. */
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-registration-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 25px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.075);
+  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(15px);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-step {
+  color: rgba(255, 255, 255, 0.64);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-step strong {
+  color: #fff;
+  font-size: 10.5px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-step small {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-circle {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-step.active .ct-progress-circle {
+  background: linear-gradient(135deg, #ef6c24, #cf490b);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-step.complete .ct-progress-circle {
+  background: rgba(77, 173, 108, 0.32);
+  border-color: rgba(143, 225, 164, 0.5);
+  color: #c8f7d2;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-connector {
+  background: rgba(255, 255, 255, 0.19);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-connector.done {
+  background: #fa8d44;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-account-note {
+  color: rgba(255, 255, 255, 0.69);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-account-note label {
+  cursor: pointer;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 input[type="checkbox"] {
+  accent-color: #f28138;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-password-match.met,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-password-hint.is-good,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-password-hint.is-strong {
+  color: #9ce3ad;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-password-match.missing,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-password-hint.is-weak {
+  color: #ffc0af;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-password-hint.is-fair {
+  color: #ffd196;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-registration-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-signup-security-grid {
+  row-gap: 17px;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-value {
+  color: #fff;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 :is(.ct-select-menu, .ct-select-options, .ct-select-popover, [role="listbox"]) {
+  color: #fff;
+  background: rgba(28, 20, 17, 0.97);
+  border-color: rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-menu :is(button, [role="option"]),
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-options :is(button, [role="option"]),
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-popover :is(button, [role="option"]) {
+  color: rgba(255, 255, 255, 0.86);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-menu :is(button, [role="option"]):hover,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-options :is(button, [role="option"]):hover,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-popover :is(button, [role="option"]):hover {
+  background: rgba(250, 125, 48, 0.19);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-below {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.43);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.21em;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22-below span {
+  color: #fa9d69;
+  margin-inline: 8px;
+}
+.ct-public-landing.ctg-auth-route .ct-footer {
+  color: #d0c6c3;
+  background: #050505;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.ct-public-landing.ctg-auth-route .ct-footer :is(a, p, span) {
+  color: inherit;
+}
+.ct-public-landing.ctg-auth-route .ct-footer a:hover {
+  color: #fff;
+}
+
+@keyframes ct-auth-v22-card-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.981); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes ct-auth-v22-side-from-left {
+  from { opacity: 0.65; transform: translateX(-35px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ct-auth-v22-side-from-right {
+  from { opacity: 0.65; transform: translateX(35px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ct-auth-v22-form-from-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ct-auth-v22-form-from-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 900px) {
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card.wide,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22.ct-signup-step-two .ct-auth-card.wide {
+    grid-template-columns: minmax(235px, 0.78fr) minmax(0, 1.22fr);
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration {
+    padding: 28px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-content {
+    padding: 30px 30px 24px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration h2 {
+    font-size: clamp(29px, 4vw, 42px);
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card--login {
+    grid-template-columns: minmax(0, 1.22fr) minmax(235px, 0.78fr);
+  }
+}
+@media (max-width: 760px) {
+  .ct-public-landing.ctg-auth-route .ctg-topbar.ctg-topbar--inner {
+    width: calc(100% - 28px) !important;
+    top: 10px !important;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v22 {
+    padding: 112px 16px 65px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card.wide,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22.ct-signup-step-two .ct-auth-card.wide,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card--login {
+    width: min(100%, 560px);
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 23px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card--login .ct-auth-decoration {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    padding: 20px 26px 24px;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-content,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card--login .ct-auth-content {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 29px 25px 25px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration-top,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration-bottom,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22-side-index,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22-arc {
+    display: none;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22-side-message {
+    max-width: none;
+    padding: 0;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration h2 {
+    font-size: 22px;
+    margin-bottom: 7px;
+    letter-spacing: -0.05em;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration p {
+    max-width: 48ch;
+    margin-bottom: 13px;
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22-switch {
+    min-height: 43px;
+    min-width: 156px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22-switch-arrow {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-heading h1 {
+    font-size: clamp(31px, 7vw, 42px);
+  }
+}
+@media (max-width: 430px) {
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-content,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card--login .ct-auth-content {
+    padding-inline: 19px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-form-grid,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-signup-security-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-step {
+    gap: 5px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-step strong {
+    font-size: 9px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-progress-step small {
+    font-size: 8px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-registration-progress {
+    gap: 7px;
+    padding: 10px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22-below {
+    font-size: 8px;
+    letter-spacing: 0.13em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-card,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-decoration,
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-auth-content {
+    animation: none !important;
+    filter: none !important;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-v22 :is(a, button, input, textarea, select) {
+    transition: none !important;
+  }
+}
+
+/* Keep the existing custom select's options visible within the glass card. */
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select {
+  position: relative;
+  z-index: auto;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select.is-open {
+  z-index: 20;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-menu {
+  max-height: 245px;
+  overflow: auto;
+  border-radius: 13px;
+  background: #251612;
+  box-shadow: 0 19px 43px rgba(0, 0, 0, 0.37);
+}
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-option.is-active,
+.ct-public-landing.ctg-auth-route .ct-auth-v22 .ct-select-option:hover {
+  background: rgba(245, 124, 49, 0.2);
+  color: #fff;
+}

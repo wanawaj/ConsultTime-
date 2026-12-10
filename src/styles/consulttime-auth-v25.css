@@ -1,0 +1,241 @@
+/* ConsultTime Auth V25 — two independent, joined glass panels.
+   Appearance only. No changes to inputs, routing, auth, verification or database logic.
+   This override loads after V22/V23/V24. */
+
+/* Keep the surrounding landing-page atmosphere predominantly black. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25,
+.ct-auth-page.ct-auth-v25 {
+  background:
+    radial-gradient(ellipse 47% 70% at 97% 46%, rgba(205, 69, 10, .35) 0%, transparent 83%),
+    radial-gradient(ellipse 37% 43% at 66% 104%, rgba(113, 43, 19, .20) 0%, transparent 83%),
+    linear-gradient(110deg, #070506 0%, #100908 40%, #21110c 72%, #421c10 100%) !important;
+}
+
+/* Remove ALL stray ornamental circle-line elements from older auth versions.
+   Avoid touching decorative elements elsewhere in the site. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25::before,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25::after,
+.ct-auth-page.ct-auth-v25::before,
+.ct-auth-page.ct-auth-v25::after,
+.ct-auth-page.ct-auth-v25 .ct-auth-v22-orb,
+.ct-auth-page.ct-auth-v25 .ct-auth-v22-arc,
+.ct-auth-page.ct-auth-v25 .ct-auth-decoration::before,
+.ct-auth-page.ct-auth-v25 .ct-auth-decoration::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  background: none !important;
+}
+.ct-auth-page.ct-auth-v25 .ct-auth-v22-below,
+.ct-auth-page.ct-auth-v25 .ct-auth-decoration-bottom {
+  display: none !important;
+}
+
+/* The grid is purely a layout mechanism: not one big enclosing glass card.
+   Each column is a separately bordered panel touching the other at the seam. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card.wide,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25.ct-signup-step-two .ct-auth-card.wide,
+.ct-auth-page.ct-auth-v25 .ct-auth-card,
+.ct-auth-page.ct-auth-v25 .ct-auth-card.wide {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  align-items: stretch !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-radius: 0 !important;
+  isolation: isolate;
+}
+
+/* LEFT form on /login. Real frosted glass: background is semi-transparent and
+   deliberately different from the solid ember panel on the right. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-content,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--login .ct-auth-content,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-content,
+.ct-auth-page.ct-auth-v25 .ct-auth-content {
+  position: relative;
+  isolation: isolate;
+  color: #fff !important;
+  background:
+    radial-gradient(ellipse 105% 85% at 120% 88%, rgba(227, 93, 28, .21), transparent 77%),
+    linear-gradient(112deg, rgba(52, 34, 29, .52), rgba(75, 43, 32, .45) 70%, rgba(109, 52, 24, .42)) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(135%) !important;
+  backdrop-filter: blur(34px) saturate(135%) !important;
+  border: 1px solid rgba(255, 224, 202, .38) !important;
+  border-radius: 25px 0 0 25px !important;
+  box-shadow:
+    0 20px 55px rgba(2, 2, 3, .27),
+    inset 0 1px 0 rgba(255, 255, 255, .18),
+    inset 0 -1px 0 rgba(255, 244, 231, .05) !important;
+}
+/* On signup the form is the right panel (retain the existing two-step layout). */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-content,
+.ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-content {
+  border-radius: 0 25px 25px 0 !important;
+  border-left: 0 !important;
+  background:
+    radial-gradient(ellipse 95% 90% at -15% 66%, rgba(238, 111, 35, .25), transparent 76%),
+    linear-gradient(106deg, rgba(105, 55, 33, .46), rgba(53, 34, 28, .52) 48%, rgba(37, 24, 23, .57)) !important;
+}
+/* Protect the grid placement established by V22 on both routes. */
+.ct-auth-page.ct-auth-v25 .ct-auth-card--login .ct-auth-content { grid-column: 1; grid-row: 1; }
+.ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-content { grid-column: 2; grid-row: 1; }
+
+/* Companion pane has its OWN solid-looking gradient and edge. More deep black
+   throughout the left/top; vivid clean ConsultTime orange on its far edge. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-decoration,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--login .ct-auth-decoration,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-decoration,
+.ct-auth-page.ct-auth-v25 .ct-auth-decoration {
+  position: relative;
+  isolation: isolate;
+  color: #fff !important;
+  background:
+    radial-gradient(ellipse 95% 65% at 110% 18%, rgba(255, 169, 69, .21) 0%, transparent 80%),
+    linear-gradient(111deg,
+      #25120d 0%, #35170d 19%, #72270e 42%, #ad3908 67%, #ec5d06 100%) !important;
+  border: 1px solid rgba(255, 222, 193, .40) !important;
+  border-left: 1px solid rgba(255, 212, 174, .26) !important;
+  border-radius: 0 25px 25px 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow:
+    0 20px 55px rgba(2, 2, 3, .23),
+    inset 0 1px 0 rgba(255, 235, 211, .17),
+    inset 1px 0 0 rgba(255, 229, 201, .07) !important;
+}
+/* Signup keeps the original mirrored layout: bright companion left; form right. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-decoration,
+.ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-decoration {
+  grid-column: 1;
+  grid-row: 1;
+  border-radius: 25px 0 0 25px !important;
+  border-right: 0 !important;
+  border-left: 1px solid rgba(255, 222, 193, .40) !important;
+  background:
+    radial-gradient(ellipse 90% 55% at 0% 0%, rgba(252, 142, 47, .13), transparent 78%),
+    linear-gradient(106deg, #e15a08 0%, #ad3c0c 27%, #6c2913 59%, #21130f 100%) !important;
+}
+.ct-auth-page.ct-auth-v25 .ct-auth-card--login .ct-auth-decoration { grid-column: 2; grid-row: 1; }
+
+/* Remove the old shadowed, raised, clay-red CTA entirely. Apply the exact
+   lightweight frosted-pill treatment to ALL auth submit/next/back buttons. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-btn,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-btn-primary,
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-form-submit,
+.ct-auth-page.ct-auth-v25 .ct-btn,
+.ct-auth-page.ct-auth-v25 .ct-btn-primary,
+.ct-auth-page.ct-auth-v25 .ct-form-submit {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  color: #fff !important;
+  background: rgba(255, 255, 255, .125) !important;
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, .11), rgba(255, 225, 202, .045)) !important;
+  border: 1px solid rgba(255, 231, 214, .48) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .25),
+    0 7px 22px rgba(3, 3, 4, .16) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(125%) !important;
+  backdrop-filter: blur(20px) saturate(125%) !important;
+  text-shadow: none !important;
+  transform: none;
+  transition: background .32s ease, border-color .32s ease, box-shadow .32s ease, transform .32s cubic-bezier(.2,.8,.2,1) !important;
+}
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-btn:hover:not(:disabled),
+.ct-auth-page.ct-auth-v25 .ct-btn:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  background: rgba(255, 196, 144, .18) !important;
+  background-image: linear-gradient(120deg, rgba(255, 242, 227, .15), rgba(248, 137, 49, .08)) !important;
+  border-color: rgba(255, 216, 185, .79) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 11px 26px rgba(9, 5, 4, .2) !important;
+}
+.ct-auth-page.ct-auth-v25 .ct-btn:active:not(:disabled) { transform: translateY(0) scale(.99) !important; }
+.ct-auth-page.ct-auth-v25 .ct-form-submit {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 12px 22px !important;
+  font-weight: 680 !important;
+}
+.ct-auth-page.ct-auth-v25 .ct-form-submit::before,
+.ct-auth-page.ct-auth-v25 .ct-form-submit::after { content: none !important; display: none !important; }
+
+/* Side-switch uses the same non-clay pill as the homepage: subtle glow, no thick
+   drop shadow. Keep its small glass arrow chip and meaningful hover motion. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-v22-switch,
+.ct-auth-page.ct-auth-v25 .ct-auth-v22-switch {
+  background: rgba(255, 255, 255, .10) !important;
+  border: 1px solid rgba(255, 238, 219, .51) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .22), 0 7px 22px rgba(13, 5, 3, .13) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  transition: transform .34s cubic-bezier(.2,.8,.2,1), background .32s ease, border-color .32s ease !important;
+}
+.ct-auth-page.ct-auth-v25 .ct-auth-v22-switch:hover {
+  background: rgba(255, 242, 228, .19) !important;
+  border-color: rgba(255, 238, 219, .77) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .28), 0 9px 25px rgba(13, 5, 3, .18) !important;
+}
+.ct-auth-page.ct-auth-v25 .ct-auth-v22-switch-arrow {
+  background: rgba(255, 255, 255, .13) !important;
+  box-shadow: none !important;
+}
+
+/* Forms and labels retain the accessible white-on-glass palette from V24. */
+.ct-auth-page.ct-auth-v25 :is(.ct-auth-heading p,.ct-field,.ct-field > span,.ct-auth-switch,.ct-form-between,.ct-account-note,.ct-field-caption) {
+  color: rgba(255,255,255,.93) !important;
+}
+.ct-auth-page.ct-auth-v25 :is(.ct-auth-v22-form-kicker,.ct-auth-v22-form-label) {
+  color: rgba(255,244,233,.78) !important;
+}
+
+/* Mobile keeps two independent surfaces touching vertically, with no empty
+   companion panel and no page-wide ring graphics. */
+@media (max-width: 760px) {
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card,
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card.wide,
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25.ct-signup-step-two .ct-auth-card.wide,
+  .ct-auth-page.ct-auth-v25 .ct-auth-card,
+  .ct-auth-page.ct-auth-v25 .ct-auth-card.wide {
+    grid-template-columns: minmax(0,1fr) !important;
+    max-width: 560px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-content,
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--login .ct-auth-content,
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-content,
+  .ct-auth-page.ct-auth-v25 .ct-auth-content,
+  .ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-content {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    border-radius: 23px 23px 0 0 !important;
+    border: 1px solid rgba(255, 224, 202, .38) !important;
+    border-bottom: 0 !important;
+    padding: 29px 25px 25px;
+  }
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-decoration,
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--login .ct-auth-decoration,
+  .ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-decoration,
+  .ct-auth-page.ct-auth-v25 .ct-auth-decoration,
+  .ct-auth-page.ct-auth-v25 .ct-auth-card--signup .ct-auth-decoration {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-height: 0 !important;
+    border-radius: 0 0 23px 23px !important;
+    border: 1px solid rgba(255, 224, 202, .38) !important;
+    border-top-color: rgba(255, 224, 202, .23) !important;
+    padding: 22px 25px 26px !important;
+    background: linear-gradient(112deg, #2c140d 0%, #77290c 50%, #d64c08 100%) !important;
+  }
+  .ct-auth-page.ct-auth-v25 .ct-auth-v22-side-message { display: block !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-auth-page.ct-auth-v25 :is(.ct-btn,.ct-auth-v22-switch) { transition: none !important; }
+}

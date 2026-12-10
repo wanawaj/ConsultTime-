@@ -1,0 +1,293 @@
+/* ConsultTime V11 — About Us & Features visual system.
+   This is a PRESENTATION layer around the existing page components. Existing
+   page data, filtering, navigation and any user interactions remain intact. */
+
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route) {
+  --ct-red: #e85002;
+  --ct-red-dark: #bd4106;
+  --ct-primary: #e85002;
+  --ct-accent: #e85002;
+  background: #f9f9f9;
+  color: #191719;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main {
+  position: relative;
+  isolation: isolate;
+  min-height: 68vh;
+  padding: clamp(30px, 4vw, 60px) clamp(18px, 4.8vw, 84px)
+    clamp(70px, 8vw, 125px);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 40% 19% at 85% 7%,
+      rgba(246, 105, 40, 0.18) 0%,
+      transparent 77%
+    ),
+    radial-gradient(
+      ellipse 45% 34% at 12% 78%,
+      rgba(233, 111, 60, 0.065) 0%,
+      transparent 74%
+    ),
+    linear-gradient(180deg, #f9f9f9 0%, #fbfaf9 55%, #f5f1ef 100%);
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 8px;
+  right: -24%;
+  height: min(70vw, 750px);
+  width: min(70vw, 860px);
+  background: radial-gradient(
+    circle,
+    rgba(232, 80, 2, 0.13) 0%,
+    rgba(237, 137, 78, 0.055) 41%,
+    transparent 72%
+  );
+  filter: blur(36px);
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main > * {
+  position: relative;
+  z-index: 1;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(h1, h2, h3, h4) {
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.056em;
+  color: #1b191a;
+  text-wrap: balance;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main h1 {
+  font-weight: 570;
+  font-size: clamp(43px, 5.2vw, 80px);
+  letter-spacing: -0.072em;
+  line-height: 1.06;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main h2 {
+  font-size: clamp(29px, 3.3vw, 52px);
+  font-weight: 580;
+  line-height: 1.12;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main h3 {
+  font-size: clamp(17px, 1.65vw, 24px);
+  font-weight: 620;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(p, li) {
+  line-height: 1.78;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(h1, h2)
+  :is(em, strong, span.accent, span.highlight) {
+  background: linear-gradient(
+    100deg,
+    #ffd8c1,
+    #ff9b62 30%,
+    #e85a15 59%,
+    #ffb17b 83%,
+    #fb7c32
+  );
+  background-size: 240% 100%;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* Preserve functional filters, forms, and tabs. Only outer card surfaces get glass. */
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(
+    article,
+    .feature-card,
+    .features-card,
+    .about-card,
+    .feature-item,
+    .about-section-card,
+    [class*="feature-card"],
+    [class*="about-card"]
+  ) {
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: clamp(18px, 2vw, 29px);
+  background: linear-gradient(
+    143deg,
+    rgba(255, 255, 255, 0.82),
+    rgba(255, 250, 247, 0.52)
+  );
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.95),
+    0 15px 34px rgba(73, 43, 32, 0.07);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  transition:
+    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s,
+    background 0.3s;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(
+    article,
+    .feature-card,
+    .features-card,
+    .about-card,
+    .feature-item,
+    .about-section-card,
+    [class*="feature-card"],
+    [class*="about-card"]
+  ):is(:hover, :focus-within) {
+  border-color: rgba(237, 132, 75, 0.34);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.99),
+    0 21px 42px rgba(161, 73, 31, 0.1);
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(button, [role="button"], a[class*="button"], a[class*="btn"]) {
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s,
+    color 0.25s;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(button, [role="button"], a[class*="button"], a[class*="btn"]):is(
+    :hover,
+    :focus-visible
+  ) {
+  box-shadow:
+    0 0 0 4px rgba(232, 80, 2, 0.09),
+    0 8px 26px rgba(232, 80, 2, 0.14);
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(button, a)
+  :is(svg, [class*="icon"]) {
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.32s;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(button, a):hover
+  :is(svg, [class*="icon"]) {
+  transform: translate3d(3px, -2px, 0) rotate(5deg);
+}
+/* Consistent field states, without disabling search or filter behavior. */
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(input, select, textarea) {
+  border-radius: 14px;
+  accent-color: #e85002;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(input, select, textarea):focus-visible {
+  outline: 2px solid rgba(232, 80, 2, 0.65);
+  outline-offset: 2px;
+}
+/* Entry delay is short enough to be noticed without obstructing interaction. */
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main.ctg-public-route-enter
+  > * {
+  animation: ctg-v11-page-entrance 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.09s
+    both;
+}
+@keyframes ctg-v11-page-entrance {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.992);
+    filter: blur(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  .ctg-editorial-enter {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0) scale(0.987);
+  filter: blur(7px);
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 0.1s;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  .ctg-editorial-enter.ctg-editorial-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(article, .feature-card, .features-card):nth-of-type(2) {
+  transition-delay: 0.16s;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-main
+  :is(article, .feature-card, .features-card):nth-of-type(3) {
+  transition-delay: 0.22s;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-footer {
+  background: #050505 !important;
+  color: #f9f9f9 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+.ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+  .site-footer
+  :is(a, p, span) {
+  color: #f9f9f9 !important;
+}
+@media (max-width: 720px) {
+  .ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main {
+    padding: 30px 18px 72px;
+  }
+  .ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main h1 {
+    font-size: clamp(37px, 9vw, 56px);
+  }
+  .ct-public-landing:is(.ctg-about-route, .ctg-features-route) .site-main h2 {
+    font-size: clamp(27px, 7vw, 40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+    .site-main.ctg-public-route-enter
+    > * {
+    animation: none !important;
+  }
+  .ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+    .site-main
+    .ctg-editorial-enter,
+  .ct-public-landing:is(.ctg-about-route, .ctg-features-route)
+    .site-main
+    .ctg-editorial-enter.ctg-editorial-visible {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
