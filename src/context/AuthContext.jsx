@@ -67,6 +67,11 @@ export function AuthProvider({ children }) {
     return r;
   };
 
+  const refreshUser = async () => {
+    const r = await api("/me");
+    setUser(r.user || null);
+    return r.user;
+  };
   const signOut = async () => {
     try {
       await api("/logout", { method: "POST" });
@@ -83,6 +88,7 @@ export function AuthProvider({ children }) {
         register,
         verifyEmail,
         resendVerification,
+        refreshUser,
         signOut,
       }}
     >
