@@ -9,42 +9,49 @@ export default function ConsultTimeGlassNav() {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [indicator, setIndicator] = useState({
-    left: 0,
-    width: 0,
-    visible: false,
-  });
   const linksRef = useRef(null);
+  const navRef = useRef(null);
+  const ctaRef = useRef(null);
+  const [travel, setTravel] = useState({ left: 0, top: 0, width: 0, height: 0, visible: false });
   const isHome = pathname === "/";
-  const destination = user ? "/portal" : "/login";
-  const cta = user ? "Go to dashboard" : "Sign in";
+  const isAuthPage = ["/login", "/signup", "/register", "/verify-email", "/forgot-password"].includes(pathname);
+  const isSignupPage = pathname === "/signup" || pathname === "/register";
+  // On authentication pages the selected navigation item is the CTA, not Home.
+  const destination = user ? "/portal" : isSignupPage ? "/signup" : "/login";
+  const cta = user ? "Go to dashboard" : isSignupPage ? "Create account" : "Sign in";
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
   // A single glass highlight glides under whichever link is hovered and
   // settles on the current route. It stays keyboard accessible.
   const positionIndicator = (link) => {
-    const host = linksRef.current;
+    const host = navRef.current;
     if (!host || !link) return;
     const parent = host.getBoundingClientRect();
     const child = link.getBoundingClientRect();
-    setIndicator({
+    setTravel({
       left: child.left - parent.left,
+      top: child.top - parent.top,
       width: child.width,
+      height: child.height,
       visible: true,
     });
   };
   const restoreIndicator = () => {
-    positionIndicator(linksRef.current?.querySelector('[aria-current="page"]'));
+    const active = isAuthPage
+      ? ctaRef.current
+      : linksRef.current?.querySelector('[aria-current="page"]');
+    if (active) positionIndicator(active);
+    else setTravel((previous) => ({ ...previous, visible: false }));
   };
   useEffect(() => {
-    const frame = requestAnimationFrame(() => restoreIndicator());
+    const frame = requestAnimationFrame(restoreIndicator);
     window.addEventListener("resize", restoreIndicator);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", restoreIndicator);
     };
-  }, [pathname, menuOpen]);
+  }, [pathname, menuOpen, isAuthPage]);
 
   // Public-page transition. The dashboard shell and business logic are not touched.
   useEffect(() => {
@@ -167,7 +174,12 @@ export default function ConsultTimeGlassNav() {
 
   return (
     <header className={`ctg-topbar${isHome ? "" : " ctg-topbar--inner"}`}>
-      <nav className="ctg-nav" aria-label="Main navigation">
+      <nav className="ctg-nav" aria-label="Main navigation" ref={navRef} onMouseLeave={restoreIndicator}>
+        <span
+          className={`ctg-nav-travel-glider${travel.visible ? " ctg-nav-travel-glider--visible" : ""}`}
+          style={{ left: travel.left, top: travel.top, width: travel.width, height: travel.height }}
+          aria-hidden="true"
+        />
         <Link className="ctg-brand" to="/" aria-label="ConsultTime home">
           <span className="ctg-brandmark-v7" aria-hidden="true">
             <img src="/consulttime-orange/consulttime-red-logo.png" alt="" />
@@ -194,11 +206,6 @@ export default function ConsultTimeGlassNav() {
           ref={linksRef}
           onMouseLeave={restoreIndicator}
         >
-          <span
-            className={`ctg-nav-glider${indicator.visible ? " ctg-nav-glider-visible" : ""}`}
-            style={{ left: indicator.left, width: indicator.width }}
-            aria-hidden="true"
-          />
           <NavLink
             to="/"
             end
@@ -232,9 +239,23 @@ export default function ConsultTimeGlassNav() {
             {cta}
           </Link>
         </div>
-        <Link className="ctg-nav-cta" to={destination}>
+        <Link
+          ref={ctaRef}
+          className={`ctg-nav-cta${isAuthPage && !user ? " ctg-nav-cta--auth-active" : ""}`}
+          to={destination}
+          aria-current={isAuthPage && !user ? "page" : undefined}
+          onMouseEnter={(event) => positionIndicator(event.currentTarget)}
+          onFocus={(event) => positionIndicator(event.currentTarget)}
+        >
+          {!user ? (
+            <svg className="ctg-nav-profile-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="7.8" r="3.65" />
+              <path d="M4.6 20v-1.3a7.4 7.4 0 0 1 14.8 0V20" />
+              {isSignupPage && <path d="M19 6.5h4M21 4.5v4" />}
+            </svg>
+          ) : null}
           {cta}
-          <span aria-hidden="true">↗</span>
+          {user ? <span aria-hidden="true">↗</span> : null}
         </Link>
       </nav>
     </header>
