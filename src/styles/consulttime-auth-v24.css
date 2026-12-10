@@ -1,0 +1,479 @@
+/* ConsultTime V24 — Ember glass authentication + unified traveling navbar.
+   Visual-only refinements on the existing V22/V23 auth screens.
+   No changes to login, registration, password checks or network calls. */
+
+/* Continuous dark/amber atmosphere, just like the redesigned home hero. */
+.ct-public-landing.ctg-auth-route .ct-auth-page.ct-auth-v24,
+.ct-auth-page.ct-auth-v24 {
+  --ct-auth-v24-ease: cubic-bezier(0.17, 0.8, 0.21, 1);
+  color: #fff !important;
+  background:
+    radial-gradient(
+      ellipse 55% 67% at 103% 57%,
+      rgba(247, 105, 8, 0.52),
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 43% 55% at 64% 13%,
+      rgba(180, 50, 6, 0.24),
+      transparent 80%
+    ),
+    linear-gradient(
+      112deg,
+      #090606 0%,
+      #140905 38%,
+      #431806 66%,
+      #aa3c07 86%,
+      #f17a17 100%
+    ) !important;
+}
+
+/* Translucent outer surface, rather than an opaque white rectangle. */
+.ct-auth-page.ct-auth-v24 .ct-auth-card,
+.ct-auth-page.ct-auth-v24 .ct-auth-card.wide {
+  border: 1px solid rgba(255, 223, 194, 0.42) !important;
+  background: linear-gradient(
+    104deg,
+    rgba(37, 18, 13, 0.43) 0%,
+    rgba(80, 32, 14, 0.4) 32%,
+    rgba(195, 74, 15, 0.42) 65%,
+    rgba(248, 121, 22, 0.5) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(150%) !important;
+  backdrop-filter: blur(32px) saturate(150%) !important;
+  box-shadow:
+    0 28px 100px rgba(3, 2, 2, 0.56),
+    inset 0 1px rgba(255, 250, 244, 0.39),
+    inset 0 -1px rgba(247, 135, 55, 0.28),
+    0 0 60px rgba(210, 73, 18, 0.1) !important;
+  border-radius: 28px !important;
+}
+
+/* Sign in form on left; sign up form on right. Both are actual dark glass. */
+.ct-auth-page.ct-auth-v24 .ct-auth-content,
+.ct-auth-page.ct-auth-v24 .ct-auth-card--login .ct-auth-content,
+.ct-auth-page.ct-auth-v24 .ct-auth-card--signup .ct-auth-content {
+  position: relative;
+  color: #fff !important;
+  border: 0 !important;
+  background:
+    radial-gradient(
+      ellipse 98% 90% at 100% 80%,
+      rgba(226, 105, 43, 0.2),
+      transparent 84%
+    ),
+    linear-gradient(
+      108deg,
+      rgba(29, 19, 17, 0.66) 0%,
+      rgba(56, 28, 20, 0.58) 60%,
+      rgba(112, 46, 19, 0.43) 100%
+    ) !important;
+  -webkit-backdrop-filter: blur(31px) saturate(137%) !important;
+  backdrop-filter: blur(31px) saturate(137%) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.045) !important;
+}
+
+/* Stronger saturated orange across the complimentary panel. */
+.ct-auth-page.ct-auth-v24 .ct-auth-decoration,
+.ct-auth-page.ct-auth-v24 .ct-auth-card--login .ct-auth-decoration,
+.ct-auth-page.ct-auth-v24 .ct-auth-card--signup .ct-auth-decoration {
+  color: #fff !important;
+  border: 0 !important;
+  background:
+    radial-gradient(
+      ellipse 80% 55% at 84% 26%,
+      rgba(255, 179, 78, 0.26),
+      transparent 83%
+    ),
+    radial-gradient(
+      ellipse 95% 100% at 8% 100%,
+      rgba(48, 21, 15, 0.35),
+      transparent 70%
+    ),
+    linear-gradient(
+      115deg,
+      rgba(93, 37, 20, 0.69) 0%,
+      rgba(190, 67, 8, 0.73) 44%,
+      rgba(237, 89, 5, 0.76) 73%,
+      rgba(255, 131, 24, 0.83) 100%
+    ) !important;
+  -webkit-backdrop-filter: blur(27px) saturate(150%) !important;
+  backdrop-filter: blur(27px) saturate(150%) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-auth-card--signup .ct-auth-decoration {
+  background:
+    radial-gradient(
+      ellipse 90% 85% at 0% 100%,
+      rgba(43, 19, 13, 0.5),
+      transparent 73%
+    ),
+    linear-gradient(
+      100deg,
+      rgba(246, 102, 15, 0.82) 0%,
+      rgba(215, 73, 9, 0.8) 57%,
+      rgba(91, 36, 20, 0.59) 100%
+    ) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-auth-card--signup .ct-auth-content {
+  background: linear-gradient(
+    95deg,
+    rgba(87, 37, 18, 0.46),
+    rgba(32, 20, 16, 0.73) 65%,
+    rgba(22, 15, 14, 0.78)
+  ) !important;
+}
+
+/* White, high-contrast copy; every registration step uses the same palette. */
+.ct-auth-page.ct-auth-v24 .ct-auth-heading p,
+.ct-auth-page.ct-auth-v24 .ct-field,
+.ct-auth-page.ct-auth-v24 .ct-field > span,
+.ct-auth-page.ct-auth-v24 .ct-field-caption,
+.ct-auth-page.ct-auth-v24 .ct-form-between,
+.ct-auth-page.ct-auth-v24 .ct-auth-switch,
+.ct-auth-page.ct-auth-v24 .ct-account-note,
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-form-kicker,
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-form-label,
+.ct-auth-page.ct-auth-v24 .ct-progress-step,
+.ct-auth-page.ct-auth-v24 .ct-progress-step strong {
+  color: rgba(255, 255, 255, 0.93) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-field > small,
+.ct-auth-page.ct-auth-v24 .ct-field > span > small,
+.ct-auth-page.ct-auth-v24 .ct-auth-demo-note,
+.ct-auth-page.ct-auth-v24 .ct-password-hint,
+.ct-auth-page.ct-auth-v24 .ct-progress-step small {
+  color: rgba(255, 242, 231, 0.7) !important;
+}
+.ct-auth-page.ct-auth-v24
+  :is(.ct-auth-switch a, .ct-form-between a, .ct-field > span > em) {
+  color: #ffb77e !important;
+}
+.ct-auth-page.ct-auth-v24 :is(.ct-auth-switch a, .ct-form-between a):hover {
+  color: #fff1e4 !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-form-kicker > span,
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-signal,
+.ct-auth-page.ct-auth-v24 .ct-auth-decoration-dot {
+  background: #ff962e !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-auth-decoration h2,
+.ct-auth-page.ct-auth-v24 .ct-auth-decoration p {
+  color: #fff !important;
+}
+
+/* Animated gradient typography: same shining-orange idea as "consultation". */
+.ct-auth-page.ct-auth-v24 .ct-auth-heading .ct-auth-v24-shine {
+  display: inline-block;
+  max-width: 100%;
+  font-weight: 690 !important;
+  color: #fff !important;
+  background: linear-gradient(
+    105deg,
+    #fff 0%,
+    #fff 25%,
+    #ffe0c0 38%,
+    #ffb470 49%,
+    #ff7e31 55%,
+    #fff2df 68%,
+    #fff 81%,
+    #fff 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent !important;
+  animation: ct-auth-v24-shine 6.8s cubic-bezier(0.33, 0, 0.26, 1) 0.65s
+    infinite !important;
+}
+@keyframes ct-auth-v24-shine {
+  0%,
+  12% {
+    background-position: 100% 50%;
+  }
+  52%,
+  83% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Inputs and select triggers: dark frosted fields with white values. */
+.ct-auth-page.ct-auth-v24 input:not([type="checkbox"]),
+.ct-auth-page.ct-auth-v24 select,
+.ct-auth-page.ct-auth-v24 textarea,
+.ct-auth-page.ct-auth-v24 .ct-select-trigger {
+  color: #fff !important;
+  background: rgba(255, 243, 228, 0.11) !important;
+  border: 1px solid rgba(255, 231, 209, 0.34) !important;
+  border-radius: 13px !important;
+  -webkit-backdrop-filter: blur(18px) saturate(132%) !important;
+  backdrop-filter: blur(18px) saturate(132%) !important;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.11),
+    0 8px 21px rgba(11, 5, 3, 0.1) !important;
+}
+.ct-auth-page.ct-auth-v24 input:not([type="checkbox"]):hover,
+.ct-auth-page.ct-auth-v24 .ct-select-trigger:hover {
+  background: rgba(255, 246, 236, 0.15) !important;
+  border-color: rgba(255, 211, 165, 0.52) !important;
+}
+.ct-auth-page.ct-auth-v24 input:not([type="checkbox"]):focus,
+.ct-auth-page.ct-auth-v24 select:focus,
+.ct-auth-page.ct-auth-v24 textarea:focus,
+.ct-auth-page.ct-auth-v24 .ct-select-trigger:focus-visible {
+  background: rgba(255, 250, 241, 0.17) !important;
+  border-color: #ffaa65 !important;
+  outline: none !important;
+  box-shadow:
+    0 0 0 3px rgba(252, 137, 51, 0.18),
+    inset 0 1px rgba(255, 255, 255, 0.21) !important;
+}
+.ct-auth-page.ct-auth-v24 :is(input, textarea)::placeholder {
+  color: rgba(255, 239, 228, 0.6) !important;
+}
+.ct-auth-page.ct-auth-v24 input:-webkit-autofill {
+  -webkit-text-fill-color: #fff !important;
+  caret-color: #fff !important;
+  -webkit-box-shadow: 0 0 0 1000px #45291f inset !important;
+}
+.ct-auth-page.ct-auth-v24
+  :is(.ct-show-password, .ct-select-chevron, .ct-select-value) {
+  color: #fff !important;
+}
+
+/* Unified editorial glass button: rounded pill, soft internal light, no solid red. */
+.ct-auth-page.ct-auth-v24 .ct-btn,
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-switch {
+  position: relative;
+  min-height: 51px;
+  color: #fff !important;
+  border: 1px solid rgba(255, 232, 209, 0.48) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.15),
+    rgba(255, 236, 219, 0.09)
+  ) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+  backdrop-filter: blur(24px) saturate(140%) !important;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.27),
+    0 10px 27px rgba(18, 9, 5, 0.15) !important;
+  transition:
+    background 0.34s ease,
+    border-color 0.34s ease,
+    box-shadow 0.45s var(--ct-auth-v24-ease),
+    transform 0.45s var(--ct-auth-v24-ease) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-btn:hover:not(:disabled),
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-switch:hover {
+  color: #fff !important;
+  transform: translateY(-2px) !important;
+  border-color: rgba(255, 205, 160, 0.85) !important;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 190, 141, 0.19),
+    rgba(225, 99, 28, 0.28)
+  ) !important;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.33),
+    0 14px 35px rgba(255, 105, 25, 0.22) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-btn:active:not(:disabled),
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-switch:active {
+  transform: scale(0.985) !important;
+}
+.ct-auth-page.ct-auth-v24 :is(.ct-btn, .ct-auth-v22-switch):focus-visible {
+  outline: 2px solid #ffac6a !important;
+  outline-offset: 3px !important;
+}
+/* Requested: Sign In has NO arrow whatsoever; text is centered. */
+.ct-auth-page.ct-auth-v24 .ct-form-submit {
+  width: 100%;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 12px 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+.ct-auth-page.ct-auth-v24 .ct-form-submit::after,
+.ct-auth-page.ct-auth-v24 .ct-form-submit::before {
+  content: none !important;
+  display: none !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-switch-arrow {
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.17) !important;
+  transition:
+    background 0.35s,
+    transform 0.4s var(--ct-auth-v24-ease) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-auth-v22-switch:hover .ct-auth-v22-switch-arrow {
+  background: rgba(255, 168, 99, 0.34) !important;
+  transform: translate(2px, -2px) rotate(10deg);
+}
+.ct-auth-page.ct-auth-v24 .ct-registration-actions .ct-btn svg {
+  transition: transform 0.4s var(--ct-auth-v24-ease);
+}
+.ct-auth-page.ct-auth-v24 .ct-registration-actions .ct-btn:hover svg {
+  transform: translateX(4px);
+}
+
+/* 2-step signup / password validation stay legible on dark glass. */
+.ct-auth-page.ct-auth-v24 .ct-registration-progress {
+  border: 1px solid rgba(255, 228, 200, 0.28) !important;
+  background: rgba(255, 240, 223, 0.09) !important;
+  color: #fff !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  backdrop-filter: blur(18px) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-progress-circle {
+  background: rgba(255, 246, 228, 0.15) !important;
+  border-color: rgba(255, 240, 220, 0.25) !important;
+  color: #fff !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-progress-step.active .ct-progress-circle {
+  background: rgba(245, 116, 35, 0.56) !important;
+  color: #fff !important;
+  border-color: rgba(255, 222, 195, 0.54) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-progress-step.complete .ct-progress-circle {
+  background: rgba(71, 151, 99, 0.36) !important;
+  color: #d9f7df !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-progress-connector {
+  background: rgba(255, 235, 217, 0.24) !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-progress-connector.done {
+  background: #ff9650 !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-password-match.met,
+.ct-auth-page.ct-auth-v24 .ct-password-hint.is-good,
+.ct-auth-page.ct-auth-v24 .ct-password-hint.is-strong {
+  color: #b0f4c1 !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-password-match.missing,
+.ct-auth-page.ct-auth-v24 .ct-password-hint.is-weak {
+  color: #ffc0b0 !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-password-hint.is-fair {
+  color: #ffd49f !important;
+}
+.ct-auth-page.ct-auth-v24 .ct-form-error {
+  color: #ffe9df !important;
+  border-color: rgba(255, 159, 131, 0.42) !important;
+  background: rgba(124, 33, 27, 0.42) !important;
+}
+.ct-auth-page.ct-auth-v24 input[type="checkbox"] {
+  accent-color: #ff872d !important;
+}
+.ct-auth-page.ct-auth-v24
+  :is(
+    .ct-select-menu,
+    .ct-select-options,
+    .ct-select-popover,
+    [role="listbox"]
+  ) {
+  background: rgba(29, 16, 12, 0.98) !important;
+  color: #fff !important;
+  border-color: rgba(255, 235, 211, 0.27) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  backdrop-filter: blur(22px) !important;
+}
+
+/* Remove the discontinued Back to home line even if an older frame is cached. */
+.ct-auth-page.ct-auth-v24 .ct-auth-return {
+  display: none !important;
+}
+
+/* The same glider moves from Home/About/Features to Sign in and back. */
+.ctg-topbar .ctg-nav {
+  position: relative;
+}
+.ctg-topbar .ctg-nav-travel-glider {
+  position: absolute;
+  z-index: 15;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 220, 0.3);
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.23),
+    0 3px 17px rgba(0, 0, 0, 0.12),
+    0 0 23px rgba(255, 134, 52, 0.09);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    left 0.67s cubic-bezier(0.18, 0.8, 0.18, 1),
+    top 0.67s cubic-bezier(0.18, 0.8, 0.18, 1),
+    width 0.67s cubic-bezier(0.18, 0.8, 0.18, 1),
+    height 0.67s cubic-bezier(0.18, 0.8, 0.18, 1),
+    opacity 0.2s;
+}
+.ctg-topbar .ctg-nav-travel-glider--visible {
+  opacity: 1;
+}
+.ctg-topbar .ctg-nav-glider {
+  display: none !important;
+}
+.ctg-topbar .ctg-nav-cta.ctg-nav-cta--auth-active {
+  border-color: rgba(255, 219, 181, 0.66) !important;
+  background: rgba(255, 159, 93, 0.19) !important;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.24),
+    0 0 19px rgba(247, 99, 34, 0.18) !important;
+}
+.ctg-topbar .ctg-nav-cta .ctg-nav-profile-icon {
+  flex: 0 0 auto;
+  color: #fff;
+  transition: transform 0.3s cubic-bezier(0.18, 0.8, 0.18, 1);
+}
+.ctg-topbar .ctg-nav-cta:hover .ctg-nav-profile-icon {
+  transform: translateY(-2px) scale(1.08);
+}
+.ctg-topbar .ctg-nav-cta {
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .ctg-topbar .ctg-nav-travel-glider {
+    display: none !important;
+  }
+  .ct-auth-page.ct-auth-v24 .ct-auth-content,
+  .ct-auth-page.ct-auth-v24 .ct-auth-card--login .ct-auth-content,
+  .ct-auth-page.ct-auth-v24 .ct-auth-card--signup .ct-auth-content {
+    background: linear-gradient(
+      133deg,
+      rgba(27, 17, 15, 0.82),
+      rgba(92, 35, 20, 0.66)
+    ) !important;
+  }
+  .ct-auth-page.ct-auth-v24 .ct-auth-decoration,
+  .ct-auth-page.ct-auth-v24 .ct-auth-card--login .ct-auth-decoration,
+  .ct-auth-page.ct-auth-v24 .ct-auth-card--signup .ct-auth-decoration {
+    background: linear-gradient(
+      125deg,
+      rgba(110, 42, 20, 0.91),
+      rgba(248, 105, 15, 0.83)
+    ) !important;
+  }
+  .ct-auth-page.ct-auth-v24 .ct-auth-v22-side-message {
+    display: block !important;
+  }
+  .ct-auth-page.ct-auth-v24 .ct-auth-heading .ct-auth-v24-shine {
+    font-size: clamp(30px, 8vw, 46px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-auth-page.ct-auth-v24 .ct-auth-heading .ct-auth-v24-shine {
+    animation: none !important;
+  }
+  .ctg-topbar .ctg-nav-travel-glider,
+  .ctg-topbar .ctg-nav-cta .ctg-nav-profile-icon {
+    transition: none !important;
+  }
+}
