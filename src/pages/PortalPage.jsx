@@ -27,7 +27,9 @@ export default function PortalPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [faculty, setFaculty] = useState([]);
-  const [slots, setSlots] = useState([]);
+  const [availability, setAvailability] = useState({ facultyId: "", slots: [], loading: false, error: "" });
+  const [availabilityRevision, setAvailabilityRevision] = useState(0);
+  const refreshAvailability = () => setAvailabilityRevision(n => n + 1);
   const [appointments, setAppointments] = useState([]);
   const [summary, setSummary] = useState(null);
   const [facultyId, setFacultyId] = useState("");
@@ -59,33 +61,55 @@ export default function PortalPage() {
     refresh();
   }, [user?.id]);
   useEffect(() => {
-    if (!facultyId) {
-      setSlots([]);
+    if (!facultyId || user?.role !== "student") {
+      setAvailability({ facultyId: "", slots: [], loading: false, error: "" });
       return;
     }
-    let live = true;
-    api(`/slots?facultyId=${encodeURIComponent(facultyId)}`)
-      .then((r) => {
-        if (live) setSlots(r.slots);
-      })
-      .catch((e) => {
-        if (live) setError(e.message);
-      });
+    let live = true, inFlight = false;
+    let timer;
+    setAvailability({ facultyId, slots: [], loading: true, error: "" });
+    async function loadSlots() {
+      if (!live || inFlight) return;
+      inFlight = true;
+      clearTimeout(timer);
+      try {
+        const r = await api(`/slots?facultyId=${encodeURIComponent(facultyId)}`);
+        if (!Array.isArray(r.slots)) throw new Error("Invalid availability response.");
+        if (live) setAvailability({ facultyId, slots: r.slots, loading: false, error: "" });
+      } catch (e) {
+        if (live) setAvailability({ facultyId, slots: [], loading: false, error: e.message || "Unable to load availability." });
+      } finally {
+        inFlight = false;
+        if (live) timer = setTimeout(loadSlots, 30000);
+      }
+    }
+    loadSlots();
+    window.addEventListener("focus", loadSlots);
     return () => {
       live = false;
+      clearTimeout(timer);
+      window.removeEventListener("focus", loadSlots);
     };
-  }, [
-    facultyId,
-    appointments.length,
-    appointments.map((a) => a.status).join(","),
-  ]);
-  const days = useMemo(() => [...new Set(slots.map((x) => x.date))], [slots]);
+  }, [facultyId, user?.id, user?.role, availabilityRevision, appointments.length,
+    appointments.map((a) => a.status).join(",")]);
+  const currentAvailability = availability.facultyId === facultyId ? availability : { slots: [], loading: !!facultyId, error: "" };
+  const { slots, loading: slotsLoading, error: slotsError } = currentAvailability;
+  const days = useMemo(() => [...new Set(slots.map((x) => x.date))].sort(), [slots]);
   const times = useMemo(
-    () => slots.filter((x) => x.date === date).map((x) => x.time),
+    () => slots.filter((x) => x.date === date).map((x) => x.time).sort(),
     [slots, date],
   );
+  useEffect(() => {
+    if (slotsLoading || slotsError) return;
+    if (date && !days.includes(date)) { setDate(""); setTime(""); }
+    else if (time && !times.includes(time)) setTime("");
+  }, [date, time, days, times, slotsLoading, slotsError]);
   async function createRequest(e) {
     e.preventDefault();
+    if (slotsLoading || slotsError || !days.includes(date) || !times.includes(time)) {
+      setError("Choose a currently available consultation date and time.");
+      return;
+    }
     setError("");
     setMessage("");
     setBusy(true);
@@ -100,10 +124,10 @@ export default function PortalPage() {
       setDate("");
       setMessage("Your consultation request was submitted.");
       await refresh();
-      const r = await api(`/slots?facultyId=${encodeURIComponent(facultyId)}`);
-      setSlots(r.slots);
+      refreshAvailability();
     } catch (e) {
       setError(e.message);
+      refreshAvailability();
     } finally {
       setBusy(false);
     }
@@ -147,6 +171,9 @@ export default function PortalPage() {
         setNotes={setNotes}
         days={days}
         times={times}
+        slotsLoading={slotsLoading}
+        slotsError={slotsError}
+        refreshAvailability={refreshAvailability}
         busy={busy}
         message={message}
         error={error}

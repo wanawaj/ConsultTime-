@@ -118,6 +118,9 @@ export default function StudentDashboard({
   setNotes,
   days = [],
   times = [],
+  slotsLoading = false,
+  slotsError = "",
+  refreshAvailability,
   busy,
   message,
   error,
@@ -1028,15 +1031,14 @@ export default function StudentDashboard({
                           labelId="csd-date-label"
                           name="date"
                           value={date}
-                          disabled={!facultyId}
+                          disabled={!facultyId || slotsLoading || !!slotsError}
                           onChange={(v) => {
                             setDate(v);
                             setTime("");
                           }}
                           placeholder={
-                            facultyId && !days.length
-                              ? "No available dates"
-                              : "Select a date"
+                            slotsLoading ? "Loading availability…" : slotsError ? "Availability unavailable" : facultyId && !days.length
+                              ? "No available dates" : "Select a date"
                           }
                           options={days.map((d) => ({
                             value: d,
@@ -1052,7 +1054,7 @@ export default function StudentDashboard({
                           labelId="csd-time-label"
                           name="time"
                           value={time}
-                          disabled={!date}
+                          disabled={!date || slotsLoading || !!slotsError}
                           onChange={setTime}
                           placeholder="Select a time"
                           options={times.map((t) => ({
@@ -1062,11 +1064,13 @@ export default function StudentDashboard({
                         />
                       </div>
                     </div>
-                    {facultyId && days.length === 0 && (
-                      <div className="csd-hint">
-                        <Icon name="clock" size={18} /> There are currently no
-                        offered slots. Choose another faculty member or check
-                        later.
+                    {facultyId && (
+                      <div className="csd-hint" role="status">
+                        <Icon name="clock" size={18} />
+                        <span>{slotsLoading ? "Checking faculty availability…" : slotsError ? `Could not load slots: ${slotsError}` : days.length ? `${days.length} available ${days.length === 1 ? "date" : "dates"}.` : "No unreserved slots are currently offered. Check again after the faculty updates their schedule."}</span>
+                        <button type="button" className="csd-primary-button" disabled={slotsLoading} onClick={refreshAvailability}>
+                          <Icon name="refresh-cw" size={15}/> Refresh slots
+                        </button>
                       </div>
                     )}
                   </div>
@@ -1120,7 +1124,7 @@ export default function StudentDashboard({
                       type="submit"
                       className="csd-primary-button csd-v29-submit"
                       disabled={
-                        busy || !facultyId || !date || !time || !topic.trim()
+                        busy || slotsLoading || !!slotsError || !facultyId || !days.includes(date) || !times.includes(time) || !topic.trim()
                       }
                     >
                       {busy

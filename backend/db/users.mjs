@@ -12,12 +12,21 @@ export async function userById(pool, id) {
   return rows[0] || null;
 }
 
+// Staff are privately provisioned; unlike students they do not require email OTP.
+// Keep directory, availability lookup and appointment eligibility on the same rule.
+const ACTIVE_FACULTY = "role = 'faculty' AND account_status='active'";
+export async function isBookableFaculty(pool, id) {
+  if (typeof id !== 'string' || !id || id.length > 80) return false;
+  const { rowCount } = await pool.query(`SELECT 1 FROM ct_users WHERE id = $1 AND ${ACTIVE_FACULTY}`, [id]);
+  return rowCount > 0;
+}
+
 // Only public-facing faculty fields; backup email and phone numbers stay private.
 export async function facultyList(pool) {
   const { rows } = await pool.query(`
     SELECT id, role, first_name AS "firstName", last_name AS "lastName",
            email, department, position, profile_photo AS "profilePhoto"
-    FROM ct_users WHERE role = 'faculty' AND account_status='active' ORDER BY last_name, first_name
+    FROM ct_users WHERE ${ACTIVE_FACULTY} ORDER BY last_name, first_name
   `);
   return rows;
 }

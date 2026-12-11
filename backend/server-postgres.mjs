@@ -9,7 +9,7 @@ import {
   hashToken,
   safeSecretEquals,
 } from "./db/auth.mjs";
-import { userById, facultyList } from "./db/users.mjs";
+import { userById, facultyList, isBookableFaculty } from "./db/users.mjs";
 import { validPassword } from "../src/utils/passwordRules.js";
 import { validStudentId } from "../src/utils/studentId.js";
 import { validWmsuProgram } from "../src/data/wmsuPrograms.js";
@@ -749,11 +749,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (method === "GET" && url.pathname === "/api/slots") {
       const facultyId = url.searchParams.get("facultyId");
-      const { rowCount } = await pool.query(
-        "SELECT 1 FROM ct_users WHERE id = $1 AND role = 'faculty' AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'",
-        [facultyId],
-      );
-      if (!rowCount) return bad(res, "Choose a faculty member.");
+      if (!(await isBookableFaculty(pool, facultyId))) return bad(res, "Choose a faculty member.");
       const { rows } = await pool.query(
         `
         SELECT slot_date::text AS date, slot_time AS time
@@ -792,11 +788,7 @@ const server = http.createServer(async (req, res) => {
       const time = textField(data.time, 10),
         topic = textField(data.topic, 120),
         notes = textField(data.notes, 800);
-      const { rowCount } = await pool.query(
-        "SELECT 1 FROM ct_users WHERE id = $1 AND role = 'faculty' AND account_status='active' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'",
-        [facultyId],
-      );
-      if (!rowCount) return bad(res, "Choose a valid faculty member.");
+      if (!(await isBookableFaculty(pool, facultyId))) return bad(res, "Choose a valid faculty member.");
       if (!(await scheduleFor(facultyId)).slots.some((s) => s.date === date && s.time === time && s.date >= new Date().toISOString().slice(0,10)))
         return bad(res, "That time is not offered by this faculty member.");
       if (!topic) return bad(res, "Please enter a consultation topic.");
