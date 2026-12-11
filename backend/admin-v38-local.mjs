@@ -48,7 +48,9 @@ export async function handleLocalAdmin({method,url,user,body,db,save,hashPasswor
     return {status:200,data:{active:db.academicSetting}};
   }
   if(method==='POST'&&url.pathname==='/api/admin/users'){
-    const data=await body(),role=clean(data.role,20),entry=validateAccount(data,role);
+    const data=await body(),role=clean(data.role,20);
+    if(role==='student')return {status:403,error:'Students must register through WMSU email OTP verification using the PostgreSQL backend.'};
+    const entry=validateAccount(data,role);
     if(!validPassword(data.password))return {status:400,error:'Set a secure temporary password matching password requirements.'};
     if(db.users.some(u=>u.email?.toLowerCase()===entry.email||role==='student'&&u.studentId?.toLowerCase()===entry.studentId.toLowerCase()))return {status:409,error:'Email or student ID is already registered.'};
     const account={...entry,id:crypto.randomUUID(),role,accountStatus:'active',emailVerifiedAt:data.verified===true?new Date().toISOString():null,passwordHash:await hashPassword(data.password),createdAt:new Date().toISOString()};

@@ -40,7 +40,7 @@ export function AuthProvider({ children }) {
 
     // Registration does not create a login session.
     // The student must verify their WMSU email first.
-    if (r.requiresVerification !== true) {
+    if (r.requiresVerification !== true || r.verificationEmailSent !== true || typeof r.registrationToken !== "string" || !r.registrationToken) {
       throw new Error("Email verification could not be started.");
     }
 

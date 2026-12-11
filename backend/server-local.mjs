@@ -187,20 +187,7 @@ const server = http.createServer(async (req, res) => {
     if (method === 'GET' && url.pathname === '/api/me') return send(res, 200, { user: cleanUser(currentUser(req)) })
 
     if (method === 'POST' && url.pathname === '/api/register') {
-      const data = await bodyJSON(req)
-      const firstName=textField(data.firstName,80), lastName=textField(data.lastName,80)
-      const studentId=textField(data.studentId,40), email=textField(data.email,160).toLowerCase()
-      const college = textField(data.college, 120), program = textField(data.program, 160), yearLevel = textField(data.yearLevel, 20)
-      if (!firstName || !lastName || !studentId || !validEmail(email) || !college || !program || !yearLevel) return bad(res, 'Please complete the required registration details.')
-      if (!validStudentId(studentId)) return bad(res, 'Student ID must contain exactly four digits, a hyphen, and five digits (0000-00000).')
-      if (!validWmsuProgram(college, program)) return bad(res, 'Choose a program under its WMSU college.')
-      if (!['1st Year','2nd Year','3rd Year','4th Year','5th Year','6th Year'].includes(yearLevel)) return bad(res, 'Choose a valid year level.')
-      if (!validPassword(data.password)) return bad(res, 'Password needs 8–128 characters, uppercase and lowercase letters, a number, a special character, and no spaces.')
-      if (db.users.some(u=>u.email===email || (u.studentId && u.studentId.toLowerCase()===studentId.toLowerCase()))) return bad(res, 'This email or student ID is already registered.',409)
-      const user = { id: crypto.randomUUID(), role:'student',firstName,lastName,middleName:textField(data.middleName,80),studentId,email,college,program,yearLevel,passwordHash:await hashPassword(data.password) }
-      db.users.push(user); save()
-      const token = crypto.randomBytes(32).toString('hex'); sessions.set(token,{userId:user.id,expiration:Date.now()+86400000})
-      return send(res,201,{user:cleanUser(user)}, {'Set-Cookie': `consulttime_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400${process.env.NODE_ENV==='production' ? '; Secure' : ''}`})
+      return bad(res, 'Student registration requires the PostgreSQL backend and WMSU email OTP verification. Start with npm run dev:neon.', 503);
     }
     if (method === 'POST' && url.pathname === '/api/login') {
       const data = await bodyJSON(req)

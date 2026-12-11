@@ -41,7 +41,9 @@ export async function handlePostgresAdmin({method,url,user,body,pool}){
   return {status:200,data:{active:data}};
  }
  if(method==='POST'&&url.pathname==='/api/admin/users'){
-  const data=await body(),role=clean(data.role,20),entry=validateAccount(data,role);
+  const data=await body(),role=clean(data.role,20);
+  if(role==='student')return error(403,'Students must create their own account through WMSU email OTP verification.');
+  const entry=validateAccount(data,role);
   if(!validPassword(data.password))return error(400,'Set a secure temporary password matching password requirements.');
   const id=crypto.randomUUID();
   try{

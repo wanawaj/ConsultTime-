@@ -178,3 +178,23 @@ CREATE TABLE IF NOT EXISTS ct_registration_otps (
   attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0)
 );
 CREATE INDEX IF NOT EXISTS ct_registration_otps_expiry_idx ON ct_registration_otps(expires_at);
+
+-- V45: reject new unverified student rows, including obsolete registration handlers.
+-- Existing legacy rows are preserved; this is a safety net, not an OTP validator.
+CREATE OR REPLACE FUNCTION public.ct_require_verified_student_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.role = 'student' AND NEW.email_verified_at IS NULL THEN
+    RAISE EXCEPTION 'New student accounts require completed email OTP verification'
+      USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS ct_require_verified_student_insert ON public.ct_users;
+CREATE TRIGGER ct_require_verified_student_insert
+BEFORE INSERT ON public.ct_users
+FOR EACH ROW EXECUTE FUNCTION public.ct_require_verified_student_insert();

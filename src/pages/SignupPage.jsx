@@ -102,7 +102,7 @@ export default function SignupPage() {
       wide
       pageClassName={step === 2 ? "ct-signup-step-two" : ""}
       title="Create your account"
-      description="Get started with a more organized academic consultation experience."
+      description="Verify your WMSU email first. Your account is saved only after you enter the correct verification code."
       sideLabel="GETTING STARTED"
     >
       <div
