@@ -148,8 +148,8 @@ function profileUpdate(data, email) {
 }
 
 
-async function notify(recipientId, eventType, title, message, entityType = "", entityId = "", eventKey = null) {
-  await pool.query(`INSERT INTO ct_notifications (id, recipient_id, event_key, event_type, title, message, entity_type, entity_id)
+async function notify(recipientId, eventType, title, message, entityType = "", entityId = "", eventKey = null, db = pool) {
+  await db.query(`INSERT INTO ct_notifications (id, recipient_id, event_key, event_type, title, message, entity_type, entity_id)
     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (event_key) DO NOTHING`,
     [crypto.randomUUID(), recipientId, eventKey, eventType, textField(title,160), textField(message,400), entityType, entityId]);
 }
@@ -604,9 +604,10 @@ const server = http.createServer(async (req, res) => {
       return send(res,200,{ok:true});
     }
     if (method === "GET" && url.pathname === "/api/message-contacts") {
+      if (!["student","faculty"].includes(user.role)) return bad(res,"Messaging is for students and faculty.",403);
       const {rows}=await pool.query(user.role==="faculty"
         ? `SELECT DISTINCT u.id,u.email,u.first_name AS "firstName",u.last_name AS "lastName",u.role FROM ct_users u
-             JOIN ct_appointments a ON a.student_id=u.id WHERE a.faculty_id=$1 ORDER BY "firstName"`
+             JOIN ct_appointments a ON a.student_id=u.id WHERE a.faculty_id=$1 AND u.role='student' AND u.account_status='active' AND u.email_verified_at IS NOT NULL AND lower(u.email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$' ORDER BY "firstName"`
         : `SELECT id,email,first_name AS "firstName",last_name AS "lastName",role FROM ct_users WHERE role='faculty' AND account_status='active' ORDER BY first_name`,
         user.role==="faculty" ? [user.id]:[]);
       return send(res,200,{contacts:rows});
@@ -624,16 +625,17 @@ const server = http.createServer(async (req, res) => {
     }
     if (method === "POST" && url.pathname === "/api/messages") {
       if (!["student","faculty"].includes(user.role)) return bad(res,"Messaging is for students and faculty.",403);
+      const limit = await consumeRateLimit(pool,{scope:"message:send",identifier:user.id,limit:30,windowSeconds:300});
+      if (!limit.allowed) return send(res,429,{error:"Too many messages or recipient attempts. Please try again later."},{"Retry-After":String(limit.retryAfterSeconds)});
       const data = await bodyJSON(req);
-      const recipientId=textField(data.recipientId,80), body=textField(data.body,3000), subject=textField(data.subject,160);
+      let recipientId=textField(data.recipientId,80);
+      const recipientEmail=textField(data.recipientEmail,254).toLowerCase();
+      const body=textField(data.body,3000), subject=textField(data.subject,160);
       if (!body || !subject) return bad(res,"Add a subject and message.");
-      const {rows: recipients} = await pool.query("SELECT id, role FROM ct_users WHERE id=$1 AND account_status='active' AND (role='faculty' OR (role='student' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'))",[recipientId]);
+      const {rows: recipients} = await pool.query("SELECT id, role FROM ct_users WHERE (($1 <> '' AND id=$1) OR ($1 = '' AND lower(email)=$2)) AND account_status='active' AND (role='faculty' OR (role='student' AND email_verified_at IS NOT NULL AND lower(email) ~ '^[^@[:space:]]+@wmsu[.]edu[.]ph$'))",[recipientId,recipientEmail]);
       const recipient=recipients[0];
-      if (!recipient || recipient.role === user.role || !["student","faculty"].includes(recipient.role)) return bad(res,"Choose an authorized student or faculty recipient.",403);
-      if(user.role==="faculty") {
-        const {rowCount}=await pool.query("SELECT 1 FROM ct_appointments WHERE faculty_id=$1 AND student_id=$2 LIMIT 1",[user.id,recipient.id]);
-        if(!rowCount)return bad(res,"You may message students with a consultation request.",403);
-      }
+      if (!recipient || recipient.role === user.role || !["student","faculty"].includes(recipient.role)) return bad(res,"No eligible recipient found. Check the exact registered email and account status.",403);
+      recipientId=recipient.id;
       let threadId=String(data.threadId||"");
       if (threadId) {
         const {rows: original} = await pool.query("SELECT sender_id, recipient_id FROM ct_messages WHERE thread_id=$1 LIMIT 1",[threadId]);
@@ -641,9 +643,15 @@ const server = http.createServer(async (req, res) => {
       } else threadId=crypto.randomUUID();
       const attachment=permittedAttachment(data.attachment);
       const id=crypto.randomUUID();
-      await pool.query(`INSERT INTO ct_messages (id,thread_id,sender_id,recipient_id,subject,body,attachment_name,attachment_type,attachment_data)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[id,threadId,user.id,recipientId,subject,body,attachment.name,attachment.type,attachment.payload]);
-      await notify(recipientId,"message.new","New message",`You received a message about ${subject}.`,"message",threadId,`message:${id}`);
+      const client=await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query(`INSERT INTO ct_messages (id,thread_id,sender_id,recipient_id,subject,body,attachment_name,attachment_type,attachment_data)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[id,threadId,user.id,recipientId,subject,body,attachment.name,attachment.type,attachment.payload]);
+        await notify(recipientId,"message.new","New message",`You received a message about ${subject}.`,"message",threadId,`message:${id}`,client);
+        await client.query("COMMIT");
+      } catch(error) { await client.query("ROLLBACK").catch(()=>{}); throw error; }
+      finally { client.release(); }
       return send(res,201,{threadId,message:{id,threadId}});
     }
 

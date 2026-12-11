@@ -225,6 +225,7 @@ const server = http.createServer(async (req, res) => {
       n[key]=['unread','unarchive'].includes(action)?null:new Date().toISOString();save();return send(res,200,{ok:true});
     }
     if(method==='GET' && url.pathname==='/api/message-contacts'){
+      if(!['student','faculty'].includes(user.role))return bad(res,'Messaging is for students and faculty.',403);
       const people=user.role==='faculty' ? [...new Set(db.appointments.filter(a=>a.facultyId===user.id).map(a=>a.studentId))].map(id=>db.users.find(u=>u.id===id)).filter(Boolean) : db.users.filter(u=>u.role==='faculty');
       return send(res,200,{contacts:people.map(u=>({id:u.id,email:u.email,firstName:u.firstName,lastName:u.lastName,role:u.role}))});
     }
@@ -233,11 +234,10 @@ const server = http.createServer(async (req, res) => {
     if(method==='GET'&&attachmentMatch){const m=db.messages.find(m=>m.id===attachmentMatch[1]&&(m.senderId===user.id||m.recipientId===user.id));if(!m?.attachmentData)return bad(res,'Attachment not found.',404);return send(res,200,{name:m.attachmentName,type:m.attachmentType,data:m.attachmentData});}
     if(method==='POST'&&url.pathname==='/api/messages'){
       if(!['student','faculty'].includes(user.role))return bad(res,'Messaging is for students and faculty.',403);
-      const data=await bodyJSON(req);const recipient=db.users.find(u=>u.id===data.recipientId);
+      const data=await bodyJSON(req);const email=textField(data.recipientEmail,254).toLowerCase();const recipient=db.users.find(u=>u.accountStatus!=='suspended'&&(data.recipientId?u.id===data.recipientId:String(u.email||'').toLowerCase()===email));
       if(!recipient||recipient.role===user.role||!['student','faculty'].includes(recipient.role))return bad(res,'Choose an authorized recipient.',403);
       const subject=textField(data.subject,160),body=textField(data.body,3000);
       if(!subject||!body)return bad(res,'Add a subject and message.');
-      if(user.role==='faculty'&&!db.appointments.some(a=>a.facultyId===user.id&&a.studentId===recipient.id))return bad(res,'You may message students with a consultation request.',403);
       let threadId=String(data.threadId||'');
       if(threadId){const previous=db.messages.find(m=>m.threadId===threadId);if(!previous||![previous.senderId,previous.recipientId].includes(user.id)||![previous.senderId,previous.recipientId].includes(recipient.id))return bad(res,'You cannot reply in this conversation.',403);}
       else threadId=crypto.randomUUID();

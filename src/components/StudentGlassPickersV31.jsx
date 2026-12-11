@@ -31,7 +31,7 @@ function useDismiss(isOpen, close, ref) {
   }, [isOpen, close, ref]);
 }
 
-export function StudentGlassDatePickerV31({ value, onChange, label = "Date" }) {
+export function StudentGlassDatePickerV31({ value, onChange, label = "Date", min, max }) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => dateFromKey(value));
   const ref = useRef(null);
@@ -116,6 +116,8 @@ export function StudentGlassDatePickerV31({ value, onChange, label = "Date" }) {
                   key={key}
                   className={`${date.getMonth() !== month.getMonth() ? "is-other " : ""}${key === value ? "is-picked " : ""}${key === keyOf(new Date()) ? "is-today" : ""}`}
                   aria-pressed={key === value}
+                  disabled={Boolean((min && key < min) || (max && key > max))}
+                  aria-label={date.toLocaleDateString("en-PH", {dateStyle:"full"})}
                   onClick={() => {
                     onChange(key);
                     setOpen(false);
@@ -129,6 +131,7 @@ export function StudentGlassDatePickerV31({ value, onChange, label = "Date" }) {
           <button
             type="button"
             className="ctv31-picker-today"
+            disabled={Boolean((min && keyOf(new Date()) < min) || (max && keyOf(new Date()) > max))}
             onClick={() => {
               onChange(keyOf(new Date()));
               setOpen(false);

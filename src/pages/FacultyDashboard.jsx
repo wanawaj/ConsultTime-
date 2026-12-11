@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../services/api.js";
 import MessageCenter from "../components/MessageCenter.jsx";
+import { GlassSelect } from "../components/FacultyGlassControls.jsx";
+import { StudentGlassDatePickerV31 as DatePicker } from "../components/StudentGlassPickersV31.jsx";
 import Icon from "../components/Icon.jsx";
 import StudentNotificationsV31 from "../components/StudentNotificationsV31.jsx";
 import FacultyProfileV35 from "../components/FacultyProfileV35.jsx";
@@ -21,6 +23,7 @@ import "../styles/consulttime-student-glass-v33.css";
 import "../styles/consulttime-student-v34.css";
 import "../styles/consulttime-faculty-v35.css";
 import "../styles/consulttime-faculty-v37.css";
+import "../styles/consulttime-faculty-v48.css";
 
 // The faculty workspace consumes the same appointments and status callback as
 // PortalPage. No duplicate bookings or unimplemented mutation endpoints.
@@ -294,164 +297,42 @@ function AppointmentTable({
   );
 }
 
-function CalendarView({
-  appointments,
-  selectedDay,
-  setSelectedDay,
-  month,
-  setMonth,
-}) {
-  const year = month.getFullYear();
-  const monthNumber = month.getMonth();
-  const first = new Date(year, monthNumber, 1);
-  const mondayOffset = (first.getDay() + 6) % 7;
-  const start = new Date(year, monthNumber, 1 - mondayOffset);
-  const cells = Array.from(
-    { length: 42 },
-    (_, index) =>
-      new Date(start.getFullYear(), start.getMonth(), start.getDate() + index),
-  );
-  const grouped = useMemo(() => {
-    const acc = new Map();
-    for (const item of appointments)
-      acc.set(item.date, [...(acc.get(item.date) || []), item]);
-    return acc;
-  }, [appointments]);
-  const selectedAppointments = [...(grouped.get(selectedDay) || [])].sort(
-    dateSort,
-  );
-  const changeMonth = (direction) =>
-    setMonth(new Date(year, monthNumber + direction, 1));
-  return (
-    <div className="ct-faculty-calendar-layout">
-      <section
-        className="ct-faculty-panel ct-faculty-calendar-panel"
-        aria-label="Appointment calendar"
-      >
-        <div className="ct-faculty-calendar-toolbar">
-          <div>
-            <span className="ct-faculty-section-overline">YOUR SCHEDULE</span>
-            <h2>
-              {month.toLocaleDateString("en-PH", {
-                month: "long",
-                year: "numeric",
-              })}
-            </h2>
-          </div>
-          <div className="ct-faculty-calendar-controls">
-            <button
-              type="button"
-              onClick={() => {
-                const now = new Date();
-                setMonth(new Date(now.getFullYear(), now.getMonth(), 1));
-                setSelectedDay(todayISO());
-              }}
-            >
-              Today
-            </button>
-            <button
-              type="button"
-              aria-label="Previous month"
-              onClick={() => changeMonth(-1)}
-            >
-              <Glyph name="chevronLeft" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next month"
-              onClick={() => changeMonth(1)}
-            >
-              <Glyph name="chevronRight" />
-            </button>
-          </div>
-        </div>
-        <div
-          className="ct-faculty-calendar-grid"
-          role="group"
-          aria-label="Choose a date"
-        >
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
-            <div className="ct-faculty-weekday" key={day}>
-              {day}
-            </div>
-          ))}
-          {cells.map((day) => {
-            const key = isoLocal(day),
-              count = (grouped.get(key) || []).length,
-              selected = selectedDay === key,
-              current = key === todayISO(),
-              outside = day.getMonth() !== monthNumber;
-            return (
-              <button
-                key={key}
-                type="button"
-                className={`ct-faculty-day${outside ? " is-outside" : ""}${selected ? " is-selected" : ""}${current ? " is-today" : ""}`}
-                aria-pressed={selected}
-                aria-label={`${dateNice(key, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}, ${count} consultations`}
-                onClick={() => {
-                  setSelectedDay(key);
-                  if (outside)
-                    setMonth(new Date(day.getFullYear(), day.getMonth(), 1));
-                }}
-              >
-                <span>{day.getDate()}</span>
-                {count > 0 && (
-                  <span className="ct-faculty-day-indicator" aria-hidden="true">
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        <div className="ct-faculty-calendar-legend">
-          <span>
-            <i /> Consultation scheduled
-          </span>
-          <span>Click a date to review its appointments</span>
-        </div>
-      </section>
-      <section className="ct-faculty-panel ct-faculty-day-panel">
-        <div className="ct-faculty-panel-heading">
-          <div>
-            <span className="ct-faculty-section-overline">SELECTED DAY</span>
-            <h2>
-              {dateNice(selectedDay, {
-                weekday: "long",
-                month: "short",
-                day: "numeric",
-              })}
-            </h2>
-            <p>
-              {selectedAppointments.length} consultation
-              {selectedAppointments.length === 1 ? "" : "s"} on this date
-            </p>
-          </div>
-        </div>
-        {selectedAppointments.length ? (
-          <div className="ct-faculty-timeline">
-            {selectedAppointments.map((item) => (
-              <div className="ct-faculty-timeline-item" key={item.id}>
-                <div className="ct-faculty-timeline-time">
-                  {timeNice(item.time)}
-                </div>
-                <div className="ct-faculty-timeline-detail">
-                  <strong>{item.studentName || "Student"}</strong>
-                  <p>{item.topic || "Consultation"}</p>
-                  <StatusPill status={item.status} />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="No consultations this day"
-            details="Select another highlighted date to view its appointments."
-          />
-        )}
-      </section>
-    </div>
-  );
+const requestStatuses = ["All", "Pending", "Approved", "Completed", "Declined", "Cancelled"];
+const statusOptions = requestStatuses.map(v=>({value:v,label:v==="All"?"All statuses":v}));
+const sortOptions = [{value:"upcoming",label:"Earliest first"},{value:"latest",label:"Latest first"}];
+const shiftDate=(key,days)=>{const d=new Date(`${key}T12:00:00`);d.setDate(d.getDate()+days);return isoLocal(d);};
+function AnimatedNumber({value,suffix=""}) {
+  const [shown,setShown]=useState(0);
+  useEffect(()=>{if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){setShown(value);return;}let frame, start;const tick=t=>{start??=t;const f=Math.min(1,(t-start)/850);setShown(Math.round(value*(1-(1-f)**3)));if(f<1)frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[value]);
+  return <strong aria-label={`${value}${suffix}`}>{shown}{suffix}</strong>;
+}
+function CalendarView({appointments, selectedDay, setSelectedDay, month, setMonth, availableSlots, slotsLoading, slotsError, onEdit, onSelect, onRefresh}) {
+  const [view,setView]=useState("month"), [filter,setFilter]=useState("All"), [showSlots,setShowSlots]=useState(true);
+  const year=month.getFullYear(), monthNumber=month.getMonth();
+  const selectedDate=new Date(`${selectedDay}T12:00:00`);
+  const first=view==="week"?new Date(selectedDate):new Date(year,monthNumber,1,12);
+  first.setDate(first.getDate()-((first.getDay()+6)%7));
+  const cells=Array.from({length:view==="week"?7:42},(_,i)=>{const d=new Date(first);d.setDate(d.getDate()+i);return d;});
+  const grouped=useMemo(()=>{const map=new Map();for(const item of appointments){if(filter!=="All"&&item.status!==filter)continue;map.set(item.date,[...(map.get(item.date)||[]),item]);}return map;},[appointments,filter]);
+  const occupied=useMemo(()=>new Set(appointments.filter(a=>["Pending","Approved"].includes(a.status)).map(a=>`${a.date} ${a.time}`)),[appointments]);
+  const free=useMemo(()=>{const map=new Map();for(const slot of availableSlots){if(occupied.has(`${slot.date} ${slot.time}`))continue;map.set(slot.date,[...(map.get(slot.date)||[]),slot]);}return map;},[availableSlots,occupied]);
+  const dayAppointments=[...(grouped.get(selectedDay)||[])].sort(dateSort), daySlots=[...(free.get(selectedDay)||[])].sort(dateSort);
+  const selectDay=key=>{setSelectedDay(key);const d=new Date(`${key}T12:00:00`);setMonth(new Date(d.getFullYear(),d.getMonth(),1));};
+  const move=direction=>{if(view==="week"){selectDay(shiftDate(selectedDay,direction*7));return;}const target=new Date(year,monthNumber+direction,1,12);const last=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();target.setDate(Math.min(selectedDate.getDate(),last));selectDay(isoLocal(target));};
+  return <div className="ct-faculty-calendar-layout ct48-calendar">
+    <section className="ct-faculty-panel ct-faculty-calendar-panel" aria-label="Appointment calendar">
+      <div className="ct-faculty-calendar-toolbar"><div><span className="ct-faculty-section-overline">YOUR SCHEDULE</span><h2>{view==="week"?`${dateNice(isoLocal(first),{month:"short",day:"numeric"})} – ${dateNice(isoLocal(cells[6]))}`:month.toLocaleDateString("en-PH",{month:"long",year:"numeric"})}</h2></div>
+        <div className="ct-faculty-calendar-controls"><button type="button" onClick={()=>selectDay(todayISO())}>Today</button><button type="button" aria-label={`Previous ${view}`} onClick={()=>move(-1)}><Glyph name="chevronLeft"/></button><button type="button" aria-label={`Next ${view}`} onClick={()=>move(1)}><Glyph name="chevronRight"/></button></div></div>
+      <div className="ct48-calendar-tools"><div className="ct48-segments" role="group" aria-label="Calendar view">{["month","week"].map(v=><button key={v} type="button" aria-pressed={view===v} onClick={()=>setView(v)}>{v==="month"?"Month":"Week"}</button>)}</div><DatePicker label="Jump to date" value={selectedDay} onChange={selectDay}/><GlassSelect label="Status" value={filter} options={statusOptions} onChange={setFilter}/><label className="ct48-show-slots"><input type="checkbox" checked={showSlots} onChange={e=>setShowSlots(e.target.checked)}/> Show open slots</label></div>
+      <div className="ct-faculty-calendar-grid" role="group" aria-label="Choose a date">{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=><div className="ct-faculty-weekday" key={d}>{d}</div>)}
+      {cells.map(day=>{const key=isoLocal(day), items=grouped.get(key)||[], n=showSlots?(free.get(key)||[]).length:0, selected=key===selectedDay;return <button key={key} type="button" className={`ct-faculty-day${view==="month"&&day.getMonth()!==monthNumber?" is-outside":""}${selected?" is-selected":""}${key===todayISO()?" is-today":""}`} aria-pressed={selected} aria-label={`${dateNice(key,{dateStyle:"full"})}, ${items.length} consultations, ${n} open slots shown`} onClick={()=>selectDay(key)}><span>{day.getDate()}</span><span className="ct48-day-dots">{["Pending","Approved","Completed","Declined","Cancelled"].filter(st=>items.some(a=>a.status===st)).map(st=><i key={st} className={`ct48-dot ${st.toLowerCase()}`}/>)}</span>{items.length>0&&<small>{items.length} consult{items.length!==1?"s":""}</small>}{n>0&&<small className="ct48-open-count">{n} open</small>}</button>;})}</div>
+      <div className="ct48-legend">{["Pending","Approved","Completed","Declined","Cancelled","Open"].map(v=><span key={v}><i className={`ct48-dot ${v.toLowerCase()}`}/>{v}</span>)}</div>
+    </section>
+    <section className="ct-faculty-panel ct-faculty-day-panel"><div className="ct-faculty-panel-heading"><div><span className="ct-faculty-section-overline">SELECTED DAY</span><h2>{dateNice(selectedDay,{weekday:"long",month:"short",day:"numeric"})}</h2><p>{dayAppointments.length} matching consultations</p></div><div className="ct-faculty-calendar-controls"><button type="button" aria-label="Previous day" onClick={()=>selectDay(shiftDate(selectedDay,-1))}>‹</button><button type="button" aria-label="Next day" onClick={()=>selectDay(shiftDate(selectedDay,1))}>›</button></div></div>
+      {dayAppointments.length?<div className="ct-faculty-timeline">{dayAppointments.map(item=><div className="ct-faculty-timeline-item" key={item.id}><div className="ct-faculty-timeline-time">{timeNice(item.time)}</div><div className="ct-faculty-timeline-detail"><button type="button" className="ct-v37-student-link" onClick={()=>onSelect(item)}>{item.studentName||"Student"} <Icon name="arrow-up-right" size={13}/></button><p>{item.topic||"Consultation"}</p><StatusPill status={item.status}/></div></div>)}</div>:<EmptyState title="No matching consultations" details="Choose another date or change the status filter."/>}
+      <div className="ct48-availability-card"><div className="ct48-availability-heading"><strong>Available consultation times</strong><button className="ct48-small" type="button" onClick={onRefresh}>Refresh</button></div>{slotsLoading?<p>Loading availability…</p>:slotsError?<p role="alert">{slotsError}</p>:showSlots?(daySlots.length?<div className="ct48-time-chips">{daySlots.map(slot=><span key={slot.time}>{timeNice(slot.time)}</span>)}</div>:<p>No open slots on this day.</p>):<p>Open slots are hidden by your calendar preference.</p>}<button type="button" className="ct-v37-primary" onClick={()=>onEdit(selectedDay)}><Icon name="calendar-plus" size={16}/> Manage availability</button><small>Open the schedule editor to add or remove times, then save.</small></div>
+    </section>
+  </div>;
 }
 
 export default function FacultyDashboard({
@@ -495,7 +376,7 @@ export default function FacultyDashboard({
   const navRef = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [donutProgress, setDonutProgress] = useState(0);
-  const chartPlayed = useRef(false);
+  const [editDate,setEditDate]=useState("");
   const [notifications, setNotifications] = useState([]);
   const [notifError, setNotifError] = useState("");
   const [notifLoading, setNotifLoading] = useState(true);
@@ -583,8 +464,8 @@ export default function FacultyDashboard({
     return `conic-gradient(${stops.join(", ")})`;
   };
   useEffect(() => {
-    if (activeTab !== "overview" || chartPlayed.current) return;
-    chartPlayed.current = true;
+    if (activeTab !== "overview") return;
+    setDonutProgress(0);
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setDonutProgress(1); return; }
     let frame = 0, started;
     const tick = timestamp => {
@@ -648,14 +529,14 @@ export default function FacultyDashboard({
   }, [appointments, query, filter, sort]);
 
   useEffect(() => {
-    if (activeTab !== "availability" || !user?.id) return;
+    if (activeTab !== "schedule" || !user?.id) return;
     let active = true;
     setSlotsLoading(true);
     setSlotsError("");
-    api(`/slots?facultyId=${encodeURIComponent(user.id)}`)
+    api("/faculty/availability")
       .then((result) => {
         if (active)
-          setAvailableSlots(Array.isArray(result.slots) ? result.slots : []);
+          setAvailableSlots(Array.isArray(result.slots) ? result.slots.filter(slot=>!(result.booked||[]).some(b=>b.date===slot.date&&b.time===slot.time)) : []);
       })
       .catch((cause) => {
         if (active)
@@ -807,17 +688,17 @@ export default function FacultyDashboard({
                 <button type="button" className="csd-quiet-button" onClick={refresh} disabled={busy}><Icon name="refresh-cw" size={16} /> Refresh</button>
               </div>
               <section className="ct-v37-kpi-grid" aria-label="Live faculty consultation indicators">
-                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="calendar-check" size={22}/></span><small>Total consultations</small><strong>{appointments.length}</strong><em>All requests assigned to you</em></div>
-                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="clock" size={22}/></span><small>Awaiting decisions</small><strong>{pending.length}</strong><em>Need your review</em></div>
-                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="check-circle" size={22}/></span><small>Acceptance rate</small><strong>{appointments.length?Math.round(100*appointments.filter(a=>["Approved","Completed"].includes(a.status)).length/appointments.length):0}%</strong><em>Approved and completed</em></div>
-                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="trending-up" size={22}/></span><small>Completed consultations</small><strong>{appointments.filter(a=>a.status==="Completed").length}</strong><em>{upcoming.length} upcoming appointments</em></div>
+                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="calendar-check" size={22}/></span><small>Total consultations</small><AnimatedNumber value={appointments.length}/><em>All requests assigned to you</em></div>
+                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="clock" size={22}/></span><small>Awaiting decisions</small><AnimatedNumber value={pending.length}/><em>Need your review</em></div>
+                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="check-circle" size={22}/></span><small>Acceptance rate</small><AnimatedNumber value={appointments.length?Math.round(100*appointments.filter(a=>["Approved","Completed"].includes(a.status)).length/appointments.length):0} suffix="%"/><em>Approved and completed</em></div>
+                <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="trending-up" size={22}/></span><small>Completed consultations</small><AnimatedNumber value={appointments.filter(a=>a.status==="Completed").length}/><em>{upcoming.length} upcoming appointments</em></div>
               </section>
               <section className="csd-v29-analytics" aria-label="Faculty consultation analytics">
                 <div className="csd-surface csd-v29-analytics-panel">
                   <div className="csd-section-title"><div><span className="csd-kicker">ACTIVITY INSIGHTS</span><h2>Requests at a glance</h2><p>Student consultations grouped by current status.</p></div></div>
                   <div className="csd-v29-chart-body">
                     <div className="csd-v29-donut csd-v32-donut" style={{ background: gradientStops() }} role="img" aria-label={`Consultation statuses: ${statusLabels.map((label, i) => `${label} ${statusCounts[i]}`).join(", ")}`}>
-                      <span><strong>{appointments.length}</strong><small>Total requests</small></span>
+                      <span><AnimatedNumber value={appointments.length}/><small>Total requests</small></span>
                     </div>
                     <div className="csd-v29-chart-legend">
                       {statusLabels.map((label, i) => <button type="button" className="csd-v29-legend-item" key={label} onClick={() => openRequests(label)}>
@@ -829,11 +710,11 @@ export default function FacultyDashboard({
                 <div className="csd-surface csd-v29-analytics-panel csd-v29-trend-panel">
                   <div className="csd-section-title"><div><span className="csd-kicker">YOUR CONSISTENCY</span><h2>Six-month activity</h2><p>Consultations by scheduled month, from actual records.</p></div></div>
                   <div className="csd-v29-bars" role="img" aria-label="Six-month faculty consultation activity">
-                    {monthlyTrend.map(month => {
+                    {monthlyTrend.map((month,index) => {
                       const matches = appointments.filter(item => String(item.date || "").slice(0, 7) === month.key);
                       const students = [...new Map(matches.map(item => [String(item.studentId || item.studentName), { name: item.studentName || "Student", count: matches.filter(row => String(row.studentId || row.studentName) === String(item.studentId || item.studentName)).length }])).values()];
-                      return <div key={month.key} className="csd-v29-bar-column csd-v32-bar-column" tabIndex={0} aria-label={`${month.label}: ${month.count} consultations`}>
-                        <strong>{month.count}</strong><span className="csd-v29-bar-track"><span style={{ height: `${month.count ? Math.max(10, month.count / maxMonth * 100) : 3}%` }} /></span><small>{month.label}</small>
+                      return <div key={month.key} className="csd-v29-bar-column csd-v32-bar-column" style={{"--ct48-delay":`${index*85}ms`}} tabIndex={0} aria-label={`${month.label}: ${month.count} consultations`}>
+                        <strong>{month.count}</strong><span className="csd-v29-bar-track"><span style={{ height: `${month.count ? month.count / maxMonth * 100 : 0}%` }} /></span><small>{month.label}</small>
                         <div className="csd-v32-bar-bubble" role="tooltip"><b>{month.label} · {month.count} requests</b>
                           {students.length ? students.slice(0, 4).map(student => <div className="csd-v32-hover-faculty" key={student.name}><span>{student.name.split(" ").map(word => word[0]).slice(0, 2).join("").toUpperCase()}</span><strong>{student.name}</strong><small>{student.count}</small></div>) : <p>No consultations this month</p>}
                         </div>
@@ -960,39 +841,7 @@ export default function FacultyDashboard({
                       onChange={(e) => setQuery(e.target.value)}
                     />
                   </div>
-                  <div className="ct-faculty-select-wrap">
-                    <label htmlFor="faculty-request-sort">Sort</label>
-                    <select
-                      id="faculty-request-sort"
-                      value={sort}
-                      onChange={(e) => setSort(e.target.value)}
-                    >
-                      <option value="upcoming">Earliest first</option>
-                      <option value="latest">Latest first</option>
-                    </select>
-                  </div>
-                </div>
-                <div
-                  className="ct-faculty-filter-tabs"
-                  role="group"
-                  aria-label="Filter requests by status"
-                >
-                  {["All", "Pending", "Approved", "Completed", "Declined", "Cancelled"].map(
-                    (status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        className={filter === status ? "is-active" : ""}
-                        aria-pressed={filter === status}
-                        onClick={() => setFilter(status)}
-                      >
-                        {status}
-                        {status === "Pending" && pending.length > 0 && (
-                          <span>{pending.length}</span>
-                        )}
-                      </button>
-                    ),
-                  )}
+                  <div className="ct48-request-filters"><GlassSelect label="Status" value={filter} options={statusOptions} onChange={setFilter}/><GlassSelect label="Sort" value={sort} options={sortOptions} onChange={setSort}/><button type="button" className="ct48-small" onClick={()=>{setQuery("");setFilter("All");setSort("upcoming");}}>Reset</button></div>
                 </div>
                 <div className="ct-faculty-request-summary">
                   Showing {visible.length} of {appointments.length} consultation
@@ -1032,11 +881,13 @@ export default function FacultyDashboard({
                 setMonth={setMonth}
                 selectedDay={selectedDay}
                 setSelectedDay={setSelectedDay}
+                availableSlots={availableSlots} slotsLoading={slotsLoading} slotsError={slotsError}
+                onSelect={item=>openStudent(item,true)} onEdit={day=>{setEditDate(day);chooseTab("availability");}} onRefresh={()=>{setSlotsReload(n=>n+1);refresh();}}
               />
             </>
           )}
 
-          {activeTab === "availability" && <FacultyAvailabilityV37 onSaved={()=>{setSlotsReload(n=>n+1);refresh();}}/>}
+          {activeTab === "availability" && <FacultyAvailabilityV37 initialDate={editDate} onSaved={()=>{setSlotsReload(n=>n+1);refresh();}}/>}
 
           {activeTab === "messages" && <section className="ct-faculty-panel ct-v37-message-page">
             <span className="ct-faculty-section-overline">PRIVATE COMMUNICATION</span><h1>Student messages<span className="csd-wave">.</span></h1>

@@ -78,13 +78,14 @@ export default function MessageCenter({
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [sentNotice, setSentNotice] = useState("");
   const fileRef = useRef(null);
   const isStudent = user.role === "student";
-  const directory = isStudent ? faculty : contacts;
+  const directory = contacts.length ? contacts : isStudent ? faculty : [];
   const recipientByEmail = useMemo(
     () =>
       directory.find(
-        (f) => f.email?.toLowerCase() === recipientEmail.toLowerCase(),
+        (f) => f.email?.toLowerCase() === recipientEmail.trim().toLowerCase(),
       ),
     [directory, recipientEmail],
   );
@@ -140,6 +141,7 @@ export default function MessageCenter({
       setRecipientEmail(composeRecipientEmail);setSubject("Consultation follow-up");setBody("");setError("");}
   },[composeSignal]);
   function startNew() {
+    setSentNotice("");
     setSelectedThread(null);
     setComposing(true);
     setRecipientEmail("");
@@ -160,12 +162,13 @@ export default function MessageCenter({
     if (sending) return;
     const toId = composing ? recipientByEmail?.id : activePeerId;
     const chosenSubject = composing ? subject : active?.items[0]?.subject;
-    if (!toId) {
-      setError("Choose a registered contact email from the directory.");
+    if (!toId && (!composing || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipientEmail.trim()))) {
+      setError("Enter the exact registered recipient email.");
       return;
     }
     setSending(true);
     setError("");
+    setSentNotice("");
     try {
       let payloadFile = null;
       if (attachment) {
@@ -180,13 +183,15 @@ export default function MessageCenter({
       const result = await api("/messages", {
         method: "POST",
         body: {
-          recipientId: toId,
+          recipientId: composing ? undefined : toId,
+          recipientEmail: composing ? recipientEmail.trim().toLowerCase() : undefined,
           threadId: composing ? "" : selectedThread,
           subject: chosenSubject,
           body,
           attachment: payloadFile,
         },
       });
+      setSentNotice("Message sent to the recipient’s ConsultTime inbox.");
       await load({ silent: true });
       setComposing(false);
       setSelectedThread(
@@ -325,6 +330,7 @@ export default function MessageCenter({
               </button>
             </div>
           )}
+          {sentNotice && <div className="ctmsg-sent-notice" role="status">{sentNotice}</div>}
           <div className="ctmsg-content">
             {!composing && !active && (
               <div className="ctmsg-thread-list">
@@ -404,6 +410,7 @@ export default function MessageCenter({
                   <>
                     <label>
                       To (registered {isStudent ? "faculty" : "student"} email)
+                      <small className="ctmsg-recipient-help">Enter the exact email or choose a suggested contact. No previous consultation needed.</small>
                       <input
                         type="email"
                         list="ctmsg-faculty"
