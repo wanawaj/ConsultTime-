@@ -82,12 +82,13 @@ export default function SignupPage() {
     setBusy(true);
 
     try {
-      await register(form);
+      const result = await register(form);
 
       navigate("/verify-email", {
         replace: true,
         state: {
           email: form.email.trim().toLowerCase(),
+          registrationToken: result.registrationToken,
         },
       });
     } catch (err) {

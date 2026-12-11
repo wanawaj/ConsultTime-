@@ -47,22 +47,23 @@ export function AuthProvider({ children }) {
     return r;
   };
 
-  const verifyEmail = async (email, code) => {
+  const verifyEmail = async (email, code, registrationToken) => {
     const r = await api("/verify-email", {
       method: "POST",
-      body: { email, code },
+      body: { email, code, registrationToken },
     });
 
     if (!r.verified) throw new Error("Email verification could not be completed.");
     return r;
   };
 
-  const resendVerification = async (email, password) => {
+  const resendVerification = async (email, password, registrationToken) => {
     const r = await api("/resend-verification", {
       method: "POST",
       body: {
         email: email.trim().toLowerCase(),
         password,
+        registrationToken,
       },
     });
 

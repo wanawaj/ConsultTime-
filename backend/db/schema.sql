@@ -166,3 +166,15 @@ CREATE TABLE IF NOT EXISTS ct_login_otps (
  last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), resends INTEGER NOT NULL DEFAULT 0,
  UNIQUE(user_id,purpose)
 );
+
+-- V43: short-lived registration challenges, no student profile or account stored before verification.
+CREATE TABLE IF NOT EXISTS ct_registration_otps (
+  email_key TEXT PRIMARY KEY,
+  id TEXT NOT NULL UNIQUE,
+  code_hash TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  delivered BOOLEAN NOT NULL DEFAULT false,
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0)
+);
+CREATE INDEX IF NOT EXISTS ct_registration_otps_expiry_idx ON ct_registration_otps(expires_at);

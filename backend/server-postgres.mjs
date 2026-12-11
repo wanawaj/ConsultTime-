@@ -15,6 +15,8 @@ import { validStudentId } from "../src/utils/studentId.js";
 import { validWmsuProgram } from "../src/data/wmsuPrograms.js";
 import { isWmsuEmail } from "./db/email-policy.mjs";
 import { verifyEmailOtp, issueEmailOtp } from "./db/otp-store.mjs";
+import { startRegistration, resendRegistration, completeRegistration } from "./db/pending-registration.mjs";
+import { sendOtpEmail } from "./db/email.mjs";
 import {
   consumeRateLimit,
   clearRateLimit,
@@ -356,7 +358,9 @@ const server = http.createServer(async (req, res) => {
         return bad(res, "Invalid or expired verification code.", 400);
       }
 
-      const userId = await verifyEmailOtp(pool, email, code);
+      const userId = data.registrationToken
+        ? await completeRegistration(pool, email, code, data.registrationToken)
+        : await verifyEmailOtp(pool, email, code);
 
       if (!userId) {
         return bad(res, "Invalid or expired verification code.", 400);
@@ -398,6 +402,10 @@ const server = http.createServer(async (req, res) => {
         return bad(res, "Invalid request.", 400);
       }
 
+      if (data.registrationToken) {
+        return send(res, 200, await resendRegistration(pool, email, password, data.registrationToken, sendOtpEmail));
+      }
+
       const { rows } = await pool.query(
         `SELECT id, role, password_hash, email_verified_at, account_status
          FROM ct_users
@@ -422,7 +430,10 @@ const server = http.createServer(async (req, res) => {
       }
 
       try {
-        await issueEmailOtp(pool, account.id);
+        const result = await issueEmailOtp(pool, account.id);
+        if (!result.sent) {
+          return bad(res, "A code may already be active. Wait 60 seconds before requesting another code.", 429);
+        }
         return send(res, 200, { ok: true, message });
       } catch (error) {
         console.error("OTP resend failed:", error.message);
@@ -491,63 +502,12 @@ const server = http.createServer(async (req, res) => {
           res,
           "Password needs 8–128 characters, uppercase and lowercase letters, a number, a special character, and no spaces.",
         );
-      const id = crypto.randomUUID();
       const passwordHash = await hashPassword(data.password);
-      try {
-        await pool.query(
-          `
-          INSERT INTO ct_users (id, role, first_name, last_name, middle_name, student_id, email, college, program, year_level, password_hash)
-          VALUES ($1, 'student', $2, $3, $4, $5, $6, $7, $8, $9, $10)
-        `,
-          [
-            id,
-            firstName,
-            lastName,
-            textField(data.middleName, 80),
-            studentId,
-            email,
-            college,
-            program,
-            yearLevel,
-            passwordHash,
-          ],
-        );
-      } catch (error) {
-        if (error.code === "23505")
-          return bad(
-            res,
-            "This email or student ID is already registered.",
-            409,
-          );
-        throw error;
-      }
-
-      // Send a verification code instead of logging in immediately.
-      try {
-        const result = await issueEmailOtp(pool, id);
-
-        if (!result.sent) {
-          return bad(
-            res,
-            "Unable to send verification email. Please request another code.",
-            503,
-          );
-        }
-
-        return send(res, 201, {
-          ok: true,
-          requiresVerification: true,
-          message: "A verification code has been sent to your WMSU email.",
-        });
-      } catch (error) {
-        console.error("Registration OTP delivery failed:", error.message);
-
-        return bad(
-          res,
-          "Unable to send verification email. Please request another code.",
-          503,
-        );
-      }
+      const result = await startRegistration(pool, {
+        firstName, lastName, middleName: textField(data.middleName, 80),
+        studentId, email, college, program, yearLevel, passwordHash,
+      }, sendOtpEmail);
+      return send(res, 200, result);
     }
 
     if (method === "POST" && url.pathname === "/api/login") {
@@ -934,6 +894,7 @@ const server = http.createServer(async (req, res) => {
 await ensureSchema();
 // Keep stale session storage tidy when restarting. A future migration can add scheduled cleanup.
 await pool.query("DELETE FROM ct_sessions WHERE expires_at < NOW()");
+await pool.query("DELETE FROM ct_registration_otps WHERE expires_at <= NOW()");
 server.listen(port, "0.0.0.0", () =>
   console.log(`ConsultTime PostgreSQL API listening on port ${port}`),
 );

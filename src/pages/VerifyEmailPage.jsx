@@ -9,6 +9,7 @@ export default function VerifyEmailPage() {
   const { verifyEmail, resendVerification } = useAuth();
 
   const [email, setEmail] = useState(location.state?.email || "");
+  const [registrationToken, setRegistrationToken] = useState(location.state?.registrationToken || "");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,7 +34,7 @@ export default function VerifyEmailPage() {
     setBusy(true);
 
     try {
-      await verifyEmail(normalizedEmail, code);
+      await verifyEmail(normalizedEmail, code, registrationToken);
       navigate("/login", { replace: true, state: { email: normalizedEmail, verified: true } });
     } catch (err) {
       setError(err.message || "Verification failed. Please try again.");
@@ -58,7 +59,12 @@ export default function VerifyEmailPage() {
     setResendBusy(true);
 
     try {
-      const result = await resendVerification(email, resendPassword);
+      const result = await resendVerification(email, resendPassword, registrationToken);
+      if (result.registrationToken) {
+        setRegistrationToken(result.registrationToken);
+        setCode("");
+        navigate("/verify-email", { replace: true, state: { email: email.trim().toLowerCase(), registrationToken: result.registrationToken } });
+      }
       setResendMessage(
         result.message ||
           "If your account is eligible, a verification code will be sent.",
@@ -74,7 +80,7 @@ export default function VerifyEmailPage() {
   return (
     <AuthFrame
       title="Verify your WMSU email"
-      description="Enter the six-digit verification code sent to your university email."
+      description={registrationToken ? "Enter the six-digit code to finish creating your account. Your account is not saved until you verify." : "Enter the six-digit verification code sent to your university email."}
       sideLabel="EMAIL VERIFICATION"
     >
 
@@ -84,6 +90,7 @@ export default function VerifyEmailPage() {
           <input
             type="email"
             value={email}
+            readOnly={Boolean(registrationToken)}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="student@wmsu.edu.ph"
             autoComplete="email"
