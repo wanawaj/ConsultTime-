@@ -15,6 +15,13 @@ CREATE TABLE IF NOT EXISTS ct_users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- V33 student personalization: safe for existing PostgreSQL databases.
+ALTER TABLE ct_users ADD COLUMN IF NOT EXISTS phone_number TEXT NOT NULL DEFAULT '';
+ALTER TABLE ct_users ADD COLUMN IF NOT EXISTS backup_email TEXT NOT NULL DEFAULT '';
+ALTER TABLE ct_users ADD COLUMN IF NOT EXISTS about_me TEXT NOT NULL DEFAULT '';
+ALTER TABLE ct_users ADD COLUMN IF NOT EXISTS profile_photo TEXT NOT NULL DEFAULT '';
+ALTER TABLE ct_users ADD COLUMN IF NOT EXISTS cover_photo TEXT NOT NULL DEFAULT '';
+
 CREATE TABLE IF NOT EXISTS ct_sessions (
   token_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES ct_users(id) ON DELETE CASCADE,
@@ -45,3 +52,117 @@ CREATE UNIQUE INDEX IF NOT EXISTS ct_unique_active_slot
 
 CREATE INDEX IF NOT EXISTS ct_appointments_student_idx ON ct_appointments(student_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS ct_appointments_faculty_idx ON ct_appointments(faculty_id, created_at DESC);
+
+
+-- V34: persistent notifications and private in-app messages.
+CREATE TABLE IF NOT EXISTS ct_notifications (
+  id TEXT PRIMARY KEY,
+  recipient_id TEXT NOT NULL REFERENCES ct_users(id) ON DELETE CASCADE,
+  event_key TEXT UNIQUE,
+  event_type TEXT NOT NULL,
+  title TEXT NOT NULL,
+  message TEXT NOT NULL DEFAULT '',
+  entity_type TEXT NOT NULL DEFAULT '',
+  entity_id TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  read_at TIMESTAMPTZ,
+  archived_at TIMESTAMPTZ,
+  deleted_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS ct_notifications_recipient_idx ON ct_notifications (recipient_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS ct_messages (
+  id TEXT PRIMARY KEY,
+  thread_id TEXT NOT NULL,
+  sender_id TEXT NOT NULL REFERENCES ct_users(id) ON DELETE CASCADE,
+  recipient_id TEXT NOT NULL REFERENCES ct_users(id) ON DELETE CASCADE,
+  subject TEXT NOT NULL,
+  body TEXT NOT NULL,
+  attachment_name TEXT NOT NULL DEFAULT '',
+  attachment_type TEXT NOT NULL DEFAULT '',
+  attachment_data TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ct_messages_sender_idx ON ct_messages (sender_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS ct_messages_recipient_idx ON ct_messages (recipient_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS ct_messages_thread_idx ON ct_messages (thread_id, created_at ASC);
+
+-- V34: allow faculty to mark approved consultations as completed.
+ALTER TABLE ct_appointments DROP CONSTRAINT IF EXISTS ct_appointments_status_check;
+ALTER TABLE ct_appointments ADD CONSTRAINT ct_appointments_status_check
+  CHECK (status IN ('Pending', 'Approved', 'Declined', 'Cancelled', 'Completed'));
+
+-- Backfill the user's existing consultation history exactly once, without changing appointments.
+INSERT INTO ct_notifications (id,recipient_id,event_key,event_type,title,message,entity_type,entity_id,created_at)
+SELECT md5('legacy-consultation:' || a.id),a.student_id,'legacy-consultation:' || a.id,
+  'consultation.' || lower(a.status),'Consultation ' || lower(a.status),
+  'Consultation "' || a.topic || '" is ' || lower(a.status) || '.',
+  'consultation',a.id,a.created_at
+FROM ct_appointments a ON CONFLICT (event_key) DO NOTHING;
+
+-- V37 faculty-controlled availability and faculty position.
+ALTER TABLE ct_users ADD COLUMN IF NOT EXISTS position TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS ct_faculty_schedule (
+  faculty_id TEXT PRIMARY KEY REFERENCES ct_users(id) ON DELETE CASCADE,
+  slots JSONB NOT NULL DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- V37: display existing consultation actions in the assigned faculty inbox.
+-- Idempotent, and never reveal another faculty member's private activity.
+INSERT INTO ct_notifications(id,recipient_id,event_key,event_type,title,message,entity_type,entity_id,created_at)
+SELECT md5('faculty-v37:' || a.id || ':' || a.status),a.faculty_id,
+  'faculty-v37:' || a.id || ':' || a.status,
+  'consultation.' || lower(a.status),
+  CASE a.status WHEN 'Approved' THEN 'You accepted a consultation' WHEN 'Declined' THEN 'You declined a consultation'
+    WHEN 'Completed' THEN 'You completed a consultation' ELSE 'New consultation request' END,
+  CASE a.status WHEN 'Approved' THEN 'You accepted' WHEN 'Declined' THEN 'You declined'
+    WHEN 'Completed' THEN 'You completed' ELSE 'You received' END || ' the consultation "' || a.topic || '".',
+  'consultation',a.id,COALESCE(a.updated_at,a.created_at)
+FROM ct_appointments a
+WHERE NOT EXISTS (SELECT 1 FROM ct_notifications n WHERE n.recipient_id=a.faculty_id AND n.entity_id=a.id
+  AND n.event_type='consultation.' || lower(a.status) AND n.deleted_at IS NULL)
+ON CONFLICT(event_key) DO NOTHING;
+
+-- V38: account governance, academic terms, immutable audit trail and admin login OTP.
+ALTER TABLE ct_sessions ADD COLUMN IF NOT EXISTS admin_otp_verified_at TIMESTAMPTZ;
+ALTER TABLE ct_users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+ALTER TABLE ct_users ADD COLUMN IF NOT EXISTS account_status TEXT NOT NULL DEFAULT 'active';
+CREATE TABLE IF NOT EXISTS ct_academic_settings (
+ id TEXT PRIMARY KEY DEFAULT 'active',
+ school_year TEXT NOT NULL, semester TEXT NOT NULL,
+ updated_by TEXT REFERENCES ct_users(id) ON DELETE SET NULL,
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ CONSTRAINT ct_academic_settings_singleton CHECK (id='active')
+);
+CREATE TABLE IF NOT EXISTS ct_academic_history (
+ id TEXT PRIMARY KEY, school_year TEXT NOT NULL, semester TEXT NOT NULL,
+ changed_by TEXT REFERENCES ct_users(id) ON DELETE SET NULL,
+ changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS ct_activity_audit (
+ id TEXT PRIMARY KEY, actor_id TEXT REFERENCES ct_users(id) ON DELETE SET NULL,
+ actor_name TEXT NOT NULL, action TEXT NOT NULL,
+ target_type TEXT NOT NULL DEFAULT '', target_id TEXT NOT NULL DEFAULT '',
+ details TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ct_activity_audit_created_idx ON ct_activity_audit(created_at DESC);
+CREATE TABLE IF NOT EXISTS ct_admin_login_otps (
+ id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES ct_users(id) ON DELETE CASCADE,
+ code_hash TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+ resends INTEGER NOT NULL DEFAULT 0, expires_at TIMESTAMPTZ NOT NULL,
+ last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), consumed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS ct_admin_login_otps_user_idx ON ct_admin_login_otps(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS ct_unique_email_nocase_v38 ON ct_users(lower(email));
+
+-- V40: student sign-in OTP; verified faculty and admin use password sessions.
+ALTER TABLE ct_sessions ADD COLUMN IF NOT EXISTS login_otp_verified_at TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS ct_login_otps (
+ id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES ct_users(id) ON DELETE CASCADE,
+ purpose TEXT NOT NULL CHECK (purpose IN ('login','reset')),
+ email TEXT NOT NULL, credential_fingerprint TEXT NOT NULL,
+ code_hash TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL,
+ attempts INTEGER NOT NULL DEFAULT 0, consumed_at TIMESTAMPTZ,
+ last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), resends INTEGER NOT NULL DEFAULT 0,
+ UNIQUE(user_id,purpose)
+);

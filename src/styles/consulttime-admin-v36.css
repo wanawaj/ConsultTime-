@@ -1,0 +1,129 @@
+/* ConsultTime Administrator V36 — shared Student V34 / Faculty V35 glass design.
+   All overrides are confined to .ct-admin-v36; existing admin queries and CSV remain untouched. */
+.site-shell:has(.site-main.is-admin-portal){background:#09090b;}
+.site-main.is-admin-portal{width:100%;max-width:none;margin:0;padding:0;min-height:100vh;}
+.ct-admin-v36.ct-admin-root{--ct-red:#f18b46;--ct-red-dark:#c75525;--ct-text:#fff3eb;--ct-muted:#c5b5ae;--ct-border:rgba(255,255,255,.15);--ct-surface:rgba(255,255,255,.05);--ct-bg:#0d0b0d;--ct-green:#78dfa9;--ct-amber:#ffb477;--ct-blue:#9abaff;background:#0d0b0d;color:#fff0e7;font-family:Inter,"Segoe UI",sans-serif;overflow:clip;}
+.ct-admin-v36 .csd-sidebar{flex-shrink:0;}
+.ct-admin-v36 .csd-v28-account .csd-user-avatar img,.ct-admin-v36 .csd-v28-mobile-profile img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+.ct-admin-v36 .ct-admin-main{background:none;flex:1;min-width:0;}
+.ct-admin-v36 .csd-v29-topbar{justify-content:center;}
+.ct-admin-v36 .csd-v29-search-wrap{flex:0 1 1100px;width:min(75%,1100px);max-width:1100px;}
+.ct-admin-v36 .csd-main.ct-admin-content{display:block;max-width:none;width:100%;min-height:calc(100vh - 96px);padding:36px clamp(20px,3.6vw,58px) 25px;background:none;color:#fff1e8;overflow:visible;}
+.ct-admin-v36 .ct-admin-page-intro{margin-bottom:27px;align-items:center;}
+.ct-admin-v36 .ct-admin-kicker,.ct-admin-v36 .ct-admin-eyebrow{color:#ffa575;letter-spacing:1.75px;}
+.ct-admin-v36 .ct-admin-kicker-line{background:linear-gradient(90deg,#ff9b59,#df5b27);}
+.ct-admin-v36 .ct-admin-page-intro h1{color:#fff7f1;font-size:clamp(27px,2.65vw,39px);letter-spacing:-1.3px;font-weight:850;}
+.ct-admin-v36 .ct-admin-page-intro p{color:#c8b8ae;}
+.ct-admin-v36 .ct-admin-button{border-radius:11px;font-weight:750;}
+.ct-admin-v36 .ct-admin-button--primary{background:linear-gradient(135deg,#f28c3d,#bf4520);border:1px solid rgba(255,175,105,.4);box-shadow:0 8px 22px rgba(224,86,29,.14);color:white;}
+.ct-admin-v36 .ct-admin-button--primary:hover{background:linear-gradient(135deg,#ffa156,#cc5124);}
+.ct-admin-v36 .ct-admin-button--light{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2);color:#fff0e5;}
+.ct-admin-v36 .ct-admin-button--light:hover{background:rgba(255,255,255,.12);}
+.ct-admin-v36 .ct-admin-welcome{min-height:205px;background:radial-gradient(circle at 91% 17%,rgba(255,149,64,.21),transparent 42%),linear-gradient(115deg,#241c1c 4%,#321f22 56%,#542b1f 100%);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 15px 50px rgba(0,0,0,.22);}
+.ct-admin-v36 .ct-admin-welcome-overline{color:#ffb58f;}
+.ct-admin-v36 .ct-admin-welcome-overline span{background:#f58b3e;}
+.ct-admin-v36 .ct-admin-welcome h2{color:#fff8f2;font-size:clamp(25px,2.7vw,35px);}
+.ct-admin-v36 .ct-admin-welcome p{color:#d5c2b7;}
+.ct-admin-v36 .ct-admin-welcome-link{color:#ffd3b0;border-color:#ce8a67;}
+.ct-admin-v36 .ct-admin-art-circle--one{background:#f48a3c20;}
+.ct-admin-v36 .ct-admin-section-topline h2,.ct-admin-v36 .ct-admin-panel-heading h2,.ct-admin-v36 .ct-admin-stat-value,.ct-admin-v36 .ct-admin-table-primary{color:#fff7f2;}
+.ct-admin-v36 .ct-admin-section-topline span,.ct-admin-v36 .ct-admin-panel-heading p,.ct-admin-v36 .ct-admin-stat-detail{color:#bcada6;}
+.ct-admin-v36 .ct-admin-stat-grid{gap:18px;margin-bottom:24px;}
+.ct-admin-v36 .ct-admin-stat-card{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 65%,rgba(232,80,2,.055));border:1px solid rgba(255,255,255,.16);border-radius:17px;color:#f9ede5;box-shadow:0 16px 44px rgba(0,0,0,.18);}
+.ct-admin-v36 .ct-admin-stat-card--clickable:hover{border-color:rgba(255,154,82,.48);background:linear-gradient(145deg,rgba(240,146,80,.18),rgba(255,255,255,.035));}
+.ct-admin-v36 .ct-admin-stat-eyebrow,.ct-admin-v36 .ct-admin-stat-detail{color:#cbbcb4;}
+.ct-admin-v36 .ct-admin-stat-value{font-size:clamp(28px,3vw,40px);}
+.ct-admin-v36 .ct-admin-stat-icon{background:rgba(255,147,86,.13);color:#ffa36a;}
+.ct-admin-v36 .ct-admin-stat-icon--green{background:rgba(74,215,143,.14);color:#8fe7b6;}
+.ct-admin-v36 .ct-admin-stat-icon--blue{background:rgba(126,168,251,.14);color:#a1bfff;}
+.ct-admin-v36 .ct-admin-stat-icon--amber{background:rgba(255,181,104,.13);color:#ffbd86;}
+.ct-admin-v36 .ct-admin-panel,.ct-admin-v36 .ct-admin-report-hero{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 66%,rgba(232,80,2,.055));border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 18px 56px rgba(0,0,0,.2);color:#fff3e9;overflow:hidden;}
+.ct-admin-v36 .ct-admin-insights-grid{grid-template-columns:minmax(0,1.2fr) minmax(330px,1fr);gap:20px;}
+.ct-admin-v36 .ct-admin-overview-bottom{gap:20px;}
+.ct-admin-v36 .ct-admin-bar-chart{min-height:235px;gap:14px;}
+.ct-admin-v36 .ct-admin-bar-column{position:relative;}
+.ct-admin-v36 .ct-admin-bar-track{background:rgba(255,255,255,.06);border-radius:11px;}
+.ct-admin-v36 .ct-admin-bar{background:linear-gradient(180deg,#f89b54,#be4c27);border-radius:11px 11px 0 0;animation:ctAdminBars .85s cubic-bezier(.2,.75,.25,1) both;transform-origin:bottom;}
+.ct-admin-v36 .ct-admin-bar-number{color:#f9e3d4;font-weight:850;}
+.ct-admin-v36 .ct-admin-bar-label{color:#c4ada3;}
+.ct-admin-v36 .ct-admin-v36-bar-tooltip{display:none;position:absolute;z-index:4;bottom:calc(100% - 16px);left:50%;transform:translateX(-50%);background:#282123;border:1px solid rgba(255,163,98,.3);border-radius:11px;padding:10px 13px;white-space:nowrap;box-shadow:0 9px 27px #0008;color:#fff0e4;font-size:11px;}
+.ct-admin-v36 .ct-admin-v36-bar-tooltip strong,.ct-admin-v36 .ct-admin-v36-bar-tooltip span{display:block;}
+.ct-admin-v36 .ct-admin-bar-column:is(:hover,:focus-visible) .ct-admin-v36-bar-tooltip{display:block;}
+.ct-admin-v36 .ct-admin-donut{height:225px;width:225px;transform:scaleX(-1);transition:none;}
+.ct-admin-v36 .ct-admin-donut-center{background:#272021;width:165px;height:165px;transform:scaleX(-1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.065);}
+.ct-admin-v36 .ct-admin-donut-center strong{color:#fff5ec;font-size:38px;}
+.ct-admin-v36 .ct-admin-donut-center span{color:#d3b9ab;}
+.ct-admin-v36 .ct-admin-legend{border-top:1px solid rgba(255,255,255,.09);}
+.ct-admin-v36 .ct-admin-legend > div{color:#dbccc3;}
+.ct-admin-v36 .ct-admin-legend strong{color:#fff7ed;}
+.ct-admin-v36 .ct-admin-legend-dot--pending{background:#ff913f;}
+.ct-admin-v36 .ct-admin-legend-dot--approved{background:#63d6a7;}
+.ct-admin-v36 .ct-admin-legend-dot--completed{background:#b9abff;}
+.ct-admin-v36 .ct-admin-legend-dot--declined{background:#f68b9b;}
+.ct-admin-v36 .ct-admin-legend-dot--cancelled{background:#6bbef2;}
+.ct-admin-v36 .ct-admin-panel-heading{border-bottom-color:rgba(255,255,255,.1);}
+.ct-admin-v36 .ct-admin-ranking>div,.ct-admin-v36 .ct-admin-directory-row,.ct-admin-v36 .ct-admin-upcoming-panel tr{border-color:rgba(255,255,255,.1);}
+.ct-admin-v36 .ct-admin-directory-copy strong,.ct-admin-v36 .ct-admin-person strong{color:#fff3e9;}
+.ct-admin-v36 .ct-admin-directory-copy small,.ct-admin-v36 .ct-admin-person small,.ct-admin-v36 .ct-admin-table td small{color:#b9a9a0;}
+.ct-admin-v36 .ct-admin-directory-metrics,.ct-admin-v36 .ct-admin-table td,.ct-admin-v36 .ct-admin-directory-action{color:#d5c2b7;}
+.ct-admin-v36 .ct-admin-avatar{background:linear-gradient(135deg,#e98240,#863e29);color:white;border-radius:13px;}
+.ct-admin-v36 .ct-admin-table th{color:#c9b7aa;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);}
+.ct-admin-v36 .ct-admin-table td{border-color:rgba(255,255,255,.1);}
+.ct-admin-v36 .ct-admin-table tr:hover td{background:rgba(255,155,97,.065);}
+.ct-admin-v36 .ct-admin-row-action,.ct-admin-v36 .ct-admin-text-action,.ct-admin-v36 .ct-admin-directory-action{color:#ffb58a;background:transparent;border-color:rgba(255,255,255,.15);}
+.ct-admin-v36 .ct-admin-table-scroll{scrollbar-color:#84665b transparent;}
+.ct-admin-v36 .ct-admin-status{color:#e8d5c5;background:rgba(255,255,255,.09);}
+.ct-admin-v36 .ct-admin-status--approved{color:#91e9b7;background:rgba(63,194,119,.13);}
+.ct-admin-v36 .ct-admin-status--completed{color:#d0c2ff;background:rgba(147,125,246,.14);}
+.ct-admin-v36 .ct-admin-status--pending{color:#ffcc93;background:rgba(241,157,75,.14);}
+.ct-admin-v36 .ct-admin-status--declined,.ct-admin-v36 .ct-admin-status--cancelled{color:#ffb2ba;background:rgba(232,83,92,.14);}
+.ct-admin-v36 .ct-admin-search,.ct-admin-v36 .ct-admin-select-label,.ct-admin-v36 .ct-admin-date-label{color:#e8d5c8;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.2);border-radius:11px;}
+.ct-admin-v36 .ct-admin-filter-bar{border-color:rgba(255,255,255,.1);}
+.ct-admin-v36 .ct-admin-search input,.ct-admin-v36 .ct-admin-select-label select,.ct-admin-v36 .ct-admin-date-label input{color:#fff3e9;background:transparent;color-scheme:dark;}
+.ct-admin-v36 .ct-admin-search input::placeholder{color:#a99b96;}
+.ct-admin-v36 select option{background:#282124;color:#fff4ed;}
+.ct-admin-v36 .ct-admin-active-filters,.ct-admin-v36 .ct-admin-table-footer,.ct-admin-v36 .ct-admin-pagination button{color:#dbc8bd;border-color:rgba(255,255,255,.12);}
+.ct-admin-v36 .ct-admin-pagination button{background:rgba(255,255,255,.06);}
+.ct-admin-v36 .ct-admin-pagination button:hover:not(:disabled){background:rgba(240,147,86,.15);}
+.ct-admin-v36 .ct-admin-empty h3,.ct-admin-v36 .ct-admin-report-hero h2{color:#fff6ef;}
+.ct-admin-v36 .ct-admin-empty p,.ct-admin-v36 .ct-admin-report-hero p{color:#c5b2a5;}
+.ct-admin-v36 .ct-admin-empty-icon,.ct-admin-v36 .ct-admin-report-hero-icon{color:#ffab7b;background:rgba(255,153,95,.12);}
+.ct-admin-v36 .ct-admin-outcome>div:first-child span,.ct-admin-v36 .ct-admin-outcome strong,.ct-admin-v36 .ct-admin-week-row>span,.ct-admin-v36 .ct-admin-week-row strong{color:#e7d5c8;}
+.ct-admin-v36 .ct-admin-outcome-track,.ct-admin-v36 .ct-admin-week-row>div{background:rgba(255,255,255,.075);}
+.ct-admin-v36 .ct-admin-outcome-fill--pending{background:#ff913f;}
+.ct-admin-v36 .ct-admin-outcome-fill--approved{background:#63d6a7;}
+.ct-admin-v36 .ct-admin-outcome-fill--completed{background:#b9abff;}
+.ct-admin-v36 .ct-admin-outcome-fill--declined{background:#f68b9b;}
+.ct-admin-v36 .ct-admin-outcome-fill--cancelled{background:#6bbef2;}
+.ct-admin-v36 .ct-admin-week-row i{background:linear-gradient(90deg,#f28a48,#bc4b22);}
+.ct-admin-v36 .ct-admin-report-disclaimer,.ct-admin-v36 .ct-admin-footer{color:#a9968b;}
+.ct-admin-v36 .ct-admin-notice--error{background:rgba(206,64,76,.14);color:#ffb6b6;border-color:rgba(244,91,112,.3);}
+.ct-admin-v36 .ct-admin-notice--info{background:rgba(44,173,107,.13);color:#a2f5c6;border-color:rgba(77,201,139,.3);}
+.ct-admin-v36 .ct-admin-dialog-backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px);}
+.ct-admin-v36 .ct-admin-dialog{background:#241e20;color:#f9e9de;border:1px solid rgba(255,255,255,.2);}
+.ct-admin-v36 .ct-admin-dialog header,.ct-admin-v36 .ct-admin-dialog footer,.ct-admin-v36 .ct-admin-dialog dl div{border-color:rgba(255,255,255,.1);}
+.ct-admin-v36 .ct-admin-dialog h2,.ct-admin-v36 .ct-admin-dialog dd{color:#fff0e8;}
+.ct-admin-v36 .ct-admin-dialog dt,.ct-admin-v36 .ct-admin-dialog footer>span{color:#c3b0a3;}
+.ct-admin-v36 .ct-admin-dialog-status{background:rgba(255,255,255,.06);}
+.ct-admin-v36 .ct-admin-dialog-close{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#f5e6dc;}
+.ct-admin-v36 .csd-v31-notifications,.ct-admin-v36 .csd-v32-student-profile{max-width:none;}
+.ct-admin-v36 .ct-admin-v36-calendar-layout{display:grid;gap:20px;}
+.ct-admin-v36 .ct-admin-v36-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px;}
+.ct-admin-v36 .ct-admin-v36-calendar-head h2{color:#fff5ec;font-size:25px;margin:4px 0;}
+.ct-admin-v36 .ct-admin-v36-calendar-head p{color:#bca89d;margin:0;font-size:12px;}
+.ct-admin-v36 .ct-admin-v36-calendar-controls{display:flex;gap:8px;}
+.ct-admin-v36 .ct-admin-v36-calendar-controls button{min-height:37px;padding:7px 12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#ffe4d0;border-radius:9px;}
+.ct-admin-v36 .ct-admin-v36-calendar-controls button:hover{background:rgba(255,148,80,.2);}
+.ct-admin-v36 .ct-admin-v36-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:0 23px 26px;}
+.ct-admin-v36 .ct-admin-v36-weekday{text-align:center;padding:8px;color:#bbaa9e;font-size:11px;font-weight:750;}
+.ct-admin-v36 .ct-admin-v36-calendar-grid button{min-height:73px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:4px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#f4dfd0;padding:11px;}
+.ct-admin-v36 .ct-admin-v36-calendar-grid button:hover{background:rgba(255,157,88,.15);border-color:rgba(255,145,72,.35);}
+.ct-admin-v36 .ct-admin-v36-calendar-grid button.is-today{border-color:#e48445;}
+.ct-admin-v36 .ct-admin-v36-calendar-grid button.is-selected{background:linear-gradient(135deg,#ea7b39,#aa3f20);border-color:#ffba82;color:white;}
+.ct-admin-v36 .ct-admin-v36-calendar-grid button>span{display:inline-grid;place-items:center;min-width:22px;height:22px;background:rgba(255,148,85,.25);border-radius:999px;font-size:11px;}
+.ct-admin-v36 .ct-admin-v36-calendar-details .ct-admin-table{min-width:720px;}
+@keyframes ctAdminBars{from{transform:scaleY(.03);opacity:.5;}to{transform:scaleY(1);opacity:1;}}
+@media(max-width:1150px){.ct-admin-v36 .ct-admin-insights-grid,.ct-admin-v36 .ct-admin-overview-bottom{grid-template-columns:1fr;}.ct-admin-v36 .csd-v29-search-wrap{width:min(90%,1050px);}}
+@media(max-width:760px){.ct-admin-v36 .ct-admin-content{padding:21px 15px;}.ct-admin-v36 .csd-v29-search-wrap{width:100%;}.ct-admin-v36 .ct-admin-page-intro{align-items:flex-start;}.ct-admin-v36 .ct-admin-stat-grid--three{grid-template-columns:repeat(2,minmax(0,1fr));}.ct-admin-v36 .ct-admin-v36-calendar-head{align-items:flex-start;flex-direction:column;}.ct-admin-v36 .ct-admin-v36-calendar-grid{gap:4px;padding:0 12px 18px;}.ct-admin-v36 .ct-admin-v36-calendar-grid button{min-height:55px;padding:6px;}}
+@media(max-width:480px){.ct-admin-v36 .ct-admin-stat-grid--three{grid-template-columns:1fr;}.ct-admin-v36 .ct-admin-v36-calendar-grid button{min-height:49px;}.ct-admin-v36 .ct-admin-v36-calendar-grid button>span{font-size:9px;min-width:18px;height:18px;}.ct-admin-v36 .ct-admin-donut{height:195px;width:195px;}.ct-admin-v36 .ct-admin-donut-center{width:142px;height:142px;}}
+@media(prefers-reduced-motion:reduce){.ct-admin-v36 .ct-admin-bar,.ct-admin-v36 .ct-admin-stat-card,.ct-admin-v36 .ct-admin-v36-calendar-grid button{animation:none!important;transition:none!important;}}

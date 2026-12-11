@@ -20,9 +20,17 @@ export function AuthProvider({ children }) {
   }, []);
   const signIn = async (credentials) => {
     const r = await api("/login", { method: "POST", body: credentials });
-    setUser(r.user);
-    return r.user;
+    if(r.requiresLoginOtp || r.requiresAdminOtp || r.requiresVerification)return r;
+    if(r.user && ['faculty','admin'].includes(r.user.role)) {setUser(r.user);return r;}
+    throw new Error("Secure sign-in is unavailable. Check the PostgreSQL backend version.");
   };
+
+  const completeAdminSignIn = async (challengeId, code) => {
+    const r = await api("/login/otp/verify", {method:"POST",body:{challengeId,code}});
+    if(!r.user)throw Error("Sign-in verification failed.");
+    setUser(r.user);return r.user;
+  };
+  const resendAdminOtp = async (challengeId) => api("/login/otp/resend", {method:"POST",body:{challengeId}});
 
   const register = async (details) => {
     const r = await api("/register", {
@@ -45,14 +53,8 @@ export function AuthProvider({ children }) {
       body: { email, code },
     });
 
-    if (!r.user) {
-      throw new Error("Email verification could not be completed.");
-    }
-
-    // Login only after successful OTP verification.
-    setUser(r.user);
-
-    return r.user;
+    if (!r.verified) throw new Error("Email verification could not be completed.");
+    return r;
   };
 
   const resendVerification = async (email, password) => {
@@ -67,6 +69,11 @@ export function AuthProvider({ children }) {
     return r;
   };
 
+  const refreshUser = async () => {
+    const r = await api("/me");
+    setUser(r.user || null);
+    return r.user;
+  };
   const signOut = async () => {
     try {
       await api("/logout", { method: "POST" });
@@ -80,9 +87,12 @@ export function AuthProvider({ children }) {
         user,
         loading,
         signIn,
+        completeAdminSignIn,
+        resendAdminOtp,
         register,
         verifyEmail,
         resendVerification,
+        refreshUser,
         signOut,
       }}
     >

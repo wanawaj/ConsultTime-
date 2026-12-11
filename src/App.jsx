@@ -1,8 +1,9 @@
+import ConsultTimeGlassNav from "./components/ConsultTimeGlassNav.jsx";
 import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import SiteHeader from "./components/SiteHeader.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
-import HomePage from "./pages/HomePage.jsx";
+import HomePage from "./pages/ConsultTimeOrangeHome.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import FeaturesPage from "./pages/FeaturesPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
@@ -10,6 +11,7 @@ import LoginPage from "./components/LoginPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import PortalPage from "./pages/PortalPage.jsx";
+import { useAuth } from "./context/AuthContext.jsx";
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
 
 const titles = {
@@ -43,12 +45,23 @@ function RouteEffects() {
 
 export default function App() {
   const { pathname } = useLocation();
-  const isPublicLanding = ["/", "/about", "/features"].includes(pathname);
+  const { user } = useAuth();
+  const isWorkspacePortal =
+    pathname === "/portal" &&
+    ["student", "faculty", "admin"].includes(user?.role);
+  const isAuthRoute = ["/login", "/signup", "/register", "/verify-email", "/forgot-password"].includes(pathname);
+  const isPublicLanding = ["/", "/about", "/features"].includes(pathname) || isAuthRoute;
   return (
-    <div className={`site-shell${isPublicLanding ? " ct-public-landing" : ""}`}>
+    <div
+      className={`site-shell${isPublicLanding ? " ct-public-landing" : ""}${pathname === "/" ? " ctg-home-route" : ""}${isAuthRoute ? " ctg-auth-route" : ""}`}
+    >
       <RouteEffects />
-      <SiteHeader />
-      <main id="main-content" className="site-main">
+      {!isWorkspacePortal &&
+        (isPublicLanding ? <ConsultTimeGlassNav /> : <SiteHeader />)}
+      <main
+        id="main-content"
+        className={`site-main${isWorkspacePortal ? (user?.role === "student" ? " is-student-portal" : user?.role === "admin" ? " is-admin-portal" : " is-faculty-portal") : ""}`}
+      >
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -62,7 +75,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
-      <SiteFooter />
+      {!isWorkspacePortal && <SiteFooter />}
     </div>
   );
 }

@@ -46,8 +46,10 @@ try {
   if (!['faculty', 'admin'].includes(role)) throw new Error('Role must be faculty or admin.')
   const firstName = await input('First name: ')
   const lastName = await input('Last name: ')
-  const email = (await input('Email: ')).toLowerCase()
+  const email = (await input('Staff login email (use a reserved demo address for testing): ')).toLowerCase()
   const department = role === 'faculty' ? await input('Department or college: ') : ''
+  const position = role === 'faculty' ? await input('Faculty position (e.g. Instructor): ') : ''
+  if (position.length > 120) throw new Error('Position is too long.')
   if (!firstName || firstName.length > 80 || !lastName || lastName.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160 || (role === 'faculty' && !department) || department.length > 120) {
     throw new Error('Please supply valid names, email, and department.')
   }
@@ -59,9 +61,9 @@ try {
   await ensureSchema()
   const passwordHash = await hashPassword(password)
   await pool.query(`
-    INSERT INTO ct_users (id, role, first_name, last_name, email, department, password_hash)
-    VALUES ($1, $2, $3, $4, $5, $6, $7)
-  `, [crypto.randomUUID(), role, firstName, lastName, email, department || null, passwordHash])
+    INSERT INTO ct_users (id, role, first_name, last_name, email, department, password_hash, position)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+  `, [crypto.randomUUID(), role, firstName, lastName, email, department || null, passwordHash, position])
   console.log(`Created ${role} account for ${email}.`)
 } catch (error) {
   if (error.code === '23505') console.error('This email is already registered.')

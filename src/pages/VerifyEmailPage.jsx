@@ -34,7 +34,7 @@ export default function VerifyEmailPage() {
 
     try {
       await verifyEmail(normalizedEmail, code);
-      navigate("/portal", { replace: true });
+      navigate("/login", { replace: true, state: { email: normalizedEmail, verified: true } });
     } catch (err) {
       setError(err.message || "Verification failed. Please try again.");
     } finally {
@@ -77,6 +77,7 @@ export default function VerifyEmailPage() {
       description="Enter the six-digit verification code sent to your university email."
       sideLabel="EMAIL VERIFICATION"
     >
+
       <form className="ct-auth-form" onSubmit={submit}>
         <label className="ct-field">
           <span>University Email</span>

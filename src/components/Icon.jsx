@@ -1,4 +1,18 @@
 const paths = {
+  "plus": <path d="M12 5v14M5 12h14"/>,
+  "x": <path d="M18 6 6 18M6 6l12 12"/>,
+  "alert-circle": <><circle cx="12" cy="12" r="10"/><path d="M12 7v6m0 4h.01"/></>,
+  "calendar-plus": <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18m-9 4v5m-3-2.5h6"/></>,
+  "calendar-check": <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18m-12 6 2 2 4-4"/></>,
+  "trending-up": <><path d="m3 17 6-6 4 4 8-8m-7 0h7v7"/></>,
+  "message-circle": <><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4.3-1.1L3 21l1.8-5.1A8.5 8.5 0 1 1 21 11.5Z"/></>,
+  "briefcase": <><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></>,
+  camera: (<><path d="M14 4h-4l-2 3H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z"/><circle cx="12" cy="14" r="3"/></>),
+  phone: (<><path d="M22 16.9v2.8a2 2 0 0 1-2.2 2 19.4 19.4 0 0 1-17.5-17.5A2 2 0 0 1 4.3 2h2.8a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.8L7 10a15.5 15.5 0 0 0 7 7l1.5-2a2 2 0 0 1 1.8-.6l3 .5a2 2 0 0 1 1.7 2Z"/></>),
+  image: (<><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5.5-5.5L5 20"/></>),
+  save: (<><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V4M7 21v-8h10v8"/></>),
+  "chevron-up": <path d="m6 15 6-6 6 6" />,
+
   "arrow-right": (
     <>
       <path d="M5 12h14" />

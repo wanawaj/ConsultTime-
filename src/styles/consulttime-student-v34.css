@@ -1,0 +1,349 @@
+/* V34 targeted student workspace refinements. Loaded after existing glass design. */
+.csd-app .csd-workspace .csd-v29-topbar {
+  justify-content: center;
+}
+.csd-app .csd-v29-search-wrap {
+  flex: 0 1 1100px;
+  width: min(75%, 1100px);
+  max-width: 1100px;
+}
+.csd-app .csd-v29-analytics {
+  grid-template-columns: minmax(430px, 1.15fr) minmax(360px, 1fr);
+}
+.csd-app .csd-v29-chart-body {
+  grid-template-columns: minmax(200px, 260px) minmax(150px, 1fr);
+  gap: 25px;
+}
+.csd-app .csd-v29-donut.csd-v32-donut {
+  width: min(100%, 260px);
+  animation: none !important;
+  transform: scaleX(-1);
+  transition: none;
+}
+.csd-app .csd-v29-donut.csd-v32-donut > span {
+  animation: none !important;
+  transform: scaleX(-1) !important;
+}
+.csd-app .csd-v29-analytics-panel {
+  min-height: 340px;
+}
+.csd-app .csd-v34-nav-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #df5b20;
+  color: white;
+  margin-left: 9px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 800;
+}
+/* Persistent account notifications */
+.csd-app .csd-v34-notification-toolbar {
+  flex-wrap: wrap;
+}
+.csd-app .csd-v34-filter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #d2b6a9;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.csd-app .csd-v34-filter select {
+  min-width: 120px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 11px;
+  padding: 11px 12px;
+  color: white;
+  background: #302626;
+  outline: none;
+}
+.csd-app .csd-v34-notification {
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.csd-app .csd-v34-notification.is-unread {
+  border-color: rgba(255, 153, 88, 0.35);
+  background: linear-gradient(
+    112deg,
+    rgba(255, 130, 59, 0.09),
+    rgba(255, 255, 255, 0.03)
+  );
+}
+.csd-app .csd-v34-notification.is-read {
+  opacity: 0.84;
+}
+.csd-app .csd-v34-notif-actions {
+  flex-wrap: wrap;
+  align-content: center;
+}
+.csd-app .csd-v34-notif-actions button {
+  white-space: nowrap;
+  font-size: 11px;
+}
+.csd-app .csd-v31-notification-badge.is-unread {
+  background: rgba(232, 90, 25, 0.18);
+  color: #ffb078;
+  border-color: rgba(232, 90, 25, 0.35);
+}
+.csd-app .csd-v31-notification-badge.is-read {
+  background: rgba(255, 255, 255, 0.07);
+  color: #bdb5b5;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.csd-app .csd-v34-notif-error {
+  color: #ffb6b6;
+  font-size: 12px;
+  margin: 12px 0;
+}
+/* Read-only profile by default */
+.csd-app .csd-v34-profile-edit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.csd-app .csd-v34-profile-edit-head h2 {
+  margin: 0 0 7px;
+}
+.csd-app .csd-v34-profile-edit-head p {
+  margin: 0;
+  color: #b7aaa5;
+}
+.csd-app .csd-v34-start-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(120deg, #eb6b20, #a73a18);
+  border: 1px solid rgba(255, 180, 115, 0.37);
+  border-radius: 11px;
+  padding: 12px 18px;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+.csd-app .csd-v33-profile-form :is(input, textarea)[readonly] {
+  color: #e2d4cb;
+  background: rgba(255, 255, 255, 0.025) !important;
+  cursor: default;
+  opacity: 0.85;
+}
+.csd-app .csd-v33-profile-form [aria-invalid="true"] {
+  border-color: #f17e7e !important;
+  box-shadow: 0 0 0 2px rgba(239, 77, 77, 0.1) !important;
+}
+.csd-app .csd-v33-profile-form .csd-v34-field-error {
+  color: #ffb1ae;
+  font-weight: 600;
+  margin: 5px 0;
+}
+.csd-app .csd-v34-edit-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.csd-app .csd-v34-edit-actions button:first-child {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f6e8df;
+}
+.csd-app .csd-v33-profile-avatar > .csd-v34-avatar-remove {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  bottom: auto;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #9f2c25;
+  border: 1px solid #ff9d8f;
+  z-index: 5;
+}
+.csd-app .csd-v33-profile-cover > .csd-v34-cover-remove {
+  position: absolute;
+  top: 57px;
+  right: 18px;
+  z-index: 4;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(141, 36, 29, 0.9);
+  color: #fff;
+  border: 1px solid rgba(255, 150, 130, 0.55);
+  cursor: pointer;
+}
+/* Cropping modal */
+.csd-v34-crop-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30000;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.79);
+  padding: 15px;
+  backdrop-filter: blur(7px);
+}
+.csd-v34-crop-dialog {
+  width: min(100%, 610px);
+  max-height: calc(100dvh - 30px);
+  overflow: auto;
+  background: #211c1e;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  padding: 22px;
+  color: #fff;
+  box-shadow: 0 30px 100px #000b;
+}
+.csd-v34-crop-dialog header {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.csd-v34-crop-dialog h2 {
+  font-size: 22px;
+  margin: 0 0 7px;
+}
+.csd-v34-crop-dialog p {
+  font-size: 12px;
+  color: #cbbdb5;
+  margin: 0;
+}
+.csd-v34-crop-dialog header button {
+  border: 0;
+  background: #383032;
+  color: #fff;
+  border-radius: 10px;
+  padding: 9px;
+  cursor: pointer;
+}
+.csd-v34-crop-stage {
+  width: min(100%, 480px);
+  margin: 0 auto;
+  background: #100e10;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  border: 2px solid rgba(255, 154, 90, 0.6);
+  box-shadow: 0 12px 30px #0009;
+}
+.csd-v34-crop-stage:active {
+  cursor: grabbing;
+}
+.csd-v34-crop-stage.is-profile {
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.csd-v34-crop-stage.is-cover {
+  aspect-ratio: 60/19;
+  border-radius: 12px;
+}
+.csd-v34-crop-stage img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+  user-select: none;
+}
+.csd-v34-crop-guide {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+.csd-v34-crop-stage.is-profile .csd-v34-crop-guide {
+  border-radius: 50%;
+}
+.csd-v34-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 23px 0;
+  font-size: 12px;
+  color: #eee;
+}
+.csd-v34-crop-zoom input {
+  flex: 1;
+  accent-color: #f07b37;
+}
+.csd-v34-crop-zoom span {
+  min-width: 48px;
+  text-align: right;
+}
+.csd-v34-crop-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 11px;
+}
+.csd-v34-crop-dialog footer button {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: #322b2e;
+  color: white;
+  padding: 11px 18px;
+  cursor: pointer;
+}
+.csd-v34-crop-dialog footer button:last-child {
+  background: linear-gradient(110deg, #fa8b42, #c94a17);
+  font-weight: 800;
+}
+.csd-v34-crop-error {
+  color: #ffabab !important;
+  margin: 10px 0 !important;
+}
+/* Remove white footer and native white resize affordance from messages. */
+.ctmsg-root.ctmsg-v32-draggable .ctmsg-panel {
+  resize: none !important;
+  background: #1b171a !important;
+  border-radius: 17px !important;
+  overflow: hidden !important;
+}
+.ctmsg-root.ctmsg-v32-draggable .ctmsg-foot {
+  background: #1b171a !important;
+  color: #aaa0a0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+@media (max-width: 1150px) {
+  .csd-app .csd-v29-analytics {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v29-search-wrap {
+    width: min(90%, 1050px);
+  }
+  .csd-app .csd-v29-analytics-panel {
+    min-height: unset;
+  }
+}
+@media (max-width: 640px) {
+  .csd-app .csd-v29-search-wrap {
+    width: 100%;
+  }
+  .csd-app .csd-v29-chart-body {
+    grid-template-columns: 1fr;
+  }
+  .csd-app .csd-v34-notif-actions {
+    justify-content: flex-start;
+    flex-direction: row;
+  }
+  .csd-v34-crop-dialog {
+    padding: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .csd-app .csd-v34-notification,
+  .csd-app .csd-v34-start-edit {
+    transition: none !important;
+  }
+}
