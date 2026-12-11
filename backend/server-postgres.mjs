@@ -298,6 +298,8 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, {
           ok: true,
           storage: "postgresql",
+          registrationFlow: "verify-before-create",
+          connectionDiagnostics: 1,
         });
       } catch {
         return bad(res, "Database not ready.", 503);
@@ -891,6 +893,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+console.log("[STARTUP] Email transport:", process.env.EMAIL_TRANSPORT || "smtp");
 await ensureSchema();
 // Keep stale session storage tidy when restarting. A future migration can add scheduled cleanup.
 await pool.query("DELETE FROM ct_sessions WHERE expires_at < NOW()");

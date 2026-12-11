@@ -67,6 +67,7 @@ export async function onRequest({ request, env }) {
   headers.set("x-ct-proxy-secret", proxySecret);
   headers.set("accept", "application/json");
 
+  const requestId = crypto.randomUUID();
   try {
     const upstream = await fetch(destination, {
       method: request.method,
@@ -76,16 +77,18 @@ export async function onRequest({ request, env }) {
     });
     const responseHeaders = new Headers(upstream.headers);
     responseHeaders.set("Cache-Control", "no-store");
+    responseHeaders.set("X-CT-Request-Id", requestId);
     // Preserve Set-Cookie: because the backend supplies no Domain attribute,
     // the browser stores the session as a first-party cookie for the Pages domain.
     return new Response(upstream.body, {
       status: upstream.status,
       headers: responseHeaders,
     });
-  } catch {
+  } catch (error) {
+    console.error("ConsultTime upstream request failed", requestId, request.method, error.name);
     return Response.json(
-      { error: "The ConsultTime API is temporarily unavailable." },
-      { status: 502 },
+      { error: "The ConsultTime API connection was interrupted. Please try again. If you submitted an OTP, try signing in first.", requestId },
+      { status: 502, headers: { "Cache-Control": "no-store", "X-CT-Request-Id": requestId } },
     );
   }
 }
