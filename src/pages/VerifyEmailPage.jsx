@@ -35,7 +35,7 @@ export default function VerifyEmailPage() {
 
     try {
       await verifyEmail(normalizedEmail, code, registrationToken);
-      navigate("/login", { replace: true, state: { email: normalizedEmail, verified: true } });
+      navigate("/login", { replace: true, state: { email: normalizedEmail, verified: true, registrationComplete: Boolean(registrationToken) } });
     } catch (err) {
       setError(err.message || "Verification failed. Please try again.");
     } finally {
@@ -79,7 +79,7 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthFrame
-      title="Verify your WMSU email"
+      title={registrationToken ? "Step 3 of 3 — Verify your email" : "Verify your WMSU email"}
       description={registrationToken ? "Enter the six-digit code to finish creating your account. Your account is not saved until you verify." : "Enter the six-digit verification code sent to your university email."}
       sideLabel="EMAIL VERIFICATION"
     >
@@ -111,7 +111,7 @@ export default function VerifyEmailPage() {
             autoComplete="one-time-code"
             required
           />
-          <small>This code expires after 5 minutes.</small>
+          <small>This code expires after 5 minutes. {registrationToken && "No student account exists until this code is verified."}</small>
         </label>
 
         {error && (
@@ -120,8 +120,8 @@ export default function VerifyEmailPage() {
           </p>
         )}
 
-        <button type="submit" className="ct-btn ct-btn-primary" disabled={busy}>
-          {busy ? "Verifying..." : "Verify Email"}
+        <button type="submit" className="ct-btn ct-btn-primary" disabled={busy || resendBusy}>
+          {busy ? "Verifying..." : registrationToken ? "Verify OTP & Create Account" : "Verify Email"}
         </button>
       </form>
 

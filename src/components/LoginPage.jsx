@@ -32,7 +32,7 @@ export default function LoginPage() {
       description={adminChallenge ? "Enter the six-digit code sent to your registered WMSU email." : "Students use their WMSU email and OTP. Faculty and admins use their assigned email and password."}
     >
       <form className="ct-auth-form" onSubmit={submit}>
-        {location.state?.verified && !adminChallenge && <p role="status">Email verified. You can now sign in.</p>}
+        {location.state?.verified && !adminChallenge && <p role="status">{location.state?.registrationComplete ? "Account created and email verified. You can now sign in." : "Email verified. You can now sign in."}</p>}
         {adminChallenge ? <><label className="ct-field" htmlFor="admin-code"><span>One-time verification code</span><input id="admin-code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g, "").slice(0,6))} placeholder="6-digit code" /></label><p className="ct-auth-switch">Code expires in five minutes. Maximum five attempts.</p></> : <>
         <label className="ct-field" htmlFor="login-email">
           <span>Email address</span>

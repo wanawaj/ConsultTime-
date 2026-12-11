@@ -58,8 +58,8 @@ export default function SignupPage() {
         return setError(
           "Student ID must be exactly 4 digits, a hyphen, and 5 digits (e.g., 2025-02698).",
         );
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-        return setError("Please enter a valid email address.");
+      if (!/^[^\s@]+@wmsu\.edu\.ph$/i.test(form.email.trim()))
+        return setError("Use your valid WMSU email address (@wmsu.edu.ph).");
       setStep(2);
       return;
     }
@@ -83,6 +83,9 @@ export default function SignupPage() {
 
     try {
       const result = await register(form);
+      if (result.verificationEmailSent !== true || !result.registrationToken) {
+        throw new Error("Verification could not be started. Please request a new code.");
+      }
 
       navigate("/verify-email", {
         replace: true,
@@ -105,9 +108,10 @@ export default function SignupPage() {
       description="Verify your WMSU email first. Your account is saved only after you enter the correct verification code."
       sideLabel="GETTING STARTED"
     >
+      <p role="status">Step {step} of 3 · {step === 1 ? "Student details" : "Account security"}</p>
       <div
         className="ct-registration-progress"
-        aria-label={`Step ${step} of 2`}
+        aria-label={`Step ${step} of 3`}
       >
         <div
           className={`ct-progress-step ${step >= 1 ? "active" : ""} ${step === 2 ? "complete" : ""}`}
@@ -129,7 +133,7 @@ export default function SignupPage() {
           <span className="ct-progress-circle">2</span>
           <div>
             <strong>Account security</strong>
-            <small>Finish setup</small>
+            <small>Choose your password</small>
           </div>
         </div>
       </div>
@@ -313,12 +317,16 @@ export default function SignupPage() {
             {error}
           </p>
         )}
+        {step === 2 && (
+          <p role="note">Your details will not be saved as a student account until you successfully enter the six-digit code sent to your WMSU email.</p>
+        )}
         <div className="ct-registration-actions">
           {step === 2 && (
             <button
               className="ct-btn ct-btn-outline"
               type="button"
               onClick={goBack}
+              disabled={busy}
             >
               Back
             </button>
@@ -328,7 +336,7 @@ export default function SignupPage() {
             className="ct-btn ct-btn-primary"
             type="submit"
           >
-            {busy ? "Submitting…" : step === 1 ? "Continue" : "Create Account"}{" "}
+            {busy ? "Sending code…" : step === 1 ? "Continue" : "Send Verification Code"}{" "}
             <Icon name="arrow-right" size={17} />
           </button>
         </div>
