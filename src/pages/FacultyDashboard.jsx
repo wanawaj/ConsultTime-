@@ -1,4 +1,4 @@
-import {ConsultationRecords,ConsultationReport} from "../components/ConsultationToolsV50.jsx";
+import {ConsultationRecords,ConsultationReport,sessionStarted} from "../components/ConsultationToolsV50.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../services/api.js";
@@ -224,6 +224,7 @@ function AppointmentTable({
   onApprove,
   onDecline,
   onComplete,
+  onNoShow,
   onSelect,
   emptyTitle = "No consultations found",
   emptyDetails = "No records match this view.",
@@ -281,11 +282,11 @@ function AppointmentTable({
                         </button>
                       </>
                     )}
-                    {approved && (
-                      <button type="button" className="ct-faculty-action-approve" disabled={busy} onClick={() => onComplete(item)}>
+                    {approved && (<>
+                      <button type="button" className="ct-faculty-action-approve" disabled={busy||!sessionStarted(item)} onClick={() => onComplete(item)}>
                         <Glyph name="check" size={15} /> Mark completed
-                      </button>
-                    )}
+                      </button><button type="button" className="ct-faculty-action-decline" disabled={busy||!sessionStarted(item)} onClick={()=>onNoShow(item)}>No-show</button><button type="button" className="ct-faculty-action-approve" onClick={()=>onSelect?.(item)}>Meeting / notes</button>
+                    </>)}
                     {!pending && !approved && <span className="ct-faculty-muted">No further actions</span>}
                   </div>
                 </td>
@@ -327,7 +328,7 @@ function CalendarView({appointments, selectedDay, setSelectedDay, month, setMont
       <div className="ct48-calendar-tools"><div className="ct48-segments" role="group" aria-label="Calendar view">{["month","week"].map(v=><button key={v} type="button" aria-pressed={view===v} onClick={()=>setView(v)}>{v==="month"?"Month":"Week"}</button>)}</div><DatePicker label="Jump to date" value={selectedDay} onChange={selectDay}/><GlassSelect label="Status" value={filter} options={statusOptions} onChange={setFilter}/><label className="ct48-show-slots"><input type="checkbox" checked={showSlots} onChange={e=>setShowSlots(e.target.checked)}/> Show open slots</label></div>
       <div className="ct-faculty-calendar-grid" role="group" aria-label="Choose a date">{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=><div className="ct-faculty-weekday" key={d}>{d}</div>)}
       {cells.map(day=>{const key=isoLocal(day), items=grouped.get(key)||[], n=showSlots?(free.get(key)||[]).length:0, selected=key===selectedDay;return <button key={key} type="button" className={`ct-faculty-day${view==="month"&&day.getMonth()!==monthNumber?" is-outside":""}${selected?" is-selected":""}${key===todayISO()?" is-today":""}`} aria-pressed={selected} aria-label={`${dateNice(key,{dateStyle:"full"})}, ${items.length} consultations, ${n} open slots shown`} onClick={()=>selectDay(key)}><span>{day.getDate()}</span><span className="ct48-day-dots">{["Pending","Approved","Completed","Declined","Cancelled","No-show"].filter(st=>items.some(a=>a.status===st)).map(st=><i key={st} className={`ct48-dot ${st.toLowerCase()}`}/>)}</span>{items.length>0&&<small>{items.length} consult{items.length!==1?"s":""}</small>}{n>0&&<small className="ct48-open-count">{n} open</small>}</button>;})}</div>
-      <div className="ct48-legend">{["Pending","Approved","Completed","Declined","Cancelled","Open"].map(v=><span key={v}><i className={`ct48-dot ${v.toLowerCase()}`}/>{v}</span>)}</div>
+      <div className="ct48-legend">{["Pending","Approved","Completed","Declined","Cancelled","No-show","Open"].map(v=><span key={v}><i className={`ct48-dot ${v.toLowerCase()}`}/>{v}</span>)}</div>
     </section>
     <section className="ct-faculty-panel ct-faculty-day-panel"><div className="ct-faculty-panel-heading"><div><span className="ct-faculty-section-overline">SELECTED DAY</span><h2>{dateNice(selectedDay,{weekday:"long",month:"short",day:"numeric"})}</h2><p>{dayAppointments.length} matching consultations</p></div><div className="ct-faculty-calendar-controls"><button type="button" aria-label="Previous day" onClick={()=>selectDay(shiftDate(selectedDay,-1))}>‹</button><button type="button" aria-label="Next day" onClick={()=>selectDay(shiftDate(selectedDay,1))}>›</button></div></div>
       {dayAppointments.length?<div className="ct-faculty-timeline">{dayAppointments.map(item=><div className="ct-faculty-timeline-item" key={item.id}><div className="ct-faculty-timeline-time">{timeNice(item.time)}</div><div className="ct-faculty-timeline-detail"><button type="button" className="ct-v37-student-link" onClick={()=>onSelect(item)}>{item.studentName||"Student"} <Icon name="arrow-up-right" size={13}/></button><p>{item.topic||"Consultation"}</p><StatusPill status={item.status}/></div></div>)}</div>:<EmptyState title="No matching consultations" details="Choose another date or change the status filter."/>}
@@ -580,7 +581,7 @@ export default function FacultyDashboard({
   const requestStatus = (item,status) => {
     if (!item) return;
     if ((status === "Approved" || status === "Declined") && item.status !== "Pending") return;
-    if (status === "Completed" && item.status !== "Approved") return;
+    if (["Completed","No-show"].includes(status) && (item.status !== "Approved" || !sessionStarted(item))) return;
     setConfirmStatus({item,status,reason:""});
   };
   const approve = item => requestStatus(item,"Approved");
@@ -749,7 +750,7 @@ export default function FacultyDashboard({
                       busy={busy}
                       onApprove={approve}
                       onDecline={askDecline}
-                      onComplete={complete}
+                      onComplete={complete} onNoShow={item=>requestStatus(item,"No-show")}
                       onSelect={item=>openStudent(item,true)}
                       emptyTitle="You're all caught up"
                       emptyDetails="There are no pending consultations to review right now."
@@ -853,7 +854,7 @@ export default function FacultyDashboard({
                   busy={busy}
                   onApprove={approve}
                   onDecline={askDecline}
-                      onComplete={complete}
+                      onComplete={complete} onNoShow={item=>requestStatus(item,"No-show")}
                   onSelect={item=>openStudent(item,true)}
                   emptyTitle="No requests match"
                   emptyDetails="Try changing your search or status filter."
@@ -913,12 +914,12 @@ export default function FacultyDashboard({
         </div>
       </div>
       <MessageCenter user={user} faculty={[]} hideLauncher openSignal={messageOpenSignal} composeSignal={composeSignal} composeRecipientEmail={composeRecipient} />
-      {selectedStudent && <FacultyStudentDetailsV37 studentId={selectedStudent} appointment={selectedRequest} busy={busy} onClose={()=>{setSelectedStudent(null);setSelectedRequest(null);}} onMessage={openMessage} onStatus={(item,status)=>{setSelectedStudent(null);setSelectedRequest(null);requestStatus(item,status);}}/>}
+      {selectedStudent && <FacultyStudentDetailsV37 studentId={selectedStudent} appointment={appointments.find(a=>a.id===selectedRequest?.id)||selectedRequest} refresh={refresh} busy={busy} onClose={()=>{setSelectedStudent(null);setSelectedRequest(null);}} onMessage={openMessage} onStatus={(item,status)=>{setSelectedStudent(null);setSelectedRequest(null);requestStatus(item,status);}}/>}
       {confirmStatus&&<div className="ct-v37-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setConfirmStatus(null);}}><section className="ct-v37-confirm" role="alertdialog" aria-modal="true" aria-label="Confirm consultation status">
         <span className="ct-v37-confirm-icon"><Icon name="alert-circle" size={25}/></span>
-        <h2>{confirmStatus.status==="Completed"?"Mark this consultation completed?":`${confirmStatus.status==="Approved"?"Accept":"Decline"} this request?`}</h2>
+        <h2>{confirmStatus.status==="Completed"?"Mark this consultation completed?":confirmStatus.status==="No-show"?"Mark this consultation as no-show?":`${confirmStatus.status==="Approved"?"Accept":"Decline"} this request?`}</h2>
         <p>Update <strong>{confirmStatus.item.studentName||"student"}</strong>'s consultation to <strong>{confirmStatus.status}</strong>? They will receive a notification.</p>
-        <label>Decision reason<textarea maxLength={500} value={confirmStatus.reason||""} onChange={e=>setConfirmStatus(v=>({...v,reason:e.target.value}))} /></label><div><button type="button" onClick={()=>setConfirmStatus(null)}>Cancel</button><button type="button" className="ct-v37-primary" disabled={busy||(["Approved","Declined"].includes(confirmStatus.status)&&!confirmStatus.reason?.trim())} onClick={async()=>{const {item,status,reason}=confirmStatus;setConfirmStatus(null);await changeStatus(item.id,status,reason);await loadNotifications();}}>Confirm {confirmStatus.status.toLowerCase()}</button></div>
+        <label className="ct51-reason">Decision reason {(["Approved","Declined"].includes(confirmStatus.status)?"(required)":"(optional)")}<textarea placeholder="Add a short reason or note…" maxLength={500} value={confirmStatus.reason||""} onChange={e=>setConfirmStatus(v=>({...v,reason:e.target.value}))} /></label><div><button type="button" onClick={()=>setConfirmStatus(null)}>Cancel</button><button type="button" className="ct-v37-primary" disabled={busy||(["Approved","Declined"].includes(confirmStatus.status)&&!confirmStatus.reason?.trim())} onClick={async()=>{const {item,status,reason}=confirmStatus;setConfirmStatus(null);await changeStatus(item.id,status,reason);await loadNotifications();}}>Confirm {confirmStatus.status.toLowerCase()}</button></div>
       </section></div>}
     </div>
   );

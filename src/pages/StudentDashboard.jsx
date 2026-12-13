@@ -26,6 +26,7 @@ const NAV = [
   { id: "overview", name: "Overview", icon: "layout-dashboard" },
   { id: "booking", name: "Book Consultation", icon: "calendar" },
   { id: "calendar", name: "My Calendar", icon: "calendar" },
+  { id: "records", name: "Consultation Records", icon: "file-text" },
   { id: "history", name: "Notifications", icon: "bell" },
   { id: "messages", name: "Faculty Messages", icon: "message-square" },
   { id: "profile", name: "My Profile", icon: "graduation" },
@@ -390,8 +391,8 @@ export default function StudentDashboard({
     });
   };
   const filterHistory = (status) => {
-    setHistoryQuery(status === "All" ? "" : status);
-    choose("history");
+    setHistoryStatus(status);
+    choose("records");
   };
   const chooseFaculty = (f) => {
     setFacultyId(String(f.id));
@@ -870,7 +871,7 @@ export default function StudentDashboard({
               <StudentOverviewExtrasV30
                 userId={user.id}
                 appointments={appointments}
-                onHistory={() => choose("calendar")}
+                onHistory={() => choose("records")}
                 onOpenAppointment={openAppointmentFaculty}
                 onCalendar={() => choose("calendar")}
                 onBook={() => choose("booking")}
@@ -921,7 +922,7 @@ export default function StudentDashboard({
                 appointments={appointments}
                 activeConsultationId={selectedConsultationId}
                 onBook={() => chooseFaculty(profileFaculty)}
-                onHistory={() => choose("calendar")}
+                onHistory={() => choose("records")}
                 onMessages={() => choose("messages")}
                 onBack={() => choose("overview")}
               />
@@ -1146,13 +1147,17 @@ export default function StudentDashboard({
             </>
           )}
 
+          {view === "records" && <>
+            <div className="csd-page-heading"><div><span className="csd-kicker">CONSULTATION HISTORY</span><h1>My consultation records</h1><p>Join meetings, review notes and rate completed sessions.</p></div></div>
+            <ConsultationRecords appointments={appointments} role="student" refresh={refresh} initialFilter={historyStatus === "All" ? "all" : historyStatus}/>
+          </>}
           {view === "history" && (
             <StudentNotificationsV31 notifications={notifications} loading={notifLoading} error={notifError}
               busy={notifBusy} onAction={notifAction} onReadAll={markAllNotifications} onRefresh={loadNotifications}
               soundEnabled={soundEnabled} onSoundChange={setSoundEnabled} onOpen={(n)=>{
                 if(n.entityType==="message")choose("messages");
                 else if(n.entityType==="profile")choose("profile");
-                else if(n.entityType==="consultation")choose("calendar");
+                else if(n.entityType==="consultation"||n.entityType==="appointment")choose("records");
                 else if(n.entityType==="schedule")choose("booking");
               }}/>
           )}

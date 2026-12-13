@@ -1,3 +1,6 @@
+import AdminUserRecordsV51 from "../components/AdminUserRecordsV51.jsx";
+import {GlassSelectV51} from "../components/GlassControlsV51.jsx";
+import {StudentGlassDatePickerV31 as DatePicker} from "../components/StudentGlassPickersV31.jsx";
 import {AdminMetrics,ConsultationReport,Departments} from "../components/ConsultationToolsV50.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -45,7 +48,7 @@ const COLOUR_CLASSES = {
   Completed: "completed",
   Declined: "declined",
   Cancelled: "cancelled",
-  "No-show": "cancelled",
+  "No-show": "no-show",
 };
 
 function Icon({ name, size = 20, strokeWidth = 1.8 }) {
@@ -430,6 +433,8 @@ export default function AdminDashboard({
   const [signingOut, setSigningOut] = useState(false);
   const [localError, setLocalError] = useState("");
   const [section, setSection] = useState("overview");
+  const [recordUser,setRecordUser]=useState(null);
+  const [recordBack,setRecordBack]=useState("students");
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [calendarDay, setCalendarDay] = useState(() => dateKey(new Date()));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -448,7 +453,6 @@ export default function AdminDashboard({
   const navRef = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [donutProgress, setDonutProgress] = useState(0);
-  const chartPlayed = useRef(false);
   const [notifications, setNotifications] = useState([]);
   const [notifError, setNotifError] = useState("");
   const [notifLoading, setNotifLoading] = useState(true);
@@ -529,39 +533,21 @@ export default function AdminDashboard({
     return counts;
   }, [records]);
 
-  const faculties = useMemo(() => {
+  const groupByRole = (role) => {
     const groups = new Map();
-    records.forEach((a) => {
-      const name = safeName(a.facultyName, "Unassigned faculty");
-      if (!groups.has(name))
-        groups.set(name, { name, total: 0, pending: 0, approved: 0, photo: a.studentProfilePhoto || "" });
-      const group = groups.get(name);
-      group.total++;
-      if (!group.photo && a.studentProfilePhoto) group.photo = a.studentProfilePhoto;
-      if (normalizeStatus(a.status) === "Pending") group.pending++;
-      if (normalizeStatus(a.status) === "Approved") group.approved++;
+    records.forEach(a=>{
+      const id=role==='faculty'?a.facultyId:a.studentId;
+      if(!id)return;
+      const name=safeName(role==='faculty'?a.facultyName:a.studentName,role==='faculty'?'Faculty':'Student');
+      if(!groups.has(id))groups.set(id,{id,name,total:0,pending:0,approved:0,photo:role==='student'?a.studentProfilePhoto||'':''});
+      const group=groups.get(id);group.total++;
+      if(normalizeStatus(a.status)==='Pending')group.pending++;
+      if(normalizeStatus(a.status)==='Approved')group.approved++;
     });
-    return [...groups.values()].sort(
-      (a, b) => b.total - a.total || a.name.localeCompare(b.name),
-    );
-  }, [records]);
-
-  const students = useMemo(() => {
-    const groups = new Map();
-    records.forEach((a) => {
-      const name = safeName(a.studentName, "Unknown student");
-      if (!groups.has(name))
-        groups.set(name, { name, total: 0, pending: 0, approved: 0, photo: a.studentProfilePhoto || "" });
-      const group = groups.get(name);
-      group.total++;
-      if (!group.photo && a.studentProfilePhoto) group.photo = a.studentProfilePhoto;
-      if (normalizeStatus(a.status) === "Pending") group.pending++;
-      if (normalizeStatus(a.status) === "Approved") group.approved++;
-    });
-    return [...groups.values()].sort(
-      (a, b) => b.total - a.total || a.name.localeCompare(b.name),
-    );
-  }, [records]);
+    return [...groups.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+  };
+  const faculties=useMemo(()=>groupByRole('faculty'),[records]);
+  const students=useMemo(()=>groupByRole('student'),[records]);
 
   const weekly = useMemo(() => {
     const start = new Date();
@@ -603,8 +589,8 @@ export default function AdminDashboard({
     return `conic-gradient(${parts.join(",")})`;
   };
   useEffect(() => {
-    if (section !== "overview" || chartPlayed.current) return;
-    chartPlayed.current = true;
+    if (section !== "overview") return;
+    setDonutProgress(0);
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setDonutProgress(1); return; }
     let handle = 0, started;
     const step = timestamp => {
@@ -649,7 +635,7 @@ export default function AdminDashboard({
         return false;
       if (
         facultyFilter !== "All" &&
-        safeName(a.facultyName, "Unassigned faculty") !== facultyFilter
+        String(a.facultyId) !== facultyFilter
       )
         return false;
       if (dayFilter && String(a.date || "").slice(0, 10) !== dayFilter)
@@ -709,6 +695,7 @@ export default function AdminDashboard({
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  const openUserRecords=(id,back)=>{setRecordUser(id);setRecordBack(back);navigateTo("user-records");};
   const openPending = () => {
     setStatusFilter("Pending");
     setQuery("");
@@ -749,6 +736,7 @@ export default function AdminDashboard({
     currentPage * PER_PAGE,
   );
   const titleMap = {
+    "user-records": ["Individual user record","Review this account’s profile, consultation history and recorded activity."],
     overview: [
       "Administrator workspace",
       "A clear view of consultation activity across your institution.",
@@ -993,7 +981,7 @@ export default function AdminDashboard({
                     <div className="ct-admin-ranking">
                       {faculties.slice(0, 5).map((faculty, index) => (
                         <div
-                          key={faculty.name}
+                          key={faculty.id}
                           className="ct-admin-ranking-row"
                         >
                           <span className="ct-admin-rank">
@@ -1079,64 +1067,10 @@ export default function AdminDashboard({
                       placeholder="Search student, faculty, topic..."
                     />
                   </label>
-                  <label className="ct-admin-select-label">
-                    <span className="ct-admin-visually-hidden">
-                      Filter by status
-                    </span>
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                    >
-                      <option value="All">All statuses</option>
-                      {STATUS_NAMES.map((status) => (
-                        <option key={status} value={status}>
-                          {status}
-                        </option>
-                      ))}
-                    </select>
-                    <Icon name="down" size={16} />
-                  </label>
-                  <label className="ct-admin-select-label">
-                    <span className="ct-admin-visually-hidden">
-                      Filter by faculty
-                    </span>
-                    <select
-                      value={facultyFilter}
-                      onChange={(e) => setFacultyFilter(e.target.value)}
-                    >
-                      <option value="All">All faculty</option>
-                      {faculties.map((f) => (
-                        <option key={f.name} value={f.name}>
-                          {f.name}
-                        </option>
-                      ))}
-                    </select>
-                    <Icon name="down" size={16} />
-                  </label>
-                  <label className="ct-admin-date-label">
-                    <span className="ct-admin-visually-hidden">
-                      Filter by scheduled date
-                    </span>
-                    <input
-                      type="date"
-                      aria-label="Filter by scheduled date"
-                      value={dayFilter}
-                      onChange={(e) => setDayFilter(e.target.value)}
-                    />
-                  </label>
-                  <label className="ct-admin-select-label ct-admin-sort">
-                    <span className="ct-admin-visually-hidden">
-                      Sort records
-                    </span>
-                    <select
-                      value={sortOrder}
-                      onChange={(e) => setSortOrder(e.target.value)}
-                    >
-                      <option value="newest">Latest dates first</option>
-                      <option value="oldest">Earliest dates first</option>
-                    </select>
-                    <Icon name="down" size={16} />
-                  </label>
+                  <GlassSelectV51 aria-label="Filter by status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="All">All statuses</option>{STATUS_NAMES.map(status=><option key={status}>{status}</option>)}</GlassSelectV51>
+                  <GlassSelectV51 aria-label="Filter by faculty" value={facultyFilter} onChange={e=>setFacultyFilter(e.target.value)}><option value="All">All faculty</option>{faculties.map(f=><option key={f.id} value={String(f.id)}>{f.name}</option>)}</GlassSelectV51>
+                  <div className="ct51-date-filter"><DatePicker label="Scheduled date" value={dayFilter} onChange={setDayFilter}/>{dayFilter&&<button type="button" className="ct51-secondary" onClick={()=>setDayFilter('')}>Clear date</button>}</div>
+                  <GlassSelectV51 aria-label="Sort records" value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="newest">Latest dates first</option><option value="oldest">Earliest dates first</option></GlassSelectV51>
                 </div>
                 {(query ||
                   statusFilter !== "All" ||
@@ -1244,7 +1178,7 @@ export default function AdminDashboard({
                   icon="users"
                   eyebrow="Faculty in records"
                   value={faculties.length}
-                  detail="Distinct names in consultations"
+                  detail="Distinct faculty accounts in consultations"
                   tone="red"
                 />
                 <StatCard
@@ -1259,12 +1193,12 @@ export default function AdminDashboard({
                 <PanelHeading
                   eyebrow="ACTIVITY DIRECTORY"
                   title="Consultation activity by faculty"
-                  description="Counts reflect existing consultation records, not individual faculty profiles."
+                  description="Open an individual faculty profile and consultation history."
                 />
                 {faculties.length ? (
                   <div className="ct-admin-directory-list">
                     {faculties.map((f) => (
-                      <div className="ct-admin-directory-row" key={f.name}>
+                      <div className="ct-admin-directory-row" key={f.id}>
                         <Avatar name={f.name} />
                         <div className="ct-admin-directory-copy">
                           <strong>{f.name}</strong>
@@ -1281,11 +1215,7 @@ export default function AdminDashboard({
                         <button
                           className="ct-admin-directory-action"
                           type="button"
-                          onClick={() => {
-                            setFacultyFilter(f.name);
-                            setStatusFilter("All");
-                            navigateTo("consultations");
-                          }}
+                          onClick={()=>openUserRecords(f.id,"faculty")}
                         >
                           View records <Icon name="arrow" size={16} />
                         </button>
@@ -1317,7 +1247,7 @@ export default function AdminDashboard({
                   icon="users"
                   eyebrow="Students in records"
                   value={students.length}
-                  detail="Distinct student names"
+                  detail="Distinct student accounts"
                   tone="red"
                 />
                 <StatCard
@@ -1332,12 +1262,12 @@ export default function AdminDashboard({
                 <PanelHeading
                   eyebrow="ACTIVITY DIRECTORY"
                   title="Student consultation activity"
-                  description="Only students appearing in the current appointment records are listed."
+                  description="Open a student profile and individual consultation history. All registered accounts are also accessible from Account Management."
                 />
                 {students.length ? (
                   <div className="ct-admin-directory-list">
                     {students.map((s) => (
-                      <div className="ct-admin-directory-row" key={s.name}>
+                      <div className="ct-admin-directory-row" key={s.id}>
                         <Avatar name={s.name} photo={s.photo} />
                         <div className="ct-admin-directory-copy">
                           <strong>{s.name}</strong>
@@ -1354,12 +1284,7 @@ export default function AdminDashboard({
                         <button
                           className="ct-admin-directory-action"
                           type="button"
-                          onClick={() => {
-                            setQuery(s.name);
-                            setFacultyFilter("All");
-                            setStatusFilter("All");
-                            navigateTo("consultations");
-                          }}
+                          onClick={()=>openUserRecords(s.id,"students")}
                         >
                           View records <Icon name="arrow" size={16} />
                         </button>
@@ -1496,7 +1421,8 @@ export default function AdminDashboard({
           }} />}
 
           {section==="accounts" && <Departments/>}
-          {["accounts","academic","audit"].includes(section) && <AdminGovernanceV38 key={section} view={section} />}
+          {["accounts","academic","audit"].includes(section) && <AdminGovernanceV38 key={section} view={section} onViewRecords={id=>openUserRecords(id,"accounts")} />}
+          {section === "user-records" && recordUser && <AdminUserRecordsV51 key={recordUser} userId={recordUser} appointments={records} onBack={()=>navigateTo(recordBack)} onInspect={setSelected}/> }
           {section === "profile" && <AdminProfileV36 user={user} appointments={records} />}
 
           <footer className="ct-admin-footer">
@@ -1567,6 +1493,7 @@ export default function AdminDashboard({
                     {safeName(selected.notes, "No additional notes")}
                   </dd>
                 </div>
+                {[['Decision / change reason',selected.decisionReason],['Session notes',selected.sessionNotes],['Follow-up',selected.followUp],['Rating',selected.rating?`${selected.rating}/5`:null],['Feedback',selected.feedback],['Reschedules',selected.rescheduleCount||null]].filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd className="ct-admin-dialog-notes">{value}</dd></div>)}
               </dl>
             </div>
             <footer>

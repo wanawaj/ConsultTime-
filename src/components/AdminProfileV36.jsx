@@ -1,3 +1,4 @@
+import {useGlassConfirmV51} from "./GlassControlsV51.jsx";
 import {StaffRecovery} from "./ConsultationToolsV50.jsx";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
@@ -15,6 +16,7 @@ function Field({label,value}) {return <div className="csd-v32-profile-field"><dt
 
 export default function AdminProfileV36({user, appointments=[]}) {
   const {refreshUser} = useAuth();
+  const [ask,confirmDialog]=useGlassConfirmV51();
   const [tab,setTab] = useState("personal");
   const [draft,setDraft] = useState(()=>makeDraft(user));
   const [editing,setEditing] = useState(false);
@@ -32,14 +34,14 @@ export default function AdminProfileV36({user, appointments=[]}) {
   const phoneError=editing&&!phoneValid(draft.phoneNumber);
   const emailError=editing&&!emailValid(draft.backupEmail,user?.email);
   const edit=(key,value)=>{if(!editing)return;setDraft(prev=>({...prev,[key]:value}));setNotice(null);};
-  const cancelEdit=()=>{if(dirty&&!window.confirm("Discard unsaved profile changes?"))return;setDraft(makeDraft(user));setEditing(false);setNotice(null);};
-  const changeTab=next=>{if(editing&&dirty&&!window.confirm("Discard unsaved profile changes?"))return;setDraft(makeDraft(user));setEditing(false);setTab(next);setNotice(null);};
+  const cancelEdit=()=>{const apply=()=>{setDraft(makeDraft(user));setEditing(false);setNotice(null);};if(dirty)ask("Discard unsaved profile changes?",apply);else apply();};
+  const changeTab=next=>{const apply=()=>{setDraft(makeDraft(user));setEditing(false);setTab(next);setNotice(null);};if(editing&&dirty)ask("Discard unsaved profile changes?",apply);else apply();};
   function selectPhoto(event,kind){const file=event.target.files?.[0];event.target.value="";if(!file)return;
     if(!["image/png","image/jpeg","image/webp"].includes(file.type)){setNotice({kind:"error",text:"Choose a PNG, JPG or WebP image."});return;}
     if(file.size>6*1024*1024){setNotice({kind:"error",text:"Choose a photo smaller than 6 MB."});return;}
     setCrop({src:URL.createObjectURL(file),kind});
   }
-  function removeImage(key){if(window.confirm(`Remove your ${key==="profilePhoto"?"profile picture":"cover photo"}?`))edit(key,"");}
+  function removeImage(key){ask(`Remove your ${key==="profilePhoto"?"profile picture":"cover photo"}?`,()=>edit(key,""));}
   async function saveProfile(e){e.preventDefault();setNotice(null);
     if(phoneError||emailError){setNotice({kind:"error",text:"Please correct the highlighted fields."});return;}
     setSaving(true);
@@ -104,5 +106,6 @@ export default function AdminProfileV36({user, appointments=[]}) {
     </div>
     {crop&&<ImageCropper source={crop.src} kind={crop.kind} onCancel={()=>setCrop(null)} onApply={data=>{edit(crop.kind==="profile"?"profilePhoto":"coverPhoto",data);setCrop(null);}}/>}
   <StaffRecovery user={user} refreshUser={refreshUser}/>
+    {confirmDialog}
   </section>;
 }

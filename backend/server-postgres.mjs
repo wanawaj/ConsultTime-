@@ -302,7 +302,7 @@ const server = http.createServer(async (req, res) => {
           storage: "postgresql",
           registrationFlow: "verify-before-create",
           connectionDiagnostics: 1,
-          consultationVersion: 50,
+          consultationVersion: 51,
         });
       } catch {
         return bad(res, "Database not ready.", 503);

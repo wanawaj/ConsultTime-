@@ -16,6 +16,14 @@ export async function handlePostgresAdmin({method,url,user,body,pool}){
  if(user.role!=='admin')return error(403,'Administrator access required.');
  if(method==='GET'&&url.pathname==='/api/admin/catalog')return {status:200,data:publicCatalog()};
  if(method==='GET'&&url.pathname==='/api/admin/users')return {status:200,data:{users:await userRows(pool)}};
+ const recordMatch=url.pathname.match(/^\/api\/admin\/user-records\/([^/]+)$/);
+ if(method==='GET'&&recordMatch){
+  const id=decodeURIComponent(recordMatch[1]);
+  const {rows:[profile]}=await pool.query(`SELECT ${cols},profile_photo AS "profilePhoto",subjects,office FROM ct_users WHERE id=$1 AND role IN ('faculty','student')`,[id]);
+  if(!profile)return error(404,'User record not found.');
+  const {rows:events}=await pool.query(`SELECT id,actor_id AS "actorId",actor_name AS "actorName",action,target_type AS "targetType",target_id AS "targetId",details,created_at AS "createdAt" FROM ct_activity_audit WHERE actor_id=$1 OR (target_type IN ('user','account','faculty') AND target_id=$1) OR (target_type='consultation' AND target_id IN (SELECT id FROM ct_appointments WHERE student_id=$1 OR faculty_id=$1)) ORDER BY created_at DESC LIMIT 500`,[id]);
+  return {status:200,data:{user:profile,events}};
+ }
  if(method==='GET'&&url.pathname==='/api/admin/audit'){
   const {rows}=await pool.query(`SELECT id,actor_id AS "actorId",actor_name AS "actorName",action,target_type AS "targetType",target_id AS "targetId",details,created_at AS "createdAt" FROM ct_activity_audit ORDER BY created_at DESC LIMIT 500`);
   return {status:200,data:{events:rows}};
