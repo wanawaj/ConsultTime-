@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { academicInput,clean,validateAccount,publicCatalog } from './admin-v38-shared.mjs';
 import { hashPassword } from './db/auth.mjs';
 import { validPassword } from '../src/utils/passwordRules.js';
+import { permanentlyDeleteAccount } from './db/account-deletion-v53.mjs';
 
 const cols=`id,role,first_name AS "firstName",last_name AS "lastName",middle_name AS "middleName",email,
  college,program,student_id AS "studentId",year_level AS "yearLevel",department,position,
@@ -11,7 +12,7 @@ const userRows=async(pool)=> (await pool.query(`SELECT ${cols} FROM ct_users ORD
 export async function logAudit(pool,actor,action,targetType='',targetId='',details=''){
  await pool.query('INSERT INTO ct_activity_audit(id,actor_id,actor_name,action,target_type,target_id,details) VALUES($1,$2,$3,$4,$5,$6,$7)',[crypto.randomUUID(),actor.id,`${actor.firstName} ${actor.lastName}`,action,targetType,targetId,details]);
 }
-export async function handlePostgresAdmin({method,url,user,body,pool}){
+export async function handlePostgresAdmin({method,url,user,body,pool,releaseSlot}){
  if(!url.pathname.startsWith('/api/admin/'))return null;
  if(user.role!=='admin')return error(403,'Administrator access required.');
  if(method==='GET'&&url.pathname==='/api/admin/catalog')return {status:200,data:publicCatalog()};
@@ -62,6 +63,10 @@ export async function handlePostgresAdmin({method,url,user,body,pool}){
   return {status:201,data:{user:(await pool.query(`SELECT ${cols} FROM ct_users WHERE id=$1`,[id])).rows[0]}};
  }
  const match=url.pathname.match(/^\/api\/admin\/users\/([^/]+)$/);
+ if(method==='DELETE'&&match){
+  const data=await permanentlyDeleteAccount(pool,user,decodeURIComponent(match[1]),await body(),{audit:logAudit,releaseSlot});
+  return {status:200,data};
+ }
  if(method==='PATCH'&&match){
   const id=decodeURIComponent(match[1]),data=await body();
   const existing=(await pool.query(`SELECT ${cols} FROM ct_users WHERE id=$1`,[id])).rows[0];

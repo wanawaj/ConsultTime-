@@ -25,6 +25,9 @@ function emailKey(email) {
     .update(email)
     .digest("hex");
 }
+export async function removeRegistrationChallenge(db, email) {
+  await db.query("DELETE FROM ct_registration_otps WHERE email_key=$1", [emailKey(email.trim().toLowerCase())]);
+}
 function seal(data) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv(

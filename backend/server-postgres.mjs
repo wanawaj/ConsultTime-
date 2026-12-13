@@ -303,7 +303,7 @@ const server = http.createServer(async (req, res) => {
           storage: "postgresql",
           registrationFlow: "verify-before-create",
           connectionDiagnostics: 1,
-          consultationVersion: 52,
+          consultationVersion: 53,
         });
       } catch {
         return bad(res, "Database not ready.", 503);
@@ -611,7 +611,12 @@ const server = http.createServer(async (req, res) => {
       if(method==='PATCH'){const d=await bodyJSON(req),name=textField(d.name,120),id=textField(d.facultyId,80);await transaction(pool,async c=>{if(!(await c.query("SELECT 1 FROM ct_departments WHERE name=$1 UNION SELECT 1 FROM ct_users WHERE role='faculty' AND department=$1 LIMIT 1",[name])).rowCount)throw fail(400,'Choose a department.');if(!(await c.query("UPDATE ct_users SET department=$1 WHERE id=$2 AND role='faculty'",[name,id])).rowCount)throw fail(404,'Faculty not found.');await logAudit(c,user,'department.assigned','user',id,name);});return send(res,200,{ok:true});}
       if(method==='DELETE'){const d=await bodyJSON(req);await transaction(pool,async c=>{const name=textField(d.name,120);if((await c.query('SELECT 1 FROM ct_users WHERE department=$1 LIMIT 1',[name])).rowCount)throw fail(409,'Reassign faculty before removing the department.');await c.query('DELETE FROM ct_departments WHERE name=$1',[name]);});return send(res,200,{ok:true});}
     }
-    const adminResult=await handlePostgresAdmin({method,url,user,body:()=>bodyJSON(req),pool});
+    if(method==='DELETE'&&/^\/api\/admin\/users\/[^/]+$/.test(url.pathname)&&user.role==='admin'){
+      if(!await enforceRateLimits(req,res,{scope:'admin-delete',identifier:user.id,accountLimit:20,accountWindowSeconds:900,ipLimit:60,ipWindowSeconds:900}))return;
+    }
+    const adminResult=await handlePostgresAdmin({method,url,user,body:()=>bodyJSON(req),pool,releaseSlot:async(c,slot)=>{
+      if(await isBookableFaculty(c,slot.facultyId))await releaseWaitlist(c,slot,scheduleFor,notify);
+    }});
     if(adminResult){if(adminResult.error)return bad(res,adminResult.error,adminResult.status);return send(res,adminResult.status,adminResult.data);}
     // V34 account-scoped inbox; only recipient can change notification state.
     if (method === "GET" && url.pathname === "/api/notifications") {

@@ -435,6 +435,7 @@ export default function AdminDashboard({
   const [localError, setLocalError] = useState("");
   const [section, setSection] = useState("overview");
   const [recordUser,setRecordUser]=useState(null);
+  const [accountRevision,setAccountRevision]=useState(0);
   const [recordBack,setRecordBack]=useState("students");
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [calendarDay, setCalendarDay] = useState(() => dateKey(new Date()));
@@ -1382,8 +1383,8 @@ export default function AdminDashboard({
             else if (item.entityType === "message") navigateTo("overview");
           }} />}
 
-          {section==="accounts" && <Departments/>}
-          {["accounts","academic","audit"].includes(section) && <AdminGovernanceV38 key={section} view={section} onViewRecords={id=>openUserRecords(id,"accounts")} />}
+          {section==="accounts" && <Departments key={accountRevision}/>}
+          {["accounts","academic","audit"].includes(section) && <AdminGovernanceV38 key={section} view={section} currentUserId={user?.id} onAccountsChanged={()=>{setAccountRevision(n=>n+1);void refreshData();}} onViewRecords={id=>openUserRecords(id,"accounts")} />}
           {section === "user-records" && recordUser && <AdminUserRecordsV51 key={recordUser} userId={recordUser} appointments={records} onBack={()=>navigateTo(recordBack)} onInspect={setSelected}/> }
           {section === "profile" && <AdminProfileV36 user={user} appointments={records} />}
 
