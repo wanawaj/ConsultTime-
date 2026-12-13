@@ -1,3 +1,4 @@
+import {ConsultationRecords,Waitlist} from "../components/ConsultationToolsV50.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
@@ -36,6 +37,7 @@ const STATUSES = [
   "Declined",
   "Cancelled",
   "Completed",
+  "No-show",
 ];
 const nameOf = (person) =>
   [person?.firstName, person?.lastName].filter(Boolean).join(" ") || "Student";
@@ -116,6 +118,7 @@ export default function StudentDashboard({
   setTopic,
   notes,
   setNotes,
+  occupied = [],
   days = [],
   times = [],
   slotsLoading = false,
@@ -295,6 +298,7 @@ export default function StudentDashboard({
     completed,
     appointments.filter((a) => a.status === "Declined").length,
     appointments.filter((a) => a.status === "Cancelled").length,
+    appointments.filter((a) => a.status === "No-show").length,
   ];
   const statusTotal = Math.max(
     1,
@@ -306,8 +310,9 @@ export default function StudentDashboard({
     "Completed",
     "Declined",
     "Cancelled",
+    "No-show",
   ];
-  const statusColors = ["#ff913f", "#63d6a7", "#b9abff", "#f68b9b", "#6bbef2"];
+  const statusColors = ["#ff913f", "#63d6a7", "#b9abff", "#f68b9b", "#6bbef2", "#a0a0a0"];
   let chartStop = 0;
   const donutStops = statusCounts
     .map((count, i) => {
@@ -394,7 +399,7 @@ export default function StudentDashboard({
     setTime("");
     choose("booking");
   };
-  const cancelAllowed = (a) => a.status === "Pending";
+  const cancelAllowed = (a) => ["Pending","Approved"].includes(a.status);
   const requestCancel = (a) => setPendingCancel(a);
   useEffect(() => {
     if (!pendingCancel) return;
@@ -870,6 +875,7 @@ export default function StudentDashboard({
                 onCalendar={() => choose("calendar")}
                 onBook={() => choose("booking")}
               />
+              <ConsultationRecords appointments={appointments} role="student" refresh={refresh}/>
               {/* Status updates appear in Notifications, rather than a duplicate overview table. */}
             </>
           )}
@@ -942,6 +948,7 @@ export default function StudentDashboard({
                   </p>
                 </div>
               </div>
+              <p role="status">Book at least one calendar day ahead (Philippine time). Active requests: {pending+approved}/2. {pending+approved>=2?"Complete or cancel an active booking before making another.":""}</p>
               <section className="csd-surface csd-v29-booking-panel">
                 <div className="csd-v29-booking-banner">
                   <div>
@@ -1124,7 +1131,7 @@ export default function StudentDashboard({
                       type="submit"
                       className="csd-primary-button csd-v29-submit"
                       disabled={
-                        busy || slotsLoading || !!slotsError || !facultyId || !days.includes(date) || !times.includes(time) || !topic.trim()
+                        busy || pending+approved>=2 || slotsLoading || !!slotsError || !facultyId || !days.includes(date) || !times.includes(time) || !topic.trim()
                       }
                     >
                       {busy
@@ -1135,6 +1142,7 @@ export default function StudentDashboard({
                   </div>
                 </form>
               </section>
+              <Waitlist facultyId={facultyId} occupied={occupied} refreshAvailability={refreshAvailability}/>
             </>
           )}
 
@@ -1145,6 +1153,7 @@ export default function StudentDashboard({
                 if(n.entityType==="message")choose("messages");
                 else if(n.entityType==="profile")choose("profile");
                 else if(n.entityType==="consultation")choose("calendar");
+                else if(n.entityType==="schedule")choose("booking");
               }}/>
           )}
 

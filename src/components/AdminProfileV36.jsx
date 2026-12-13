@@ -1,3 +1,4 @@
+import {StaffRecovery} from "./ConsultationToolsV50.jsx";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
 import ImageCropper from "./ImageCropper.jsx";
@@ -102,5 +103,6 @@ export default function AdminProfileV36({user, appointments=[]}) {
       </main>
     </div>
     {crop&&<ImageCropper source={crop.src} kind={crop.kind} onCancel={()=>setCrop(null)} onApply={data=>{edit(crop.kind==="profile"?"profilePhoto":"coverPhoto",data);setCrop(null);}}/>}
+  <StaffRecovery user={user} refreshUser={refreshUser}/>
   </section>;
 }

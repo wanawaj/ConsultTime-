@@ -1,3 +1,4 @@
+import { campusDate, validSlot, meetingLink, transaction, bookingLocks, enforceActiveLimit, canTransition, releaseWaitlist, reminders, fail } from "./db/consultation-v50.mjs";
 import {handlePostgresAdmin,logAudit} from './admin-v38-postgres.mjs';
 import { issueLoginOtp, resendLoginOtp, completeLoginOtp } from "./db/login-otp.mjs";
 import http from "node:http";
@@ -101,7 +102,7 @@ async function currentUser(req) {
     SELECT u.id, u.role, u.first_name AS "firstName", u.last_name AS "lastName",
            u.middle_name AS "middleName", u.student_id AS "studentId", u.email,
            u.college, u.program, u.year_level AS "yearLevel",
-u.department, u.position, u.email_verified_at AS "emailVerifiedAt",
+u.department, u.position, u.subjects, u.office, u.email_verified_at AS "emailVerifiedAt", (u.staff_recovery_email=u.email AND u.role IN ('faculty','admin')) AS "staffRecoveryEnabled",
            u.phone_number AS "phoneNumber", u.backup_email AS "backupEmail",
            u.about_me AS "aboutMe", u.profile_photo AS "profilePhoto",
            u.cover_photo AS "coverPhoto", u.account_status AS "accountStatus"
@@ -172,7 +173,7 @@ const permittedAttachment = (data) => {
 function buildSlots() {
   const dates = [];
   for (let i = 1; i <= 24; i++) {
-    const d = new Date(Date.now() + i * 86_400_000);
+    const d = new Date(campusDate(Date.now() + i * 86_400_000)+"T12:00:00Z");
     if (d.getUTCDay() === 0 || d.getUTCDay() === 6) continue;
     dates.push(d.toISOString().slice(0, 10));
   }
@@ -184,8 +185,8 @@ function buildSlots() {
 // V37: validated faculty schedule persisted in PostgreSQL. No student write access.
 function validateFacultySlots(slots) {
   if (!Array.isArray(slots) || slots.length > 300) throw Object.assign(new Error('Maximum 300 availability slots per faculty member.'), {status:400});
-  const today=new Date().toISOString().slice(0,10);
-  const limit=new Date(Date.now()+180*86400000).toISOString().slice(0,10);
+  const today=campusDate();
+  const limit=campusDate(Date.now()+180*86400000);
   const seen=new Set();
   for(const slot of slots){
     const d=slot?.date,t=slot?.time;
@@ -197,14 +198,15 @@ function validateFacultySlots(slots) {
   }
   return [...seen].sort().map(s=>({date:s.slice(0,10),time:s.slice(11)}));
 }
-async function scheduleFor(facultyId) {
-  const {rows}=await pool.query('SELECT slots FROM ct_faculty_schedule WHERE faculty_id=$1',[facultyId]);
+async function scheduleFor(facultyId, db=pool) {
+  const {rows}=await db.query('SELECT slots FROM ct_faculty_schedule WHERE faculty_id=$1',[facultyId]);
   return {slots:rows.length?rows[0].slots:buildSlots(),customized:!!rows.length};
 }
 const APPOINTMENT_SELECT = `
   SELECT a.id, a.student_id AS "studentId", a.faculty_id AS "facultyId",
          a.slot_date::text AS date, a.slot_time AS time, a.topic, a.notes, a.status,
          a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+         a.decision_reason AS "decisionReason", a.meeting_link AS "meetingLink", a.session_notes AS "sessionNotes", a.follow_up AS "followUp", a.rating, a.feedback, a.reschedule_count AS "rescheduleCount",
          CONCAT(f.first_name, ' ', f.last_name) AS "facultyName",
          CONCAT(s.first_name, ' ', s.last_name) AS "studentName",
          s.profile_photo AS "studentProfilePhoto"
@@ -300,6 +302,7 @@ const server = http.createServer(async (req, res) => {
           storage: "postgresql",
           registrationFlow: "verify-before-create",
           connectionDiagnostics: 1,
+          consultationVersion: 50,
         });
       } catch {
         return bad(res, "Database not ready.", 503);
@@ -553,9 +556,9 @@ const server = http.createServer(async (req, res) => {
       const data=await bodyJSON(req),email=textField(data.email,160).toLowerCase();
       if(!isWmsuEmail(email))return bad(res,"Enter your WMSU email.",400);
       if(!await enforceRateLimits(req,res,{scope:"reset-request",identifier:email,accountLimit:5,accountWindowSeconds:900,ipLimit:30,ipWindowSeconds:900}))return;
-      const identity=(await pool.query("SELECT id,email,role,password_hash,account_status FROM ct_users WHERE lower(email)=$1",[email])).rows[0];
+      const identity=(await pool.query("SELECT id,email,role,password_hash,account_status,staff_recovery_email FROM ct_users WHERE lower(email)=$1",[email])).rows[0];
       let challengeId=crypto.randomUUID();
-      if(identity?.role==="student" && identity.account_status==="active"){
+      if(identity?.account_status==="active" && (identity.role==="student" || (["faculty","admin"].includes(identity.role) && identity.staff_recovery_email===identity.email))){
         try{challengeId=(await issueLoginOtp(pool,identity,"reset")).challengeId;}catch(e){if(e.status!==429)console.error("Password reset request failed:",e.message);}
       }
       return send(res,200,{challengeId,message:"If eligible, a password reset code has been sent to your WMSU inbox."});
@@ -580,10 +583,40 @@ const server = http.createServer(async (req, res) => {
     const user = await currentUser(req);
     if (!user) return bad(res, "Please sign in first.", 401);
 
+    if(method==='POST'&&['/api/profile/recovery/request','/api/profile/recovery/verify'].includes(url.pathname)){
+      if(!['faculty','admin'].includes(user.role)||!isWmsuEmail(user.email))return bad(res,'Use an authorized WMSU staff account to enable email recovery.',403);
+      const data=await bodyJSON(req),verify=url.pathname.endsWith('/verify');
+      if(!await enforceRateLimits(req,res,{scope:verify?'staff-recovery-verify':'staff-recovery-request',identifier:user.id,accountLimit:verify?12:5,accountWindowSeconds:900,ipLimit:100,ipWindowSeconds:900}))return;
+      if(verify){await completeLoginOtp(pool,data.challengeId,String(data.code||''),'staff-recovery',undefined,user.id);return send(res,200,{ok:true});}
+      const identity=(await pool.query('SELECT id,email,role,password_hash,account_status FROM ct_users WHERE id=$1',[user.id])).rows[0];
+      if(!identity||typeof data.currentPassword!=='string'||data.currentPassword.length>128||!await verifyPassword(data.currentPassword,identity.password_hash))return bad(res,'Current password is incorrect.',403);
+      return send(res,200,await issueLoginOtp(pool,identity,'staff-recovery'));
+    }
+    if(url.pathname==='/api/waitlist'){
+      if(user.role!=='student')return bad(res,'Student access required.',403);
+      if(method==='GET'){const {rows}=await pool.query(`SELECT w.id,w.faculty_id AS "facultyId",w.slot_date::text AS date,w.slot_time AS time,w.notified_at AS "notifiedAt",concat(u.first_name,' ',u.last_name) AS "facultyName" FROM ct_waitlist w JOIN ct_users u ON u.id=w.faculty_id WHERE w.student_id=$1 AND w.slot_date>(NOW() AT TIME ZONE 'Asia/Manila')::date ORDER BY w.slot_date,w.slot_time`,[user.id]);return send(res,200,{entries:rows});}
+      if(method==='POST'){const data=await bodyJSON(req),facultyId=textField(data.facultyId,80),date=textField(data.date,20),time=textField(data.time,10);
+        if(!validSlot(date,time))return bad(res,'Choose a future slot.');
+        await transaction(pool,async c=>{await bookingLocks(c,user.id,facultyId);
+          if(!(await isBookableFaculty(c,facultyId))||!(await scheduleFor(facultyId,c)).slots.some(s=>s.date===date&&s.time===time))throw fail(400,'Slot is not offered.');
+          const {rows:[held]}=await c.query("SELECT student_id FROM ct_appointments WHERE faculty_id=$1 AND slot_date=$2 AND slot_time=$3 AND status IN ('Pending','Approved')",[facultyId,date,time]);
+          if(!held)throw fail(409,'This slot is open. Book it directly.');if(held.student_id===user.id)throw fail(400,'You already booked this slot.');
+          const {rows:[count]}=await c.query(`SELECT count(*)::int AS n FROM ct_waitlist WHERE student_id=$1 AND slot_date>(NOW() AT TIME ZONE 'Asia/Manila')::date AND notified_at IS NULL`,[user.id]);if(count.n>=20)throw fail(409,'Maximum 20 active waitlist entries.');
+          await c.query(`INSERT INTO ct_waitlist(id,student_id,faculty_id,slot_date,slot_time) VALUES($1,$2,$3,$4,$5) ON CONFLICT(student_id,faculty_id,slot_date,slot_time) DO UPDATE SET id=EXCLUDED.id,notified_at=NULL,created_at=NOW()`,[crypto.randomUUID(),user.id,facultyId,date,time]);});return send(res,201,{ok:true});}
+      if(method==='DELETE'){const data=await bodyJSON(req);await pool.query('DELETE FROM ct_waitlist WHERE id=$1 AND student_id=$2',[textField(data.id,80),user.id]);return send(res,200,{ok:true});}
+    }
+    if(url.pathname==='/api/admin/departments'){
+      if(user.role!=='admin')return bad(res,'Administrator access required.',403);
+      if(method==='GET'){const {rows}=await pool.query(`SELECT d.name,count(u.id)::int AS faculty FROM (SELECT name FROM ct_departments UNION SELECT DISTINCT department FROM ct_users WHERE role='faculty' AND coalesce(department,'')<>'') d LEFT JOIN ct_users u ON u.role='faculty' AND u.department=d.name GROUP BY d.name ORDER BY d.name`);return send(res,200,{departments:rows});}
+      if(method==='POST'){const d=await bodyJSON(req),name=textField(d.name,120);if(!name)return bad(res,'Enter a department name.');await pool.query('INSERT INTO ct_departments(name) VALUES($1) ON CONFLICT DO NOTHING',[name]);return send(res,201,{ok:true});}
+      if(method==='PATCH'){const d=await bodyJSON(req),name=textField(d.name,120),id=textField(d.facultyId,80);await transaction(pool,async c=>{if(!(await c.query("SELECT 1 FROM ct_departments WHERE name=$1 UNION SELECT 1 FROM ct_users WHERE role='faculty' AND department=$1 LIMIT 1",[name])).rowCount)throw fail(400,'Choose a department.');if(!(await c.query("UPDATE ct_users SET department=$1 WHERE id=$2 AND role='faculty'",[name,id])).rowCount)throw fail(404,'Faculty not found.');await logAudit(c,user,'department.assigned','user',id,name);});return send(res,200,{ok:true});}
+      if(method==='DELETE'){const d=await bodyJSON(req);await transaction(pool,async c=>{const name=textField(d.name,120);if((await c.query('SELECT 1 FROM ct_users WHERE department=$1 LIMIT 1',[name])).rowCount)throw fail(409,'Reassign faculty before removing the department.');await c.query('DELETE FROM ct_departments WHERE name=$1',[name]);});return send(res,200,{ok:true});}
+    }
     const adminResult=await handlePostgresAdmin({method,url,user,body:()=>bodyJSON(req),pool});
     if(adminResult){if(adminResult.error)return bad(res,adminResult.error,adminResult.status);return send(res,adminResult.status,adminResult.data);}
     // V34 account-scoped inbox; only recipient can change notification state.
     if (method === "GET" && url.pathname === "/api/notifications") {
+      await reminders(pool,user.id).catch(e=>console.error("Reminder generation:",e.message));
       const { rows } = await pool.query(`SELECT id, event_type AS "eventType", title, message, entity_type AS "entityType", entity_id AS "entityId",
         created_at AS "createdAt", read_at AS "readAt", archived_at AS "archivedAt"
         FROM ct_notifications WHERE recipient_id=$1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 300`, [user.id]);
@@ -663,8 +696,9 @@ const server = http.createServer(async (req, res) => {
       await pool.query(`UPDATE ct_users
         SET phone_number=$2, backup_email=$3, about_me=$4,
             profile_photo=$5, cover_photo=$6,
-            position=CASE WHEN role='faculty' THEN $7 ELSE position END WHERE id=$1`,
-        [user.id,info.phoneNumber,info.backupEmail,info.aboutMe,info.profilePhoto,info.coverPhoto,textField(data.position,120)]);
+            position=CASE WHEN role='faculty' THEN $7 ELSE position END,
+            subjects=CASE WHEN role='faculty' THEN COALESCE($8,subjects) ELSE subjects END, office=CASE WHEN role='faculty' THEN COALESCE($9,office) ELSE office END WHERE id=$1`,
+        [user.id,info.phoneNumber,info.backupEmail,info.aboutMe,info.profilePhoto,info.coverPhoto,textField(data.position,120),data.subjects===undefined?null:textField(data.subjects,500),data.office===undefined?null:textField(data.office,200)]);
       const edits=[];
       if(info.phoneNumber!==user.phoneNumber || info.backupEmail!==user.backupEmail || info.aboutMe!==user.aboutMe) edits.push("personal details");
       if(info.profilePhoto!==user.profilePhoto) edits.push("profile photo");
@@ -722,7 +756,7 @@ const server = http.createServer(async (req, res) => {
       if(method==="GET"){
         const s=await scheduleFor(user.id);
         const {rows}=await pool.query("SELECT slot_date::text AS date, slot_time AS time FROM ct_appointments WHERE faculty_id=$1 AND status IN ('Pending','Approved')",[user.id]);
-        return send(res,200,{slots:s.slots.filter(x=>x.date>=new Date().toISOString().slice(0,10)),customized:s.customized,booked:rows});
+        return send(res,200,{slots:s.slots.filter(x=>x.date>=campusDate()),customized:s.customized,booked:rows});
       }
       if(method==="PUT"||method==="DELETE"){
         let slots;
@@ -734,7 +768,7 @@ const server = http.createServer(async (req, res) => {
           await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',[`faculty-schedule:${user.id}`]);
           const {rows}=await client.query("SELECT slot_date::text AS date, slot_time AS time FROM ct_appointments WHERE faculty_id=$1 AND status IN ('Pending','Approved')",[user.id]);
           const slotKeys=new Set(slots.map(x=>`${x.date} ${x.time}`));
-          if(rows.some(x=>x.date>=new Date().toISOString().slice(0,10)&&!slotKeys.has(`${x.date} ${x.time}`))){
+          if(rows.some(x=>x.date>=campusDate()&&!slotKeys.has(`${x.date} ${x.time}`))){
             await client.query('ROLLBACK');return bad(res,'Booked or pending consultation slots cannot be removed.',409);
           }
           if(method==="PUT")await client.query(`INSERT INTO ct_faculty_schedule(faculty_id,slots) VALUES($1,$2::jsonb)
@@ -759,8 +793,10 @@ const server = http.createServer(async (req, res) => {
         [facultyId],
       );
       const booked = new Set(rows.map((a) => `${a.date} ${a.time}`));
+      const offered=(await scheduleFor(facultyId)).slots.filter(s=>validSlot(s.date,s.time));
       return send(res, 200, {
-        slots: (await scheduleFor(facultyId)).slots.filter((s) => s.date >= new Date().toISOString().slice(0,10) && !booked.has(`${s.date} ${s.time}`)),
+        slots: offered.filter(s=>!booked.has(`${s.date} ${s.time}`)),
+        occupied: offered.filter(s=>booked.has(`${s.date} ${s.time}`)),
       });
     }
 
@@ -788,85 +824,68 @@ const server = http.createServer(async (req, res) => {
       const time = textField(data.time, 10),
         topic = textField(data.topic, 120),
         notes = textField(data.notes, 800);
-      if (!(await isBookableFaculty(pool, facultyId))) return bad(res, "Choose a valid faculty member.");
-      if (!(await scheduleFor(facultyId)).slots.some((s) => s.date === date && s.time === time && s.date >= new Date().toISOString().slice(0,10)))
-        return bad(res, "That time is not offered by this faculty member.");
+      if (!validSlot(date,time)) return bad(res,"Book at least one calendar day in advance (Philippine time).",400);
       if (!topic) return bad(res, "Please enter a consultation topic.");
-      const id = crypto.randomUUID();
-      try {
-        await pool.query(
-          `
-          INSERT INTO ct_appointments (id, student_id, faculty_id, slot_date, slot_time, topic, notes)
-          VALUES ($1, $2, $3, $4, $5, $6, $7)
-        `,
-          [id, user.id, facultyId, date, time, topic, notes],
-        );
-      } catch (error) {
-        if (error.code === "23505")
-          return bad(res, "That time has already been booked.", 409);
-        throw error;
-      }
-      await logAudit(pool,user,"consultation.created","consultation",id,"New consultation submitted");
-      await notify(user.id,"consultation.submitted","Consultation requested",`Your request for ${topic} was submitted.`,"consultation",id,`appointment:${id}:student`);
-      await notify(facultyId,"consultation.received","New consultation request",`A student requested a consultation about ${topic}.`,"consultation",id,`appointment:${id}:faculty`);
+      const id=crypto.randomUUID();
+      try { await transaction(pool,async c=>{
+        await bookingLocks(c,user.id,facultyId);
+        await enforceActiveLimit(c,user.id);
+        if (!(await isBookableFaculty(c,facultyId))) throw fail(400,"Choose a valid faculty member.");
+        if (!(await scheduleFor(facultyId,c)).slots.some(s=>s.date===date&&s.time===time)) throw fail(400,"That time is not offered by this faculty member.");
+        await c.query(`INSERT INTO ct_appointments(id,student_id,faculty_id,slot_date,slot_time,topic,notes) VALUES($1,$2,$3,$4,$5,$6,$7)`,[id,user.id,facultyId,date,time,topic,notes]);
+        await c.query('DELETE FROM ct_waitlist WHERE student_id=$1 AND faculty_id=$2 AND slot_date=$3 AND slot_time=$4',[user.id,facultyId,date,time]);
+        await logAudit(c,user,"consultation.created","consultation",id,"New consultation submitted");
+        await notify(user.id,"consultation.submitted","Consultation requested",`Your request for ${topic} was submitted.`,"consultation",id,`appointment:${id}:student`,c);
+        await notify(facultyId,"consultation.received","New consultation request",`A student requested a consultation about ${topic}.`,"consultation",id,`appointment:${id}:faculty`,c);
+      }); }catch(e){if(e.code==='23505')return bad(res,"That time has already been booked.",409);throw e;}
       return send(res, 201, { appointment: await appointmentById(id) });
     }
 
     const match = url.pathname.match(/^\/api\/appointments\/([^/]+)$/);
     if (method === "PATCH" && match) {
       const data = await bodyJSON(req);
-      const status = textField(data.status, 20);
-      const appt = await appointmentById(match[1]);
-      if (!appt) return bad(res, "Consultation not found.", 404);
-
-      if (user.role === "student") {
-        if (
-          appt.studentId !== user.id ||
-          status !== "Cancelled" ||
-          !["Pending", "Approved"].includes(appt.status)
-        ) {
-          return bad(res, "You cannot change this consultation.", 403);
+      const appt=await appointmentById(match[1]);
+      if(!appt)return bad(res,"Consultation not found.",404);
+      if(!((user.role==='student'&&appt.studentId===user.id)||(user.role==='faculty'&&appt.facultyId===user.id)))return bad(res,"You cannot change this consultation.",403);
+      try{await transaction(pool,async c=>{
+        await bookingLocks(c,appt.studentId,appt.facultyId);
+        const {rows:[r]}=await c.query('SELECT status,slot_date::text AS date,slot_time AS time FROM ct_appointments WHERE id=$1 FOR UPDATE',[appt.id]);
+        if(!r||r.status!==appt.status||r.date!==appt.date||r.time!==appt.time)throw fail(409,"Consultation changed. Refresh and try again.");
+        const target=user.role==='student'?appt.facultyId:appt.studentId;
+        if(data.action==='reschedule'){
+          if(!['Pending','Approved'].includes(r.status))throw fail(400,'Only active consultations can be rescheduled.');
+          const date=textField(data.date,20),time=textField(data.time,10);
+          if(!validSlot(date,time)||!(await scheduleFor(appt.facultyId,c)).slots.some(s=>s.date===date&&s.time===time))throw fail(400,'Choose an offered date at least one day ahead.');
+          if(date===r.date&&time===r.time)throw fail(400,'Choose a different slot.');
+          if(!(await isBookableFaculty(c,appt.facultyId)))throw fail(400,'Faculty account unavailable.');
+          const reason=textField(data.reason,500);if(!reason)throw fail(400,'Explain why the consultation is being moved.');
+          await c.query("UPDATE ct_appointments SET slot_date=$2,slot_time=$3,status='Pending',decision_reason=$4,meeting_link='',reschedule_count=reschedule_count+1,updated_at=NOW() WHERE id=$1",[appt.id,date,time,reason]);
+          await notify(target,'consultation.rescheduled','Consultation rescheduled',`${appt.topic}: ${date} ${time}. Awaiting faculty approval. ${reason}`,'consultation',appt.id,null,c);
+          await releaseWaitlist(c,appt,scheduleFor,notify);
+        }else if(data.action==='details'){
+          if(user.role!=='faculty'||!['Approved','Completed'].includes(r.status))throw fail(403,'Only assigned faculty may update approved or completed consultation details.');
+          const link=meetingLink(textField(data.meetingLink,500));
+          await c.query('UPDATE ct_appointments SET meeting_link=$2,session_notes=$3,follow_up=$4,updated_at=NOW() WHERE id=$1',[appt.id,link,textField(data.sessionNotes,2000),textField(data.followUp,1000)]);
+          await notify(target,'consultation.details','Consultation details updated',`Check the meeting link, notes or follow-up for ${appt.topic}.`,'consultation',appt.id,null,c);
+        }else if(data.action==='feedback'){
+          if(user.role!=='student'||r.status!=='Completed')throw fail(403,'Feedback is available after a completed consultation.');
+          const rating=Number(data.rating);if(!Number.isInteger(rating)||rating<1||rating>5)throw fail(400,'Choose a rating from 1 to 5.');
+          await c.query('UPDATE ct_appointments SET rating=$2,feedback=$3,updated_at=NOW() WHERE id=$1',[appt.id,rating,textField(data.feedback,1000)]);
+          await notify(target,'consultation.feedback','Student feedback received',`Feedback is available for ${appt.topic}.`,'consultation',appt.id,null,c);
+        }else{
+          const status=textField(data.status,20),reason=textField(data.reason,500);
+          if(!canTransition(user.role,r.status,status))throw fail(400,'This status change is not allowed.');
+          if(['Approved','Declined'].includes(status)&&!reason)throw fail(400,'Enter a reason for the decision.');
+          if(['Completed','No-show'].includes(status)&&Date.parse(`${r.date}T${r.time}:00+08:00`)>Date.now())throw fail(400,'The scheduled consultation has not started yet.');
+          if(status==='Approved'&&Date.parse(`${r.date}T${r.time}:00+08:00`)<=Date.now())throw fail(400,'This time has passed. Reschedule or decline the request.');
+          await c.query('UPDATE ct_appointments SET status=$2,decision_reason=$3,updated_at=NOW() WHERE id=$1',[appt.id,status,reason]);
+          await notify(target,`consultation.${status.toLowerCase()}`,`Consultation ${status.toLowerCase()}`,`${appt.topic}: ${status}. ${reason}`,'consultation',appt.id,null,c);
+          await notify(user.id,`consultation.${status.toLowerCase()}`,`Consultation ${status.toLowerCase()}`,`${appt.topic}: ${status}.`,'consultation',appt.id,null,c);
+          if(['Declined','Cancelled'].includes(status)&&await isBookableFaculty(c,appt.facultyId))await releaseWaitlist(c,appt,scheduleFor,notify);
         }
-      } else if (user.role === "faculty") {
-        // Faculty can only manage their own assigned consultations.
-        if (appt.facultyId !== user.id) {
-          return bad(
-            res,
-            "This consultation belongs to another faculty member.",
-            403,
-          );
-        }
-
-        if (
-          !((appt.status === "Pending" && ["Approved", "Declined"].includes(status)) ||
-            (appt.status === "Approved" && status === "Completed"))
-        ) {
-          return bad(res, "Only pending requests can be approved or declined.");
-        }
-      } else {
-        // Administrators and unknown roles cannot modify appointments.
-        return bad(
-          res,
-          "You are not authorized to change this consultation.",
-          403,
-        );
-      }
-
-      const { rowCount } = await pool.query(
-        `
-        UPDATE ct_appointments SET status = $1, updated_at = NOW()
-        WHERE id = $2 AND status = $3
-      `,
-        [status, appt.id, appt.status],
-      );
-      if (!rowCount)
-        return bad(res, "Consultation status changed. Please refresh.", 409);
-      await logAudit(pool,user,"consultation.status","consultation",appt.id,`Status changed to ${status}`);
-      const target=user.id===appt.studentId ? appt.facultyId : appt.studentId;
-      await notify(target,`consultation.${status.toLowerCase()}`,`Consultation ${status.toLowerCase()}`,`Consultation "${appt.topic}" is now ${status.toLowerCase()}.`,"consultation",appt.id,`status:${appt.id}:${status}:${Date.now()}`);
-      if(user.role==="student") await notify(user.id,"consultation.cancelled","Consultation cancelled",`You cancelled "${appt.topic}".`,"consultation",appt.id);
-      else await notify(user.id,`consultation.${status.toLowerCase()}`,`You ${status==='Approved'?'accepted':status==='Declined'?'declined':'completed'} a consultation`,`You ${status==='Approved'?'accepted':status==='Declined'?'declined':'completed'} "${appt.topic}".`,"consultation",appt.id);
-      return send(res, 200, { appointment: await appointmentById(appt.id) });
+        await logAudit(c,user,'consultation.updated','consultation',appt.id,textField(data.action==='reschedule'?`Rescheduled ${appt.date} ${appt.time} → ${data.date} ${data.time}: ${data.reason||''}`:data.status?`${data.status}: ${data.reason||''}`:data.action,600));
+      });}catch(e){if(e.code==='23505')return bad(res,'That slot is already booked.',409);throw e;}
+      return send(res,200,{appointment:await appointmentById(appt.id)});
     }
 
     if (method === "GET" && url.pathname === "/api/admin/summary") {
@@ -898,10 +917,11 @@ await ensureSchema();
 // Keep stale session storage tidy when restarting. A future migration can add scheduled cleanup.
 await pool.query("DELETE FROM ct_sessions WHERE expires_at < NOW()");
 await pool.query("DELETE FROM ct_registration_otps WHERE expires_at <= NOW()");
+const reminderTimer=setInterval(()=>reminders(pool).catch(e=>console.error("Reminder generation:",e.message)),60000);reminderTimer.unref();
 server.listen(port, "0.0.0.0", () =>
   console.log(`ConsultTime PostgreSQL API listening on port ${port}`),
 );
 
-const shutdown = () => server.close(() => closePool().catch(console.error));
+const shutdown = () => {clearInterval(reminderTimer);server.close(() => closePool().catch(console.error));};
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);

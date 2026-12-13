@@ -7,7 +7,7 @@ import { USER_COLUMNS } from './users.mjs';
 import { validPassword } from '../../src/utils/passwordRules.js';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const unavailable=()=>fail(400,'Code expired or unavailable. Start again.');
-const eligible=u=>u && u.role==='student' && u.account_status==='active' && isWmsuEmail(u.email);
+const eligible=(u,purpose)=>!!(u && u.account_status==='active' && isWmsuEmail(u.email) && (u.role==='student' && ['login','reset'].includes(purpose) || ['faculty','admin'].includes(u.role) && (purpose==='staff-recovery' || purpose==='reset' && u.staff_recovery_email===u.email)));
 const validChallenge=id=>typeof id==='string' && /^[0-9a-f-]{36}$/.test(id);
 function record(email){
  if(Buffer.byteLength(process.env.OTP_HMAC_SECRET||'','utf8')<32)throw fail(503,'OTP service is not configured. Contact the administrator.');
@@ -21,8 +21,8 @@ async function deliver(pool,row,purpose){
 }
 export async function issueLoginOtp(pool,identity,purpose='login'){
  const row=await transaction(pool,async c=>{
-  const u=(await c.query('SELECT id,email,role,password_hash,account_status FROM ct_users WHERE id=$1 FOR UPDATE',[identity.id])).rows[0];
-  if(!eligible(u)||(purpose==='login'&&u.role!=='student')||u.email!==identity.email||u.password_hash!==identity.password_hash)throw fail(403,'Account unavailable. Sign in again.');
+  const u=(await c.query('SELECT id,email,role,password_hash,account_status,staff_recovery_email FROM ct_users WHERE id=$1 FOR UPDATE',[identity.id])).rows[0];
+  if(!eligible(u,purpose)||(purpose==='login'&&u.role!=='student')||u.email!==identity.email||u.password_hash!==identity.password_hash)throw fail(403,'Account unavailable. Sign in again.');
   const prior=(await c.query('SELECT * FROM ct_login_otps WHERE user_id=$1 AND purpose=$2 FOR UPDATE',[u.id,purpose])).rows[0];
   if(prior&&!prior.consumed_at&&Date.now()-new Date(prior.last_sent_at)<60000)throw fail(429,'A code was recently sent. Wait 60 seconds before signing in again.');
   const r=record(u.email);
@@ -34,9 +34,9 @@ export async function issueLoginOtp(pool,identity,purpose='login'){
 async function lockedChallenge(c,id,purpose){
  const found=(await c.query('SELECT user_id FROM ct_login_otps WHERE id=$1 AND purpose=$2',[id,purpose])).rows[0];
  if(!found)return null;
- const u=(await c.query('SELECT id,email,role,password_hash,account_status FROM ct_users WHERE id=$1 FOR UPDATE',[found.user_id])).rows[0];
+ const u=(await c.query('SELECT id,email,role,password_hash,account_status,staff_recovery_email FROM ct_users WHERE id=$1 FOR UPDATE',[found.user_id])).rows[0];
  const o=(await c.query('SELECT * FROM ct_login_otps WHERE id=$1 AND purpose=$2 FOR UPDATE',[id,purpose])).rows[0];
- if(!eligible(u)||(purpose==='login'&&u.role!=='student')||!o||o.consumed_at||o.email!==u.email||o.credential_fingerprint!==hashToken(u.password_hash)||new Date(o.expires_at)<=new Date())return null;
+ if(!eligible(u,purpose)||(purpose==='login'&&u.role!=='student')||!o||o.consumed_at||o.email!==u.email||o.credential_fingerprint!==hashToken(u.password_hash)||new Date(o.expires_at)<=new Date())return null;
  return {u,o};
 }
 export async function resendLoginOtp(pool,id,purpose='login'){
@@ -51,16 +51,18 @@ export async function resendLoginOtp(pool,id,purpose='login'){
  });
  return deliver(pool,row,purpose);
 }
-export async function completeLoginOtp(pool,id,code,purpose='login',newPassword){
+export async function completeLoginOtp(pool,id,code,purpose='login',newPassword,expectedUserId=null){
  if(!validChallenge(id)||typeof code!=='string'||!/^\d{6}$/.test(code))throw unavailable();
  if(purpose==='reset'&&!validPassword(newPassword))throw fail(400,'New password must meet the password requirements.');
  const result=await transaction(pool,async c=>{
   const rec=await lockedChallenge(c,id,purpose);if(!rec||rec.o.attempts>=5)return null;
   const {u,o}=rec;
+  if(purpose==='staff-recovery'&&u.id!==expectedUserId)return null;
   if(!verifyOtp({email:u.email,code,challengeId:o.id,codeHash:o.code_hash,expiresAt:o.expires_at,attempts:o.attempts,consumedAt:o.consumed_at,secret:process.env.OTP_HMAC_SECRET})){
    await c.query('UPDATE ct_login_otps SET attempts=attempts+1 WHERE id=$1',[id]);return null;
   }
   await c.query('UPDATE ct_login_otps SET consumed_at=NOW() WHERE id=$1',[id]);
+  if(purpose==='staff-recovery'){await c.query('UPDATE ct_users SET staff_recovery_email=email,email_verified_at=NOW() WHERE id=$1',[u.id]);return {ok:true};}
   await c.query('UPDATE ct_users SET email_verified_at=COALESCE(email_verified_at,NOW()) WHERE id=$1',[u.id]);
   if(purpose==='reset'){
    await c.query('UPDATE ct_users SET password_hash=$2 WHERE id=$1',[u.id,await hashPassword(newPassword)]);

@@ -1,3 +1,4 @@
+import {AdminMetrics,ConsultationReport,Departments} from "../components/ConsultationToolsV50.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -37,13 +38,14 @@ const NAVIGATION = [
   { id: "audit", label: "Activity Audit", icon: "shield" },
   { id: "profile", label: "My Profile", icon: "person" },
 ];
-const STATUS_NAMES = ["Pending", "Approved", "Completed", "Declined", "Cancelled"];
+const STATUS_NAMES = ["Pending", "Approved", "Completed", "Declined", "Cancelled", "No-show"];
 const COLOUR_CLASSES = {
   Pending: "pending",
   Approved: "approved",
   Completed: "completed",
   Declined: "declined",
   Cancelled: "cancelled",
+  "No-show": "cancelled",
 };
 
 function Icon({ name, size = 20, strokeWidth = 1.8 }) {
@@ -588,7 +590,7 @@ export default function AdminDashboard({
     return { key, label: month.toLocaleDateString("en-PH", { month:"short" }), count: records.filter(a => String(a.date || "").slice(0,7) === key).length };
   }), [records]);
   const maxMonth = Math.max(1, ...monthTrend.map(m => m.count));
-  const statusColors = { Pending:"#ff913f", Approved:"#63d6a7", Completed:"#b9abff", Declined:"#f68b9b", Cancelled:"#6bbef2" };
+  const statusColors = { Pending:"#ff913f", Approved:"#63d6a7", Completed:"#b9abff", Declined:"#f68b9b", Cancelled:"#6bbef2", "No-show":"#a0a0a0" };
   const donutBackground = () => {
     let cursor = 0;
     const total = Math.max(1, records.length);
@@ -912,6 +914,7 @@ export default function AdminDashboard({
                 <StatCard icon="building" eyebrow="Registered faculty" value={facultyCount} detail="From live admin summary" tone="amber" onClick={() => navigateTo("faculty")} />
                 <StatCard icon="file" eyebrow="Total consultations" value={records.length.toLocaleString("en-PH")} detail="View all consultation records" tone="red" onClick={() => navigateTo("consultations")} />
               </div>
+              <AdminMetrics appointments={appointments} summary={summary}/>
               <div className="ct-admin-insights-grid">
                 <section className="ct-admin-panel ct-admin-chart-panel">
                   <PanelHeading eyebrow="CONSULTATION ACTIVITY" title="Six-month activity" description="Consultations by scheduled month from actual records." />
@@ -1376,6 +1379,7 @@ export default function AdminDashboard({
 
           {section === "reports" && (
             <>
+              <ConsultationReport appointments={appointments} admin/>
               <div className="ct-admin-report-hero">
                 <span className="ct-admin-report-hero-icon">
                   <Icon name="file" size={25} />
@@ -1491,6 +1495,7 @@ export default function AdminDashboard({
             else if (item.entityType === "message") navigateTo("overview");
           }} />}
 
+          {section==="accounts" && <Departments/>}
           {["accounts","academic","audit"].includes(section) && <AdminGovernanceV38 key={section} view={section} />}
           {section === "profile" && <AdminProfileV36 user={user} appointments={records} />}
 

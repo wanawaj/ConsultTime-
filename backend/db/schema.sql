@@ -89,7 +89,7 @@ CREATE INDEX IF NOT EXISTS ct_messages_thread_idx ON ct_messages (thread_id, cre
 -- V34: allow faculty to mark approved consultations as completed.
 ALTER TABLE ct_appointments DROP CONSTRAINT IF EXISTS ct_appointments_status_check;
 ALTER TABLE ct_appointments ADD CONSTRAINT ct_appointments_status_check
-  CHECK (status IN ('Pending', 'Approved', 'Declined', 'Cancelled', 'Completed'));
+  CHECK (status IN ('Pending', 'Approved', 'Declined', 'Cancelled', 'Completed', 'No-show'));
 
 -- Backfill the user's existing consultation history exactly once, without changing appointments.
 INSERT INTO ct_notifications (id,recipient_id,event_key,event_type,title,message,entity_type,entity_id,created_at)
@@ -159,7 +159,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ct_unique_email_nocase_v38 ON ct_users(lower(e
 ALTER TABLE ct_sessions ADD COLUMN IF NOT EXISTS login_otp_verified_at TIMESTAMPTZ;
 CREATE TABLE IF NOT EXISTS ct_login_otps (
  id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES ct_users(id) ON DELETE CASCADE,
- purpose TEXT NOT NULL CHECK (purpose IN ('login','reset')),
+ purpose TEXT NOT NULL CHECK (purpose IN ('login','reset','staff-recovery')),
  email TEXT NOT NULL, credential_fingerprint TEXT NOT NULL,
  code_hash TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL,
  attempts INTEGER NOT NULL DEFAULT 0, consumed_at TIMESTAMPTZ,

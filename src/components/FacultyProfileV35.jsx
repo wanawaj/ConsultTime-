@@ -1,3 +1,4 @@
+import {StaffRecovery} from "./ConsultationToolsV50.jsx";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
 import ImageCropper from "./ImageCropper.jsx";
@@ -6,7 +7,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 const nameOf = u => [u?.firstName,u?.middleName,u?.lastName].filter(Boolean).join(" ")||"Faculty member";
 const initialsOf = u => [u?.firstName?.[0],u?.lastName?.[0]].filter(Boolean).join("").toUpperCase()||"FC";
-const makeDraft = u => ({phoneNumber:u?.phoneNumber||"",backupEmail:u?.backupEmail||"",aboutMe:u?.aboutMe||"",position:u?.position||"",profilePhoto:u?.profilePhoto||"",coverPhoto:u?.coverPhoto||""});
+const makeDraft = u => ({phoneNumber:u?.phoneNumber||"",backupEmail:u?.backupEmail||"",aboutMe:u?.aboutMe||"",position:u?.position||"",subjects:u?.subjects||"",office:u?.office||"",profilePhoto:u?.profilePhoto||"",coverPhoto:u?.coverPhoto||""});
 const normalizePhone = value => String(value||"").replace(/[\s-]/g,"").replace(/^09/,"+639");
 const phoneValid = value => !value || /^(?:09\d{9}|\+639\d{9})$/.test(String(value).replace(/[\s-]/g,""));
 const emailValid = (value, primary) => !value || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) && value.trim().toLowerCase() !== String(primary||"").trim().toLowerCase());
@@ -24,7 +25,7 @@ export default function FacultyProfileV35({user, appointments=[]}) {
   const profileInput=useRef(null),coverInput=useRef(null);
   const saved=makeDraft(user);
   const dirty=Object.keys(saved).some(key=>draft[key]!==saved[key]);
-  useEffect(()=>{if(!editing)setDraft(makeDraft(user));},[user?.id,user?.phoneNumber,user?.backupEmail,user?.aboutMe,user?.position,user?.profilePhoto,user?.coverPhoto,editing]);
+  useEffect(()=>{if(!editing)setDraft(makeDraft(user));},[user?.id,user?.phoneNumber,user?.backupEmail,user?.aboutMe,user?.position,user?.subjects,user?.office,user?.profilePhoto,user?.coverPhoto,editing]);
   useEffect(()=>{if(!editing||!dirty)return;const warn=e=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[editing,dirty]);
   useEffect(()=>()=>{if(crop?.src) URL.revokeObjectURL(crop.src);},[crop]);
   const name=nameOf(user),initials=initialsOf(user),verified=Boolean(user?.emailVerifiedAt);
@@ -89,10 +90,12 @@ export default function FacultyProfileV35({user, appointments=[]}) {
             <label>Backup personal email<input type="email" autoComplete="email" maxLength={160} readOnly={!editing} aria-invalid={emailError} placeholder="name@gmail.com" value={draft.backupEmail} onChange={e=>edit("backupEmail",e.target.value)}/>{emailError&&<small className="csd-v34-field-error">Enter a valid email different from your university email.</small>}</label>
           </div>
           <label>Faculty position / academic rank<input type="text" maxLength={120} placeholder="e.g. Assistant Professor, Instructor" readOnly={!editing} value={draft.position||""} onChange={e=>edit("position",e.target.value)}/></label>
+          <label>Subjects taught<input maxLength={500} readOnly={!editing} value={draft.subjects} onChange={e=>edit("subjects",e.target.value)}/></label>
+          <label>Office / consultation location<input maxLength={200} readOnly={!editing} value={draft.office} onChange={e=>edit("office",e.target.value)}/></label>
           <label>About me<textarea rows={5} maxLength={480} readOnly={!editing} placeholder="Share your academic interests and goals." value={draft.aboutMe} onChange={e=>edit("aboutMe",e.target.value)}/><small>{draft.aboutMe.length}/480 characters</small></label>
           {editing&&<div className="csd-v33-profile-save-row"><span>Legal identity, role and university email remain protected.</span><div className="csd-v34-edit-actions"><button type="button" onClick={cancelEdit} disabled={saving}>Cancel</button><button type="submit" disabled={saving||phoneError||emailError}><Icon name="save" size={17}/>{saving?"Saving…":"Save Changes"}</button></div></div>}
         </form>}
-        {tab==="academic"&&<div className="csd-v32-profile-content" role="tabpanel"><h2>Your faculty information</h2><p>Institutional account details are managed by your administrator.</p><dl className="csd-v32-profile-field-grid"><Field label="Full legal name" value={name}/><Field label="Account role" value="Faculty"/><Field label="WMSU email" value={user?.email}/><Field label="Department" value={user?.department}/><Field label="Faculty position / rank" value={user?.position}/><Field label="Office / institution" value="Western Mindanao State University"/></dl></div>}
+        {tab==="academic"&&<div className="csd-v32-profile-content" role="tabpanel"><h2>Your faculty information</h2><p>Institutional account details are managed by your administrator.</p><dl className="csd-v32-profile-field-grid"><Field label="Full legal name" value={name}/><Field label="Account role" value="Faculty"/><Field label="WMSU email" value={user?.email}/><Field label="Department" value={user?.department}/><Field label="Faculty position / rank" value={user?.position}/><Field label="Office / institution" value={user?.office||"Not specified"}/><Field label="Subjects taught" value={user?.subjects}/></dl></div>}
         {tab==="security"&&<form className="csd-v33-profile-form" onSubmit={changePassword} role="tabpanel"><h2>Security & password</h2><div className={`csd-v33-verification ${verified?"is-verified":""}`}><Icon name={verified?"check-circle":"shield"} size={18}/>{verified?"Your WMSU email is verified":"Email verification is not confirmed"}</div>
           <p>Use a strong password with uppercase and lowercase letters, a number and a symbol. Other sessions are ended when you change it.</p>
           <label>Current password<input type="password" autoComplete="current-password" required value={passwords.current} onChange={e=>setPasswords(v=>({...v,current:e.target.value}))}/></label>
@@ -103,5 +106,6 @@ export default function FacultyProfileV35({user, appointments=[]}) {
       </main>
     </div>
     {crop&&<ImageCropper source={crop.src} kind={crop.kind} onCancel={()=>setCrop(null)} onApply={data=>{edit(crop.kind==="profile"?"profilePhoto":"coverPhoto",data);setCrop(null);}}/>}
+  <StaffRecovery user={user} refreshUser={refreshUser}/>
   </section>;
 }

@@ -59,6 +59,10 @@ export default function PortalPage() {
   }
   useEffect(() => {
     refresh();
+    if (!user) return;
+    const timer=setInterval(refresh,30000);
+    window.addEventListener("focus",refresh);
+    return ()=>{clearInterval(timer);window.removeEventListener("focus",refresh);};
   }, [user?.id]);
   useEffect(() => {
     if (!facultyId || user?.role !== "student") {
@@ -75,7 +79,7 @@ export default function PortalPage() {
       try {
         const r = await api(`/slots?facultyId=${encodeURIComponent(facultyId)}`);
         if (!Array.isArray(r.slots)) throw new Error("Invalid availability response.");
-        if (live) setAvailability({ facultyId, slots: r.slots, loading: false, error: "" });
+        if (live) setAvailability({ facultyId, slots: r.slots, occupied: r.occupied || [], loading: false, error: "" });
       } catch (e) {
         if (live) setAvailability({ facultyId, slots: [], loading: false, error: e.message || "Unable to load availability." });
       } finally {
@@ -93,7 +97,7 @@ export default function PortalPage() {
   }, [facultyId, user?.id, user?.role, availabilityRevision, appointments.length,
     appointments.map((a) => a.status).join(",")]);
   const currentAvailability = availability.facultyId === facultyId ? availability : { slots: [], loading: !!facultyId, error: "" };
-  const { slots, loading: slotsLoading, error: slotsError } = currentAvailability;
+  const { slots, occupied = [], loading: slotsLoading, error: slotsError } = currentAvailability;
   const days = useMemo(() => [...new Set(slots.map((x) => x.date))].sort(), [slots]);
   const times = useMemo(
     () => slots.filter((x) => x.date === date).map((x) => x.time).sort(),
@@ -132,12 +136,12 @@ export default function PortalPage() {
       setBusy(false);
     }
   }
-  async function changeStatus(id, status) {
+  async function changeStatus(id, status, reason = "") {
     setError("");
     setMessage("");
     setBusy(true);
     try {
-      await api(`/appointments/${id}`, { method: "PATCH", body: { status } });
+      await api(`/appointments/${id}`, { method: "PATCH", body: { status, reason } });
       setMessage(`Consultation ${status.toLowerCase()}.`);
       await refresh();
     } catch (e) {
@@ -169,6 +173,7 @@ export default function PortalPage() {
         setTopic={setTopic}
         notes={notes}
         setNotes={setNotes}
+        occupied={occupied}
         days={days}
         times={times}
         slotsLoading={slotsLoading}

@@ -108,6 +108,8 @@ export default function StudentFacultyProfileV30({
             <div className="csd-v30-faculty-railinfo">
               <span>Academic department</span>
               <strong>{department}</strong>
+              {faculty?.subjects&&<p>Subjects: {faculty.subjects}</p>}
+              {faculty?.office&&<p>Office: {faculty.office}</p>}
             </div>
             <div className="csd-v30-faculty-railinfo">
               <span>Faculty email</span>
