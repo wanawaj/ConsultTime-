@@ -7,6 +7,7 @@ import "./styles/base.css";
 import "./styles/theme.css";
 import "./styles/site.css";
 import "./styles/landing.css";
+import "./styles/consulttime-v52.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

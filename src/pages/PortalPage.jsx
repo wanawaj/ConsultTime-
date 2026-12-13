@@ -37,6 +37,7 @@ export default function PortalPage() {
   const [time, setTime] = useState("");
   const [topic, setTopic] = useState("");
   const [notes, setNotes] = useState("");
+  const [attendees,setAttendees]=useState([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -120,10 +121,11 @@ export default function PortalPage() {
     try {
       await api("/appointments", {
         method: "POST",
-        body: { facultyId, date, time, topic, notes },
+        body: { facultyId, date, time, topic, notes, attendees },
       });
       setTopic("");
       setNotes("");
+      setAttendees([]);
       setTime("");
       setDate("");
       setMessage("Your consultation request was submitted.");
@@ -173,6 +175,7 @@ export default function PortalPage() {
         setTopic={setTopic}
         notes={notes}
         setNotes={setNotes}
+        attendees={attendees} setAttendees={setAttendees}
         occupied={occupied}
         days={days}
         times={times}

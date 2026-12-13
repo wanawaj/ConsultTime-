@@ -1,3 +1,4 @@
+import DashboardAnalyticsV52 from "../components/DashboardAnalyticsV52.jsx";
 import AdminUserRecordsV51 from "../components/AdminUserRecordsV51.jsx";
 import {GlassSelectV51} from "../components/GlassControlsV51.jsx";
 import {StudentGlassDatePickerV31 as DatePicker} from "../components/StudentGlassPickersV31.jsx";
@@ -902,46 +903,7 @@ export default function AdminDashboard({
                 <StatCard icon="building" eyebrow="Registered faculty" value={facultyCount} detail="From live admin summary" tone="amber" onClick={() => navigateTo("faculty")} />
                 <StatCard icon="file" eyebrow="Total consultations" value={records.length.toLocaleString("en-PH")} detail="View all consultation records" tone="red" onClick={() => navigateTo("consultations")} />
               </div>
-              <AdminMetrics appointments={appointments} summary={summary}/>
-              <div className="ct-admin-insights-grid">
-                <section className="ct-admin-panel ct-admin-chart-panel">
-                  <PanelHeading eyebrow="CONSULTATION ACTIVITY" title="Six-month activity" description="Consultations by scheduled month from actual records." />
-                  <div className="ct-admin-bar-chart ct-admin-v36-month-bars" role="img" aria-label={`Six-month activity: ${monthTrend.map(m => `${m.label}: ${m.count}`).join(", ")}`}>
-                    {monthTrend.map(month => <div className="ct-admin-bar-column" tabIndex={0} key={month.key} aria-label={`${month.label}: ${month.count} consultations`}>
-                      <span className="ct-admin-bar-number">{month.count}</span>
-                      <div className="ct-admin-bar-track"><div className={`ct-admin-bar${month.count ? " has-data" : ""}`} style={{ height:`${month.count ? Math.max(10,month.count/maxMonth*100) : 3}%` }}/></div>
-                      <span className="ct-admin-bar-label">{month.label}</span>
-                      <div className="ct-admin-v36-bar-tooltip" role="tooltip"><strong>{month.label}</strong><span>{countText(month.count,"consultation")}</span></div>
-                    </div>)}
-                  </div>
-                </section>
-                <section className="ct-admin-panel ct-admin-distribution-panel">
-                  <PanelHeading
-                    eyebrow="APPOINTMENT HEALTH"
-                    title="Status breakdown"
-                    description="Distribution of all consultation requests."
-                  />
-                  <div className="ct-admin-donut-area">
-                    <div className="ct-admin-donut" style={{ background: records.length ? donutBackground() : "rgba(255,255,255,.1)" }} role="img" aria-label={`Consultation statuses: ${STATUS_NAMES.map(status => `${status}: ${totals[status]}`).join(", ")}`}>
-                      <div className="ct-admin-donut-center">
-                        <strong>{records.length}</strong>
-                        <span>Total</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="ct-admin-legend">
-                    {STATUS_NAMES.map((status) => (
-                      <div key={status}>
-                        <span
-                          className={`ct-admin-legend-dot ct-admin-legend-dot--${COLOUR_CLASSES[status]}`}
-                        />
-                        <span>{status}</span>
-                        <strong>{totals[status]}</strong>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              </div>
+              <DashboardAnalyticsV52 role="admin" appointments={appointments} summary={summary} onStatus={s=>{setStatusFilter(s);setQuery("");setFacultyFilter("All");setDayFilter("");navigateTo("consultations");}}/>
               <div className="ct-admin-overview-bottom">
                 <section className="ct-admin-panel ct-admin-upcoming-panel">
                   <PanelHeading
@@ -1487,6 +1449,8 @@ export default function AdminDashboard({
                   <dt>Topic</dt>
                   <dd>{safeName(selected.topic, "Not specified")}</dd>
                 </div>
+                <div><dt>Attendees</dt><dd>{(selected.attendees?.length?selected.attendees:[selected.studentName]).filter(Boolean).join(" · ")}</dd></div>
+                <div><dt>Academic term</dt><dd>{selected.schoolYear?`${selected.schoolYear} · ${selected.semester}`:"Unassigned"}</dd></div>
                 <div>
                   <dt>Additional notes</dt>
                   <dd className="ct-admin-dialog-notes">

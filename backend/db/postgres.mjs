@@ -18,7 +18,7 @@ export async function ensureSchema() {
   try {
     await client.query('BEGIN')
     await client.query('SELECT pg_advisory_xact_lock(19384721)')
-    for (const filename of ['schema.sql', 'otp-migration.sql', 'rate-limit-migration.sql', 'consultation-v50.sql']) {
+    for (const filename of ['schema.sql', 'otp-migration.sql', 'rate-limit-migration.sql', 'consultation-v50.sql', 'consultation-v52.sql']) {
       const script = await readFile(new URL(`./${filename}`, import.meta.url), 'utf8')
       await client.query(script)
     }

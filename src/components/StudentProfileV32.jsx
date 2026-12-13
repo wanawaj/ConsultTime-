@@ -14,7 +14,7 @@ const emailValid = (value, primary) => !value || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.t
 function Field({label,value}) {return <div className="csd-v32-profile-field"><dt>{label}</dt><dd>{value||"Not provided"}</dd></div>;}
 
 export default function StudentProfileV32({user, appointments=[]}) {
-  const {refreshUser} = useAuth();
+  const {refreshUser,signOut} = useAuth();
   const [ask,confirmDialog]=useGlassConfirmV51();
   const [tab,setTab] = useState("personal");
   const [draft,setDraft] = useState(()=>makeDraft(user));
@@ -22,6 +22,8 @@ export default function StudentProfileV32({user, appointments=[]}) {
   const [saving,setSaving] = useState(false);
   const [notice,setNotice] = useState(null);
   const [crop,setCrop] = useState(null);
+  const [challenge,setChallenge]=useState("");
+  const [code,setCode]=useState("");
   const [passwords,setPasswords] = useState({current:"",next:"",confirm:""});
   const profileInput=useRef(null),coverInput=useRef(null);
   const saved=makeDraft(user);
@@ -52,8 +54,14 @@ export default function StudentProfileV32({user, appointments=[]}) {
     if(passwords.next!==passwords.confirm)return setNotice({kind:"error",text:"New passwords do not match."});
     if(passwords.next===passwords.current)return setNotice({kind:"error",text:"Choose a different new password."});
     setSaving(true);
-    try{await api("/profile/change-password",{method:"POST",body:{currentPassword:passwords.current,newPassword:passwords.next}});
-      setPasswords({current:"",next:"",confirm:""});setNotice({kind:"success",text:"Password changed. Other sessions were signed out."});
+    try{
+      if(challenge){
+        await api("/password/reset/verify",{method:"POST",body:{challengeId:challenge,code,newPassword:passwords.next}});
+        setPasswords({current:"",next:"",confirm:""});setChallenge("");setCode("");await signOut();return;
+      }
+      const r=await api("/profile/change-password",{method:"POST",body:{currentPassword:passwords.current,newPassword:passwords.next}});
+      if(!r.requiresPasswordOtp || !r.challengeId)throw Error("Password verification is unavailable. Refresh and try again.");
+      setChallenge(r.challengeId);setNotice({kind:"success",text:"Enter the six-digit code sent to your WMSU email. Your password has not changed yet."});
     }catch(err){setNotice({kind:"error",text:err.message});}finally{setSaving(false);}
   }
   return <section className="csd-v32-student-profile csd-v33-student-profile">
@@ -93,13 +101,14 @@ export default function StudentProfileV32({user, appointments=[]}) {
           <label>About me<textarea rows={5} maxLength={480} readOnly={!editing} placeholder="Share your academic interests and goals." value={draft.aboutMe} onChange={e=>edit("aboutMe",e.target.value)}/><small>{draft.aboutMe.length}/480 characters</small></label>
           {editing&&<div className="csd-v33-profile-save-row"><span>Student ID, legal name and WMSU email remain protected.</span><div className="csd-v34-edit-actions"><button type="button" onClick={cancelEdit} disabled={saving}>Cancel</button><button type="submit" disabled={saving||phoneError||emailError}><Icon name="save" size={17}/>{saving?"Saving…":"Save Changes"}</button></div></div>}
         </form>}
-        {tab==="academic"&&<div className="csd-v32-profile-content" role="tabpanel"><h2>Your academic record</h2><p>Registration details are managed by your institution.</p><dl className="csd-v32-profile-field-grid"><Field label="Full legal name" value={name}/><Field label="Student ID" value={user?.studentId}/><Field label="WMSU email" value={user?.email}/><Field label="College / department" value={user?.college}/><Field label="Program / course" value={user?.program}/><Field label="Year level" value={user?.yearLevel}/></dl></div>}
+        {tab==="academic"&&<div className="csd-v32-profile-content" role="tabpanel"><h2>Your academic record</h2><p>Your legal name, student ID, WMSU email, college, course and year level are locked. Contact the administrator for corrections.</p><dl className="csd-v32-profile-field-grid"><Field label="Full legal name" value={name}/><Field label="Student ID" value={user?.studentId}/><Field label="WMSU email" value={user?.email}/><Field label="College / department" value={user?.college}/><Field label="Program / course" value={user?.program}/><Field label="Year level" value={user?.yearLevel}/></dl></div>}
         {tab==="security"&&<form className="csd-v33-profile-form" onSubmit={changePassword} role="tabpanel"><h2>Security & password</h2><div className={`csd-v33-verification ${verified?"is-verified":""}`}><Icon name={verified?"check-circle":"shield"} size={18}/>{verified?"Your WMSU email is verified":"Email verification is not confirmed"}</div>
           <p>Use a strong password with uppercase and lowercase letters, a number and a symbol. Other sessions are ended when you change it.</p>
-          <label>Current password<input type="password" autoComplete="current-password" required value={passwords.current} onChange={e=>setPasswords(v=>({...v,current:e.target.value}))}/></label>
-          <label>New password<input type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={passwords.next} onChange={e=>setPasswords(v=>({...v,next:e.target.value}))}/></label>
-          <label>Confirm new password<input type="password" autoComplete="new-password" required value={passwords.confirm} onChange={e=>setPasswords(v=>({...v,confirm:e.target.value}))}/></label>
-          <div className="csd-v33-profile-save-row"><span>Passwords are never stored in your browser profile.</span><button type="submit" disabled={saving}><Icon name="shield" size={17}/>{saving?"Updating…":"Change password"}</button></div>
+          <label>Current password<input readOnly={!!challenge} type="password" autoComplete="current-password" required value={passwords.current} onChange={e=>setPasswords(v=>({...v,current:e.target.value}))}/></label>
+          <label>New password<input readOnly={!!challenge} type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={passwords.next} onChange={e=>setPasswords(v=>({...v,next:e.target.value}))}/></label>
+          <label>Confirm new password<input readOnly={!!challenge} type="password" autoComplete="new-password" required value={passwords.confirm} onChange={e=>setPasswords(v=>({...v,confirm:e.target.value}))}/></label>
+          {challenge&&<label>WMSU verification code<input autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/><small>Code expires in five minutes. Cancel and start again if expired.</small><button type="button" disabled={saving} onClick={()=>{setChallenge('');setCode('');setPasswords({current:'',next:'',confirm:''});setNotice(null);}}>Cancel verification</button></label>}
+          <div className="csd-v33-profile-save-row"><span>Verified email and current password required. Successful changes sign you out.</span><button type="submit" disabled={saving}><Icon name="shield" size={17}/>{saving?"Updating…":challenge?"Verify code & change password":"Send verification code"}</button></div>
         </form>}
       </main>
     </div>

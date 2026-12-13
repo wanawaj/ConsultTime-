@@ -1,3 +1,4 @@
+import DashboardAnalyticsV52 from "../components/DashboardAnalyticsV52.jsx";
 import {ConsultationRecords,Waitlist} from "../components/ConsultationToolsV50.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -119,6 +120,7 @@ export default function StudentDashboard({
   setTopic,
   notes,
   setNotes,
+  attendees=[], setAttendees,
   occupied = [],
   days = [],
   times = [],
@@ -784,89 +786,7 @@ export default function StudentDashboard({
                   <Icon name="refresh-cw" size={16} /> Refresh
                 </button>
               </div>
-              <section
-                className="csd-v29-analytics"
-                aria-label="Consultation analytics"
-              >
-                <div className="csd-surface csd-v29-analytics-panel">
-                  <SectionTitle
-                    eyebrow="ACTIVITY INSIGHTS"
-                    title="Requests at a glance"
-                    detail="Your consultation history, grouped by current status."
-                  />
-                  <div className="csd-v29-chart-body">
-                    <div
-                      className="csd-v29-donut csd-v32-donut"
-                      style={{
-                        background: appointments.length ? `conic-gradient(${donutStops.split(", ").map((_,i)=>{const start=statusCounts.slice(0,i).reduce((a,b)=>a+b,0)*100/statusTotal*donutProgress;const end=statusCounts.slice(0,i+1).reduce((a,b)=>a+b,0)*100/statusTotal*donutProgress;return `${statusColors[i]} ${start}% ${end}%`}).join(", ")}, rgba(255,255,255,.10) ${chartStop*donutProgress}% 100%)` : "rgba(255,255,255,.10)",
-                      }}
-                      role="img"
-                      aria-label={`Request status distribution: ${statusLabels.map((label,i)=>`${label} ${statusCounts[i]}`).join(", ")}`}
-                    >
-                      <span>
-                        <strong>{appointments.length}</strong>
-                        <small>Total requests</small>
-                      </span>
-                    </div>
-                    <div className="csd-v29-chart-legend">
-                      {statusLabels.map((label, i) => (
-                        <button
-                          type="button"
-                          key={label}
-                          onClick={() => filterHistory(label)}
-                          className="csd-v29-legend-item"
-                          title={`View ${label.toLowerCase()} consultation records`}
-                        >
-                          <i style={{ backgroundColor: statusColors[i] }} />
-                          <span>{label}</span>
-                          <strong>{statusCounts[i]}</strong>
-                          <Icon name="arrow-right" size={14} />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="csd-surface csd-v29-analytics-panel csd-v29-trend-panel">
-                  <SectionTitle
-                    eyebrow="YOUR CONSISTENCY"
-                    title="Six-month activity"
-                    detail="Consultation requests by scheduled month, based on actual records."
-                  />
-                  <div
-                    className="csd-v29-bars"
-                    role="img"
-                    aria-label="Consultations by month"
-                  >
-                    {monthlyTrend.map((m) => {
-                      const monthly = appointments.filter(a => String(a.date || "").slice(0,7) === m.key);
-                      const peers = [...new Map(monthly.map(a => [String(a.facultyId || a.facultyName || 'Faculty'), {
-                        name: a.facultyName || faculty.find(f => String(f.id) === String(a.facultyId))?.firstName || 'Faculty member',
-                        count: monthly.filter(b => String(b.facultyId || b.facultyName) === String(a.facultyId || a.facultyName)).length,
-                      }])).values()];
-                      return (
-                        <div className="csd-v29-bar-column csd-v32-bar-column" key={m.key} tabIndex={0}
-                          aria-label={`${m.label}: ${m.count} consultation requests. ${peers.length ? peers.map(f => f.name).join(', ') : 'No faculty consultations'}`}>
-                          <strong>{m.count}</strong>
-                          <span className="csd-v29-bar-track"><span style={{height: `${m.count === 0 ? 3 : Math.max(10, (m.count / maxMonth) * 100)}%`}} /></span>
-                          <small>{m.label}</small>
-                          <div className="csd-v32-bar-bubble" role="tooltip">
-                            <b>{m.label} · {m.count} request{m.count === 1 ? '' : 's'}</b>
-                            {peers.length ? peers.slice(0,4).map((peer,i) => <div key={i} className="csd-v32-hover-faculty"><span>{peer.name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase()}</span><strong>{peer.name}</strong><small>{peer.count}</small></div>) : <p>No consultations this month</p>}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <button
-                    type="button"
-                    className="csd-v29-chart-link"
-                    onClick={() => filterHistory("All")}
-                  >
-                    View consultation notifications{" "}
-                    <Icon name="arrow-right" size={16} />
-                  </button>
-                </div>
-              </section>
+              <DashboardAnalyticsV52 role="student" appointments={appointments} onStatus={filterHistory} onCalendar={()=>choose("calendar")}/>
               {/* Real data and existing handlers: no demo numbers, no fake actions. */}
               <StudentOverviewExtrasV30
                 userId={user.id}
@@ -1081,6 +1001,13 @@ export default function StudentDashboard({
                         </button>
                       </div>
                     )}
+                  </div>
+                  <div className="csd-v29-form-group ct52-attendees">
+                    <div className="csd-v29-form-group-title"><Icon name="users" size={19}/><span><strong>Who will attend?</strong><small>Include yourself and up to seven additional students. {attendees.length+1}/8 attendees.</small></span></div>
+                    <label className="ct-field">Booking student<input readOnly value={[user.firstName,user.middleName,user.lastName].filter(Boolean).join(' ')}/></label>
+                    {attendees.map((name,i)=><div className="ct52-attendee-row" key={i}><label className="ct-field">Attendee {i+2}<input required maxLength={120} value={name} placeholder="Full name" onChange={e=>setAttendees(old=>old.map((v,j)=>j===i?e.target.value:v))}/></label><button type="button" className="ct51-secondary" onClick={()=>setAttendees(old=>old.filter((_,j)=>j!==i))}>Remove</button></div>)}
+                    <button type="button" className="ct51-secondary" disabled={attendees.length>=7} onClick={()=>setAttendees(old=>[...old,''])}>+ Add attendee</button>
+                    <small>Only the booking student receives account notifications. Attendees are names, not separate bookings.</small>
                   </div>
                   <div className="csd-v29-form-group">
                     <div className="csd-v29-form-group-title">

@@ -1,3 +1,4 @@
+import DashboardAnalyticsV52 from "../components/DashboardAnalyticsV52.jsx";
 import {ConsultationRecords,ConsultationReport,sessionStarted} from "../components/ConsultationToolsV50.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -695,37 +696,7 @@ export default function FacultyDashboard({
                 <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="check-circle" size={22}/></span><small>Acceptance rate</small><AnimatedNumber value={appointments.length?Math.round(100*appointments.filter(a=>["Approved","Completed"].includes(a.status)).length/appointments.length):0} suffix="%"/><em>Approved and completed</em></div>
                 <div className="ct-v37-kpi"><span className="ct-v37-kpi-icon"><Icon name="trending-up" size={22}/></span><small>Completed consultations</small><AnimatedNumber value={appointments.filter(a=>a.status==="Completed").length}/><em>{upcoming.length} upcoming appointments</em></div>
               </section>
-              <section className="csd-v29-analytics" aria-label="Faculty consultation analytics">
-                <div className="csd-surface csd-v29-analytics-panel">
-                  <div className="csd-section-title"><div><span className="csd-kicker">ACTIVITY INSIGHTS</span><h2>Requests at a glance</h2><p>Student consultations grouped by current status.</p></div></div>
-                  <div className="csd-v29-chart-body">
-                    <div className="csd-v29-donut csd-v32-donut" style={{ background: gradientStops() }} role="img" aria-label={`Consultation statuses: ${statusLabels.map((label, i) => `${label} ${statusCounts[i]}`).join(", ")}`}>
-                      <span><AnimatedNumber value={appointments.length}/><small>Total requests</small></span>
-                    </div>
-                    <div className="csd-v29-chart-legend">
-                      {statusLabels.map((label, i) => <button type="button" className="csd-v29-legend-item" key={label} onClick={() => openRequests(label)}>
-                        <i style={{ backgroundColor: statusColors[i] }} /><span>{label}</span><strong>{statusCounts[i]}</strong><Icon name="arrow-right" size={14} />
-                      </button>)}
-                    </div>
-                  </div>
-                </div>
-                <div className="csd-surface csd-v29-analytics-panel csd-v29-trend-panel">
-                  <div className="csd-section-title"><div><span className="csd-kicker">YOUR CONSISTENCY</span><h2>Six-month activity</h2><p>Consultations by scheduled month, from actual records.</p></div></div>
-                  <div className="csd-v29-bars" role="img" aria-label="Six-month faculty consultation activity">
-                    {monthlyTrend.map((month,index) => {
-                      const matches = appointments.filter(item => String(item.date || "").slice(0, 7) === month.key);
-                      const students = [...new Map(matches.map(item => [String(item.studentId || item.studentName), { name: item.studentName || "Student", count: matches.filter(row => String(row.studentId || row.studentName) === String(item.studentId || item.studentName)).length }])).values()];
-                      return <div key={month.key} className="csd-v29-bar-column csd-v32-bar-column" style={{"--ct48-delay":`${index*85}ms`}} tabIndex={0} aria-label={`${month.label}: ${month.count} consultations`}>
-                        <strong>{month.count}</strong><span className="csd-v29-bar-track"><span style={{ height: `${month.count ? month.count / maxMonth * 100 : 0}%` }} /></span><small>{month.label}</small>
-                        <div className="csd-v32-bar-bubble" role="tooltip"><b>{month.label} · {month.count} requests</b>
-                          {students.length ? students.slice(0, 4).map(student => <div className="csd-v32-hover-faculty" key={student.name}><span>{student.name.split(" ").map(word => word[0]).slice(0, 2).join("").toUpperCase()}</span><strong>{student.name}</strong><small>{student.count}</small></div>) : <p>No consultations this month</p>}
-                        </div>
-                      </div>;
-                    })}
-                  </div>
-                  <button type="button" className="csd-v29-chart-link" onClick={() => openRequests("All")}>View all consultation requests <Icon name="arrow-right" size={16} /></button>
-                </div>
-              </section>
+              <DashboardAnalyticsV52 role="faculty" appointments={appointments} onStatus={openRequests}/>
               <div className="ct-faculty-overview-grid">
                 <section className="ct-faculty-panel">
                   <div className="ct-faculty-panel-heading">

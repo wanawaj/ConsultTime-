@@ -1,3 +1,4 @@
+import {GlassSelectV51} from "./GlassControlsV51.jsx";
 import { useMemo, useState } from "react";
 import Icon from "./Icon.jsx";
 
@@ -23,7 +24,7 @@ export default function StudentNotificationsV31({ notifications = [], busy = fal
     </header>
     <div className="csd-v31-notification-toolbar csd-v34-notification-toolbar">
       <label className="csd-v31-notification-search"><Icon name="search" size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your notifications" aria-label="Search notifications"/></label>
-      <label className="csd-v34-filter">Show <select value={filter} onChange={e=>setFilter(e.target.value)}>{FILTERS.map(f=><option key={f}>{f}</option>)}</select></label>
+      <label className="csd-v34-filter">Show <GlassSelectV51 aria-label="Filter notifications" value={filter} onChange={e=>setFilter(e.target.value)}>{FILTERS.map(f=><option key={f}>{f}</option>)}</GlassSelectV51></label>
       <button type="button" className="csd-v31-notification-refresh" onClick={onRefresh} disabled={busy}><Icon name="refresh-cw" size={16}/> Refresh</button>
       <button type="button" className="csd-v31-notification-refresh" onClick={onReadAll} disabled={busy || unread===0}>Mark all read</button>
       <button type="button" className="csd-v31-notification-refresh" onClick={()=>onSoundChange(!soundEnabled)} aria-pressed={soundEnabled} title="Notification sound preference"><Icon name={soundEnabled ? "volume-2":"volume-x"} size={16}/>{soundEnabled ? "Sound on":"Muted"}</button>

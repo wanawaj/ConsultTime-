@@ -1,5 +1,6 @@
 import { campusDate, validSlot, meetingLink, transaction, bookingLocks, enforceActiveLimit, canTransition, releaseWaitlist, reminders, fail } from "./db/consultation-v50.mjs";
 import {handlePostgresAdmin,logAudit} from './admin-v38-postgres.mjs';
+import { attendeeNames, passwordLoginAllowed } from "./db/consultation-v52.mjs";
 import { issueLoginOtp, resendLoginOtp, completeLoginOtp } from "./db/login-otp.mjs";
 import http from "node:http";
 import crypto from "node:crypto";
@@ -108,7 +109,7 @@ u.department, u.position, u.subjects, u.office, u.email_verified_at AS "emailVer
            u.cover_photo AS "coverPhoto", u.account_status AS "accountStatus"
     FROM ct_sessions s JOIN ct_users u ON u.id = s.user_id
     WHERE s.token_hash = $1 AND s.expires_at > NOW()
-      AND (u.role IN ('faculty','admin') OR (u.role='student' AND s.login_otp_verified_at IS NOT NULL))
+      AND u.role IN ('faculty','admin','student')
   `,
     [hashToken(token)],
   );
@@ -205,7 +206,7 @@ async function scheduleFor(facultyId, db=pool) {
 const APPOINTMENT_SELECT = `
   SELECT a.id, a.student_id AS "studentId", a.faculty_id AS "facultyId",
          a.slot_date::text AS date, a.slot_time AS time, a.topic, a.notes, a.status,
-         a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+         a.created_at AS "createdAt", a.updated_at AS "updatedAt", a.attendees, a.school_year AS "schoolYear", a.semester,
          a.decision_reason AS "decisionReason", a.meeting_link AS "meetingLink", a.session_notes AS "sessionNotes", a.follow_up AS "followUp", a.rating, a.feedback, a.reschedule_count AS "rescheduleCount",
          CONCAT(f.first_name, ' ', f.last_name) AS "facultyName",
          CONCAT(s.first_name, ' ', s.last_name) AS "studentName",
@@ -302,7 +303,7 @@ const server = http.createServer(async (req, res) => {
           storage: "postgresql",
           registrationFlow: "verify-before-create",
           connectionDiagnostics: 1,
-          consultationVersion: 51,
+          consultationVersion: 52,
         });
       } catch {
         return bad(res, "Database not ready.", 503);
@@ -522,18 +523,16 @@ const server = http.createServer(async (req, res) => {
       const identity=(await pool.query("SELECT id,email,role,password_hash,account_status,email_verified_at FROM ct_users WHERE lower(email)=$1",[email])).rows[0];
       if(!identity||typeof data.password!=="string"||data.password.length>128||!await verifyPassword(data.password,identity.password_hash))return bad(res,"Incorrect email or password.",401);
       if(identity.account_status!=="active")return bad(res,"Account unavailable.",403);
-      if(identity.role === "student") {
-        if(!isWmsuEmail(identity.email))return bad(res,"Student accounts require @wmsu.edu.ph email.",403);
-        return send(res,200,await issueLoginOtp(pool,identity));
-      }
-      if(!["faculty","admin"].includes(identity.role))return bad(res,"Account unavailable.",403);
-      // Staff roles are provisioned by trusted operators; password login does not assert mailbox ownership.
+      // Legacy accounts with no verified inbox must still establish ownership once.
+      if(identity.role==='student' && isWmsuEmail(identity.email) && !identity.email_verified_at)return send(res,200,await issueLoginOtp(pool,identity));
+      if(!passwordLoginAllowed(identity))return bad(res,identity.role==='student'?"Verify your WMSU email before signing in.":"Account unavailable.",403);
+      // Verified students and privately provisioned staff use password-only sign-in.
       const client=await pool.connect();
       let token, staffUser;
       try {
         await client.query("BEGIN");
         const current=(await client.query("SELECT id,email,role,password_hash,account_status,email_verified_at FROM ct_users WHERE id=$1 FOR UPDATE",[identity.id])).rows[0];
-        if(!current || current.email!==identity.email || current.role!==identity.role || current.password_hash!==identity.password_hash || current.account_status!=="active"){
+        if(!current || current.email!==identity.email || current.role!==identity.role || current.password_hash!==identity.password_hash || current.account_status!=="active" || !passwordLoginAllowed(current)){
           await client.query("ROLLBACK");
           return bad(res,"Account changed. Please sign in again.",403);
         }
@@ -691,19 +690,18 @@ const server = http.createServer(async (req, res) => {
     if (method === "PATCH" && url.pathname === "/api/profile") {
       const data = await bodyJSON(req);
       let info;
-      try { info = profileUpdate(data, user.email); }
+      try { info = profileUpdate({ ...user, ...data }, user.email); }
       catch (err) { return bad(res, err.message, err.status || 400); }
       await pool.query(`UPDATE ct_users
         SET phone_number=$2, backup_email=$3, about_me=$4,
             profile_photo=$5, cover_photo=$6,
-            position=CASE WHEN role='faculty' THEN $7 ELSE position END,
-            subjects=CASE WHEN role='faculty' THEN COALESCE($8,subjects) ELSE subjects END, office=CASE WHEN role='faculty' THEN COALESCE($9,office) ELSE office END WHERE id=$1`,
-        [user.id,info.phoneNumber,info.backupEmail,info.aboutMe,info.profilePhoto,info.coverPhoto,textField(data.position,120),data.subjects===undefined?null:textField(data.subjects,500),data.office===undefined?null:textField(data.office,200)]);
+            subjects=CASE WHEN role='faculty' THEN COALESCE($7,subjects) ELSE subjects END, office=CASE WHEN role='faculty' THEN COALESCE($8,office) ELSE office END WHERE id=$1`,
+        [user.id,info.phoneNumber,info.backupEmail,info.aboutMe,info.profilePhoto,info.coverPhoto,data.subjects===undefined?null:textField(data.subjects,500),data.office===undefined?null:textField(data.office,200)]);
       const edits=[];
       if(info.phoneNumber!==user.phoneNumber || info.backupEmail!==user.backupEmail || info.aboutMe!==user.aboutMe) edits.push("personal details");
       if(info.profilePhoto!==user.profilePhoto) edits.push("profile photo");
       if(info.coverPhoto!==user.coverPhoto) edits.push("cover photo");
-      if(user.role==='faculty' && textField(data.position,120)!==user.position) edits.push("faculty position");
+      if(user.role==='faculty' && (data.subjects!==undefined || data.office!==undefined)) edits.push("teaching details");
       if(edits.length) await notify(user.id,"profile.updated","Profile updated",`Changed: ${edits.join(", ")}.`,"profile",user.id);
 
       return send(res,200,{user: await userById(pool,user.id)});
@@ -724,6 +722,10 @@ const server = http.createServer(async (req, res) => {
       const { rows } = await pool.query("SELECT password_hash FROM ct_users WHERE id=$1",[user.id]);
       const valid = rows[0] && await verifyPassword(currentPassword, rows[0].password_hash);
       if (!valid) return bad(res,"Your current password is incorrect.",403);
+      if(user.role==='student') {
+        const challenge=await issueLoginOtp(pool,{id:user.id,email:user.email,password_hash:rows[0].password_hash},'reset');
+        return send(res,200,{requiresPasswordOtp:true,challengeId:challenge.challengeId});
+      }
       const hash = await hashPassword(newPassword);
       await pool.query("UPDATE ct_users SET password_hash=$2 WHERE id=$1",[user.id,hash]);
       const token = getCookie(req,"consulttime_session");
@@ -826,13 +828,14 @@ const server = http.createServer(async (req, res) => {
         notes = textField(data.notes, 800);
       if (!validSlot(date,time)) return bad(res,"Book at least one calendar day in advance (Philippine time).",400);
       if (!topic) return bad(res, "Please enter a consultation topic.");
+      const attendees=attendeeNames(data.attendees,user);
       const id=crypto.randomUUID();
       try { await transaction(pool,async c=>{
         await bookingLocks(c,user.id,facultyId);
         await enforceActiveLimit(c,user.id);
         if (!(await isBookableFaculty(c,facultyId))) throw fail(400,"Choose a valid faculty member.");
         if (!(await scheduleFor(facultyId,c)).slots.some(s=>s.date===date&&s.time===time)) throw fail(400,"That time is not offered by this faculty member.");
-        await c.query(`INSERT INTO ct_appointments(id,student_id,faculty_id,slot_date,slot_time,topic,notes) VALUES($1,$2,$3,$4,$5,$6,$7)`,[id,user.id,facultyId,date,time,topic,notes]);
+        await c.query(`INSERT INTO ct_appointments(id,student_id,faculty_id,slot_date,slot_time,topic,notes,attendees,school_year,semester) VALUES($1,$2,$3,$4,$5,$6,$7,$8::jsonb,(SELECT school_year FROM ct_academic_settings WHERE id='active'),(SELECT semester FROM ct_academic_settings WHERE id='active'))`,[id,user.id,facultyId,date,time,topic,notes,JSON.stringify(attendees)]);
         await c.query('DELETE FROM ct_waitlist WHERE student_id=$1 AND faculty_id=$2 AND slot_date=$3 AND slot_time=$4',[user.id,facultyId,date,time]);
         await logAudit(c,user,"consultation.created","consultation",id,"New consultation submitted");
         await notify(user.id,"consultation.submitted","Consultation requested",`Your request for ${topic} was submitted.`,"consultation",id,`appointment:${id}:student`,c);

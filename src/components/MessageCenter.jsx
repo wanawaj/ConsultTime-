@@ -67,6 +67,7 @@ export default function MessageCenter({
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
+  useEffect(()=>{const reset=()=>setPanelPosition(null);window.addEventListener("resize",reset);return()=>window.removeEventListener("resize",reset);},[]);
   const [messages, setMessages] = useState([]);
   const [contacts,setContacts] = useState([]);
   const [selectedThread, setSelectedThread] = useState(null);
@@ -234,7 +235,7 @@ export default function MessageCenter({
     }
   }
   return (
-    <div className={`ctmsg-root${open ? " ctmsg-v32-draggable" : ""}`} style={panelPosition && open ? {left:panelPosition.x,top:panelPosition.y,right:"auto",bottom:"auto"}:undefined}>
+    <div className={`ctmsg-root ct52-messages${isStudent?" ct52-student-messages":""}${open ? " ctmsg-v32-draggable" : ""}`} style={panelPosition && open ? {left:panelPosition.x,top:panelPosition.y,right:"auto",bottom:"auto","--ct52-max-w":`calc(100vw - ${panelPosition.x+8}px)`,"--ct52-max-h":`calc(100dvh - ${panelPosition.y+8}px)`}:undefined}>
       {!open && !hideLauncher && (
         <button
           type="button"

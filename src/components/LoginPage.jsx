@@ -29,7 +29,7 @@ export default function LoginPage() {
   return (
     <AuthFrame
       title={adminChallenge ? "Student sign-in verification" : "Welcome back"}
-      description={adminChallenge ? "Enter the six-digit code sent to your registered WMSU email." : "Students use their WMSU email and OTP. Faculty and admins use their assigned email and password."}
+      description={adminChallenge ? "Enter the six-digit code sent to your registered WMSU email." : "Verified students use their WMSU email and password. Faculty and admins use their assigned email and password. Email verification is required for new or unverified student accounts."}
     >
       <form className="ct-auth-form" onSubmit={submit}>
         {location.state?.verified && !adminChallenge && <p role="status">{location.state?.registrationComplete ? "Account created and email verified. You can now sign in." : "Email verified. You can now sign in."}</p>}

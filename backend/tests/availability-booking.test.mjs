@@ -1,3 +1,4 @@
+import {attendeeNames} from '../db/consultation-v52.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ function extract(from,to,args) {
   return new AsyncFunction(...args,source.slice(start,end));
 }
 const getSlots=extract('    if (method === "GET" && url.pathname === "/api/slots")','    if (method === "GET" && url.pathname === "/api/appointments")',['method','url','pool','isBookableFaculty','bad','send','res','scheduleFor','validSlot']);
-const book=extract('    if (method === "POST" && url.pathname === "/api/appointments")','    const match = url.pathname.match',['method','url','user','req','res','pool','isBookableFaculty','bad','send','bodyJSON','textField','scheduleFor','crypto','logAudit','notify','appointmentById','validSlot','transaction','bookingLocks','enforceActiveLimit','fail']);
+const book=extract('    if (method === "POST" && url.pathname === "/api/appointments")','    const match = url.pathname.match',['method','url','user','req','res','pool','isBookableFaculty','bad','send','bodyJSON','textField','scheduleFor','crypto','logAudit','notify','appointmentById','validSlot','transaction','bookingLocks','enforceActiveLimit','fail','attendeeNames']);
 const date=new Date(Date.now()+2*86400000).toISOString().slice(0,10);
 const past=new Date(Date.now()-2*86400000).toISOString().slice(0,10);
 const offered=[{date,time:'09:00'},{date,time:'10:30'},{date:past,time:'09:00'}];
@@ -38,7 +39,7 @@ function fixture({role='faculty',status='active',email='demo@example.com',verifi
   pool.connect=async()=>({...pool,release(){}});
   const bad=(_,error,status=400)=>({status,error}),send=(_,status,body)=>({status,body});
   const scheduleFor=async id=>{assert.equal(id,person.id);return {slots,customized:true};};
-  return {pool,writes, list:()=>facultyList(pool),get:()=>getSlots('GET',{pathname:'/api/slots',searchParams:new URLSearchParams({facultyId:person.id})},pool,isBookableFaculty,bad,send,{},scheduleFor,validSlot),book:(data={},studentRole='student')=>book('POST',{pathname:'/api/appointments'},{id:'student-1',role:studentRole},{},{},pool,isBookableFaculty,bad,send,async()=>({facultyId:person.id,date,time:'09:00',topic:'Test',...data}),(v,n)=>String(v??'').trim().slice(0,n),scheduleFor,crypto,async()=>{},async()=>{},async id=>({id}),validSlot,transaction,bookingLocks,enforceActiveLimit,fail).catch(e=>{if(e.status)return {status:e.status,error:e.message};throw e;})};
+  return {pool,writes, list:()=>facultyList(pool),get:()=>getSlots('GET',{pathname:'/api/slots',searchParams:new URLSearchParams({facultyId:person.id})},pool,isBookableFaculty,bad,send,{},scheduleFor,validSlot),book:(data={},studentRole='student')=>book('POST',{pathname:'/api/appointments'},{id:'student-1',role:studentRole,firstName:'Demo',lastName:'Student'},{},{},pool,isBookableFaculty,bad,send,async()=>({facultyId:person.id,date,time:'09:00',topic:'Test',...data}),(v,n)=>String(v??'').trim().slice(0,n),scheduleFor,crypto,async()=>{},async()=>{},async id=>({id}),validSlot,transaction,bookingLocks,enforceActiveLimit,fail,attendeeNames).catch(e=>{if(e.status)return {status:e.status,error:e.message};throw e;})};
 }
 test('private faculty without verified email appears in directory and exposes saved slots',async()=>{const f=fixture();assert.equal((await f.list()).length,1);const r=await f.get();assert.equal(r.status,200);assert.deepEqual(r.body.slots,offered.slice(0,2));});
 test('unverified WMSU faculty can be booked without student-style email OTP',async()=>{const f=fixture({email:'staff@wmsu.edu.ph'});assert.equal((await f.book()).status,201);assert.equal(f.writes.length,1);});
@@ -51,3 +52,6 @@ test('faculty cannot submit student bookings',async()=>{const f=fixture();assert
 test('same-day booking rejected at Philippine midnight',async()=>{const today=campusDate();const f=fixture({slots:[{date:today,time:'09:00'}]});assert.equal((await f.get()).body.slots.length,0);assert.equal((await f.book({date:today})).status,400);assert.equal(f.writes.length,0);});
 test('two active bookings prevent a third',async()=>{const f=fixture({active:2});assert.equal((await f.book()).status,409);assert.equal(f.writes.length,0);});
 test('one active booking permits a second',async()=>{const f=fixture({active:1});assert.equal((await f.book()).status,201);});
+
+test('group booking persists primary and additional names on one appointment',async()=>{const f=fixture();assert.equal((await f.book({attendees:['Second Student','Third Student']})).status,201);assert.equal(f.writes.length,1);assert.deepEqual(JSON.parse(f.writes[0][7]),['Demo Student','Second Student','Third Student']);});
+test('group booking rejects nine attendees and duplicate names before writes',async()=>{const f=fixture();assert.equal((await f.book({attendees:Array.from({length:8},(_,i)=>`Guest ${i}`)})).status,400);assert.equal((await f.book({attendees:['demo student']})).status,400);assert.equal(f.writes.length,0);});
